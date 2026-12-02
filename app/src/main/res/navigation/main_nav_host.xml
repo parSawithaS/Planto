@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main_nav_host"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.planto.ui.homePage.HomeFragment"
+        android:label="fragment_home"
+        tools:layout="@layout/fragment_home" >
+        <action
+            android:id="@+id/openAddTaskBshFragment"
+            app:destination="@id/addTaskBottomSheet" />
+        <action
+            android:id="@+id/openTaskDetails"
+            app:destination="@id/taskDetailsFragment" />
+        <action
+            android:id="@+id/openAddTaskListBshFragment"
+            app:destination="@id/addTaskListBottomSheet" />
+        <action
+            android:id="@+id/openTabOrderBsh"
+            app:destination="@id/tabOrderBottomSheet" />
+    </fragment>
+    <dialog
+        android:id="@+id/addTaskBottomSheet"
+        android:name="com.planto.ui.homePage.taskList.AddTaskBottomSheet"
+        android:label="AddTaskBottomSheet" >
+        <argument
+            android:name="listId"
+            app:argType="integer"
+            android:defaultValue="-1" />
+    </dialog>
+
+    <fragment
+        android:id="@+id/taskDetailsFragment"
+        android:name="com.planto.ui.homePage.taskDetails.TaskDetailsFragment"
+        android:label="TaskDetailsFragment" >
+        <argument
+            android:name="taskId"
+            app:argType="integer"
+            android:defaultValue="0"/>
+    </fragment>
+    <dialog
+        android:id="@+id/addTaskListBottomSheet"
+        android:name="com.planto.ui.homePage.AddTaskListBottomSheet"
+        android:label="AddTaskListBottomSheet" >
+        <argument
+            android:name="listId"
+            app:argType="integer"
+            android:defaultValue="-1" />
+    </dialog>
+    <dialog
+        android:id="@+id/tabOrderBottomSheet"
+        android:name="com.planto.ui.homePage.TabOrderBottomSheet"
+        android:label="TabOrderBottomSheet" >
+        <argument
+            android:name="taskLists"
+            app:argType="com.planto.data.localDB.entity.TaskListItem[]" />
+    </dialog>
+    <fragment
+        android:id="@+id/calendarFragment"
+        android:name="com.planto.ui.calender.page.CalendarFragment"
+        android:label="CalendarFragment" />
+</navigation>

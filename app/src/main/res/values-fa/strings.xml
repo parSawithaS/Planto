@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Planto</string>
+
+    <!-- Home screen -->
+    <string name="tasks_summary">%1$d tasks • %2$d completed</string>
+    <string name="search">Search</string>
+    <string name="more_options">More options</string>
+    <string name="add_category">Add category</string>
+    <string name="add_task">Add task</string>
+    <string name="section_doing">Doing</string>
+    <string name="section_completed">Completed</string>
+    <string name="section_collapse">Collapse section</string>
+    <string name="section_expand">Expand section</string>
+    <string name="task_star">Star task</string>
+    <string name="task_options">Task options</string>
+    <string name="task_mark_incomplete">Mark as incomplete</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_settings">Settings</string>
+    <plurals name="section_task_count">
+        <item quantity="one">%d task</item>
+        <item quantity="other">%d tasks</item>
+    </plurals>
+</resources>
