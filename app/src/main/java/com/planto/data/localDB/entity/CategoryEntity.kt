@@ -9,5 +9,6 @@ data class CategoryEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Int? = null,
     val name: String = "",
-    val icon: ImageVector
+    val icon: ImageVector? = null,
+    val nameRes: Int = 0,
 )

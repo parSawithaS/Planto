@@ -1,0 +1,48 @@
+package com.planto.ui.components
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.planto.ui.theme.PlantoTheme
+import com.planto.util.ext.isNotNull
+
+@Composable
+fun TextOptionBottomSheet(options: List<TextOptionUiModel>, onSelect: (TextOptionUiModel) -> Unit) {
+	LazyColumn(Modifier
+		.fillMaxWidth()
+		.padding(16.dp)) {
+		items(options) {
+			val style = it.textStyle.takeIf { isNotNull() } ?: MaterialTheme.typography.bodyLarge
+			val color = it.textColor.takeIf { isNotNull() } ?: MaterialTheme.colorScheme.onSurface
+			val colorDisabled =
+				it.textColor.takeIf { isNotNull() } ?: MaterialTheme.colorScheme.inverseOnSurface
+
+			Text(
+				it.text,
+				style = style,
+				color = if (it.enabled) color else colorDisabled,
+				fontStyle = if (it.enabled) FontStyle.Normal else FontStyle.Italic,
+				modifier = Modifier.clickable { onSelect(it) })
+		}
+	}
+}
+
+@Composable
+@Preview(showBackground = true)
+private fun Preview() {
+	PlantoTheme {
+		TextOptionBottomSheet(
+			listOf(
+				TextOptionUiModel(
+			"Item 1"))) {}
+	}
+}

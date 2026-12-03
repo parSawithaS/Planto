@@ -21,6 +21,17 @@
     <string name="new_task">New Task</string>
     <string name="new_task_name">Task name...</string>
     <string name="task_description">Task description...</string>
+    <string name="new_category">New Category</string>
+    <string name="new_category_name">Category name...</string>
+    <string name="all">All</string>
+    <string name="filled">Filled</string>
+    <string name="outlined">Outlined</string>
+    <string name="nothing_here">Nothing here!</string>
+    <string name="delete_task">Delete task</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="delete_task_title">Delete Task?</string>
+    <string name="this_action_will_delete_the_task_permanently_and_cannot_be_undo">This action will delete the task permanently and connot be undo.</string>
     <plurals name="section_task_count">
         <item quantity="one">%d task</item>
         <item quantity="other">%d tasks</item>

@@ -10,20 +10,13 @@ import com.planto.ui.model.TaskUiModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class TaskRepositoryImpl(private val taskDao: TaskDao, private val categoryDao: CategoryDao) :
+class TaskRepositoryImpl(private val taskDao: TaskDao) :
 	ITaskRepository {
 
-	override fun getAll(): Flow<List<TaskUiModel>> = taskDao.selectAll().map {
-		it.map { entity -> mapToUiModel(entity) }
-	}
+	override fun getAll(): Flow<List<TaskEntity>> = taskDao.selectAll()
 
-	override suspend fun getItem(id: Int) = mapToUiModel(taskDao.selectItem(id))
+	override suspend fun getItem(id: Int) = taskDao.selectItem(id)
 	override suspend fun add(model: TaskEntity) = taskDao.insert(model)
 	override suspend fun update(model: TaskEntity) = taskDao.update(model)
 	override suspend fun delete(model: TaskEntity) = taskDao.delete(model)
-
-	private suspend fun mapToUiModel(entity: TaskEntity): TaskUiModel {
-		val category = entity.categoryId?.let { id -> categoryDao.selectItem(id) }
-		return entity.toUi(category, TaskRules.urgentRule)
-	}
 }

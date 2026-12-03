@@ -24,7 +24,7 @@ class PlantoApplication : Application() {
 			single { get<PlantoLocalDataBase>().taskDao }
 			single { get<PlantoLocalDataBase>().categoryDao }
 			single<ICategoryRepository> { CategoryRepositoryImpl(get()) }
-			single<ITaskRepository> { TaskRepositoryImpl(get(), get()) }
+			single<ITaskRepository> { TaskRepositoryImpl(get()) }
 			single { getSharedPreferences(SHARED_PREFERENCES_TAG, MODE_PRIVATE) }
 			viewModel { HomeUiViewModel(get(), get()) }
 		}

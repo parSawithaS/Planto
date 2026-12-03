@@ -2,6 +2,7 @@
 
 package com.planto.ui.screens.homeScreen
 
+import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,8 +26,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.MoreVert
@@ -52,35 +55,40 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import com.planto.R
 import com.planto.sample.HomeSampleData
 import com.planto.ui.components.AppBottomBar
+import com.planto.ui.components.DeleteDialog
+import com.planto.ui.components.TextOptionBottomSheet
+import com.planto.ui.components.TextOptionUiModel
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.TaskSectionUiModel
 import com.planto.ui.model.TaskUiModel
+import com.planto.ui.screens.categoryListScreen.AddCategoryBottomSheet
 import com.planto.ui.screens.taskListScreen.AddTaskBottomSheet
 import com.planto.ui.theme.PlantoTheme
+import com.planto.ui.theme.starColor
+import com.planto.ui.theme.starColorDark
+import com.planto.ui.theme.starColorLight
 import com.planto.util.ext.isNotNull
 
 // ------ Screen Values ------
 private val ScreenHorizontalPadding = 16.dp
-private val ItemsVerticalPadding = 4.dp
-private val SectionSpacing = 20.dp
+private val ItemsVerticalPadding = 3.dp
+private val SectionSpacing = 32.dp
+
 
 
 // ------ Home Screen Composable ------
 
 @Composable
-internal fun HomeScreen(
+fun HomeScreen(
 	state: HomeUiState,
 	onEvent: (HomeUiEvent) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
-	when {
-		state.addTaskState -> ModalBottomSheet( { onEvent(HomeUiEvent.AddTaskClicked )} )  {
-			AddTaskBottomSheet { onEvent(HomeUiEvent.AddTask(it)) }
-		}
-	}
+	ScreenEventHandler(state, onEvent)
 
 	Scaffold(
 		modifier = modifier.fillMaxSize(),
@@ -137,7 +145,6 @@ internal fun HomeScreen(
 
 			item { Spacer(Modifier.height(24.dp)) }
 
-
 			state.sections.forEachIndexed { index, section ->
 				if (index > 0) {
 					item(key = "gap_${section.type}") {
@@ -148,22 +155,24 @@ internal fun HomeScreen(
 				item(key = "section_${section.type}") {
 					TaskSectionHeader(
 						section = section,
+						tasksSize = state.tasksForSection(section).size,
 						onToggle = { onEvent(HomeUiEvent.SectionToggled(section.type)) },
 						modifier = Modifier.padding(horizontal = ScreenHorizontalPadding),
 					)
 				}
 
-				item { Spacer(Modifier.height(8.dp)) }
+				item { Spacer(Modifier.height(4.dp)) }
 
 				if (section.isExpanded) {
-					items(items = section.tasks, key = { "task_${it.id}" }) { task ->
+					items(
+						items = state.tasksForSection(section), key = { "task_${it.id}" }) { task ->
 						TaskItem(
 							task = task,
 							onCompletionToggle = {
 								onEvent(HomeUiEvent.TaskCompletionToggled(task.id))
 							},
 							onStarToggle = { onEvent(HomeUiEvent.TaskStarToggled(task.id)) },
-							onOptionsClick = { onEvent(HomeUiEvent.TaskOptionsClicked(task.id)) },
+							onDeleteClick = { onEvent(HomeUiEvent.TaskDeleteClicked(task.id)) },
 							onClick = { onEvent(HomeUiEvent.TaskClicked(task.id)) },
 							modifier = Modifier.padding(
 								horizontal = ScreenHorizontalPadding,
@@ -171,11 +180,27 @@ internal fun HomeScreen(
 							),
 						)
 					}
+
 				}
 			}
 		}
 	}
 }
+
+@Composable
+private fun ScreenEventHandler(state: HomeUiState, onEvent: (HomeUiEvent) -> Unit) {
+	if (state.addTaskState) ModalBottomSheet({ onEvent(HomeUiEvent.ScreenEventDismissed) }) {
+		AddTaskBottomSheet { onEvent(HomeUiEvent.AddTask(it)) }
+	}
+	if (state.addCategoryState) ModalBottomSheet({ onEvent(HomeUiEvent.ScreenEventDismissed) }) {
+		AddCategoryBottomSheet { onEvent(HomeUiEvent.AddCategory(it)) }
+	}
+
+	if (state.taskDeleteState.isNotNull()) Dialog({ onEvent(HomeUiEvent.ScreenEventDismissed) }) {
+		DeleteDialog({ onEvent(HomeUiEvent.ScreenEventDismissed) }) { onEvent(HomeUiEvent.DeleteTask(state.taskDeleteState)) }
+	}
+}
+
 
 
 // ------ Header ------
@@ -233,6 +258,7 @@ private fun HomeHeader(
 }
 
 
+
 // ------ Category Filter Row ------
 
 @Composable
@@ -288,15 +314,17 @@ private fun CategoryChip(
 			modifier = Modifier.padding(start = 10.dp, end = 14.dp),
 			verticalAlignment = Alignment.CenterVertically,
 		) {
-			Icon(
-				imageVector = category.icon,
-				contentDescription = null,
-				modifier = Modifier.size(18.dp),
-				tint = contentColor,
-			)
-			Spacer(modifier = Modifier.width(4.dp))
+			if (category.icon.isNotNull()) {
+				Icon(
+					imageVector = category.icon!!,
+					contentDescription = null,
+					modifier = Modifier.size(18.dp),
+					tint = contentColor,
+				)
+				Spacer(modifier = Modifier.width(4.dp))
+			}
 			Text(
-				text = category.name,
+				text = if (category.nameRes > 0) stringResource(category.nameRes) else category.name,
 				style = MaterialTheme.typography.bodySmall,
 				color = contentColor,
 			)
@@ -331,11 +359,13 @@ private fun AddCategoryChip(
 }
 
 
+
 // ------ Tasks Section ------
 
 @Composable
 private fun TaskSectionHeader(
 	section: TaskSectionUiModel,
+	tasksSize: Int,
 	onToggle: () -> Unit,
 	modifier: Modifier = Modifier,
 ) {
@@ -350,44 +380,58 @@ private fun TaskSectionHeader(
 		shape = RoundedCornerShape(20.dp),
 		color = MaterialTheme.colorScheme.surfaceContainerHigh,
 	) {
-		Row(
+		Column(
 			modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-			verticalAlignment = Alignment.CenterVertically,
-			horizontalArrangement = Arrangement.spacedBy(12.dp),
+			horizontalAlignment = Alignment.CenterHorizontally
 		) {
-			Text(
-				text = stringResource(titleRes),
-				style = MaterialTheme.typography.bodyLarge,
-				color = MaterialTheme.colorScheme.onSurface,
-			)
+			Row(
+				verticalAlignment = Alignment.CenterVertically,
+				horizontalArrangement = Arrangement.spacedBy(12.dp),
+			) {
+				Text(
+					text = stringResource(titleRes),
+					style = MaterialTheme.typography.bodyLarge,
+					color = MaterialTheme.colorScheme.onSurface,
+				)
 
-			Text(
-				text = pluralStringResource(
-					R.plurals.section_task_count,
-					section.tasks.size,
-					section.tasks.size,
-				),
-				style = MaterialTheme.typography.bodySmall,
-				color = MaterialTheme.colorScheme.onSurfaceVariant,
-				modifier = Modifier.weight(1f),
-			)
+				Text(
+					text = pluralStringResource(
+						R.plurals.section_task_count,
+						tasksSize,
+						tasksSize,
+					),
+					style = MaterialTheme.typography.bodySmall,
+					color = MaterialTheme.colorScheme.onSurfaceVariant,
+					modifier = Modifier.weight(1f),
+				)
 
-			Icon(
-				imageVector = if (section.isExpanded) {
-					Icons.Outlined.KeyboardArrowUp
-				} else {
-					Icons.Outlined.KeyboardArrowDown
-				},
-				contentDescription = stringResource(
-					if (section.isExpanded) {
-						R.string.section_collapse
+				Icon(
+					imageVector = if (section.isExpanded) {
+						Icons.Outlined.KeyboardArrowUp
 					} else {
-						R.string.section_expand
-					}
-				),
-				tint = MaterialTheme.colorScheme.onSurface,
-			)
+						Icons.Outlined.KeyboardArrowDown
+					},
+					contentDescription = stringResource(
+						if (section.isExpanded) {
+							R.string.section_collapse
+						} else {
+							R.string.section_expand
+						}
+					),
+					tint = MaterialTheme.colorScheme.onSurface,
+				)
+			}
+
+			if (section.isExpanded && tasksSize < 1) {
+				Spacer(Modifier.height(32.dp))
+
+				Text(
+					stringResource(R.string.nothing_here),
+					style = MaterialTheme.typography.titleLarge
+				)
+			}
 		}
+
 	}
 }
 
@@ -396,7 +440,7 @@ private fun TaskItem(
 	task: TaskUiModel,
 	onCompletionToggle: () -> Unit,
 	onStarToggle: () -> Unit,
-	onOptionsClick: () -> Unit,
+	onDeleteClick: () -> Unit,
 	onClick: () -> Unit,
 	modifier: Modifier = Modifier,
 ) {
@@ -456,19 +500,19 @@ private fun TaskItem(
 
 			IconButton(onClick = onStarToggle, modifier = Modifier.size(32.dp)) {
 				Icon(
-					imageVector = Icons.Outlined.StarBorder,
+					imageVector = if (task.isStarred) Icons.Default.Star else Icons.Outlined.StarBorder,
 					contentDescription = stringResource(R.string.task_star),
-					modifier = Modifier.size(20.dp),
-					tint = MaterialTheme.colorScheme.onSurfaceVariant,
+					modifier = Modifier.size(22.dp),
+					tint = if (task.isStarred) starColor else MaterialTheme.colorScheme.onSurfaceVariant,
 				)
 			}
 
-			IconButton(onClick = onOptionsClick, modifier = Modifier.size(32.dp)) {
+			IconButton(onClick = onDeleteClick, modifier = Modifier.size(32.dp)) {
 				Icon(
-					imageVector = Icons.Outlined.MoreVert,
-					contentDescription = stringResource(R.string.task_options),
+					imageVector = Icons.Outlined.Delete,
+					contentDescription = stringResource(R.string.delete_task),
 					modifier = Modifier.size(20.dp),
-					tint = MaterialTheme.colorScheme.onSurfaceVariant,
+					tint = MaterialTheme.colorScheme.error,
 				)
 			}
 		}
@@ -537,9 +581,9 @@ private fun TaskMetaItem(
 }
 
 
-// ------ Preview ------
 
-@Preview(showBackground = true, showSystemUi = true)
+// ------ Preview ------
+@Preview(showBackground = true, showSystemUi = true, uiMode = UI_MODE_NIGHT_YES)
 @Composable
 private fun HomeScreenPreview() {
 	PlantoTheme {

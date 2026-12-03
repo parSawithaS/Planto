@@ -1,6 +1,14 @@
 package com.planto.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+
+val starColorLight = Color(0xFFFFB300)
+val starColorDark = Color(0xFFF9A825)
+val starColor: Color
+	@Composable get() = if (isSystemInDarkTheme()) starColorDark else starColorLight
+
 
 val primaryLight = Color(0xFF2B638B)
 val onPrimaryLight = Color(0xFFFFFFFF)

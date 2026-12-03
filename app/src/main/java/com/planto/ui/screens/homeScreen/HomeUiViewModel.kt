@@ -2,23 +2,29 @@ package com.planto.ui.screens.homeScreen
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.planto.data.localDB.entity.CategoryEntity
 import com.planto.data.localDB.entity.TaskEntity
+import com.planto.data.mapper.CategoryMapper.toUi
+import com.planto.data.mapper.TaskMapper.toEntity
+import com.planto.data.mapper.TaskMapper.toUi
 import com.planto.data.repository.interfaces.ICategoryRepository
 import com.planto.data.repository.interfaces.ITaskRepository
+import com.planto.domain.rules.TaskRules
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.TaskSectionUiModel
 import com.planto.ui.model.TaskUiModel
 import com.planto.ui.navigation.NavDest
 import com.planto.ui.screens.homeScreen.TaskSectionType.Completed
 import com.planto.ui.screens.homeScreen.TaskSectionType.Doing
-import com.planto.util.ext.debugLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -26,33 +32,45 @@ import kotlin.time.Duration.Companion.milliseconds
  * it only mutates the presentation state. Wire real data through [onEvent] later.
  */
 class HomeUiViewModel(
-	private val taskRepo: ITaskRepository, categoryRepo: ICategoryRepository
+	private val taskRepo: ITaskRepository, private val categoryRepo: ICategoryRepository
 ) : ViewModel() {
+
+	private val _taskData = taskRepo.getAll().transform { emit(it.map { task -> mapToUiModel(task) }) }
+	private val _categoryData = categoryRepo.getAll().transform { emit(it.map { category -> category.toUi() }) }
+
+	init {
+		viewModelScope.launch {
+			combine(_taskData, _categoryData) { tasks, categories ->
+				val mappedCategories = categories.toMutableList().apply {
+						takeIf { it.any { category -> category.id == CategoryUiModel.ALL_ID } }
+							?: add(
+								0, CategoryUiModel.allCategoryUiModel
+							)
+					}
+				_uiState.value.copy(
+					tasks = tasks.sortedBy { it.isStarred }.reversed(),
+					categories = mappedCategories,
+					sections = listOf(
+						TaskSectionUiModel(
+							Doing, true
+						), TaskSectionUiModel(
+							Completed, true
+						)
+					)
+				)
+			}.collect {
+				_uiState.value = it
+			}
+		}
+	}
 
 	private val _uiState = MutableStateFlow(HomeUiState())
 
-	val uiState: StateFlow<HomeUiState> =
-		combine(taskRepo.getAll(), categoryRepo.getAll(), _uiState) { tasks, categories, state ->
-			debugLog("\n\n ${state.sections} \n\n")
-			state.copy(
-				categories = categories, sections = listOf(
-					TaskSectionUiModel(
-						Doing,
-						tasks.filter { !it.isCompleted },
-						state.sections.find { it.type == Doing }?.isExpanded ?: true
-					), TaskSectionUiModel(
-						Completed,
-						tasks.filter { it.isCompleted },
-						state.sections.find { it.type == Completed }?.isExpanded ?: true
-					)
-				)
-			)
-		}.stateIn(
-			viewModelScope, SharingStarted.WhileSubscribed(5000.milliseconds), _uiState.value
-		)
+	val uiState: StateFlow<HomeUiState> = _uiState.stateIn(
+		viewModelScope, SharingStarted.WhileSubscribed(5000.milliseconds), HomeUiState()
+	)
 
 	suspend fun onEvent(event: HomeUiEvent) {
-		debugLog("event : $event")
 		when (event) {
 			is HomeUiEvent.CategorySelected -> _uiState.update {
 				it.copy(selectedCategoryId = event.categoryId ?: CategoryUiModel.ALL_ID)
@@ -61,9 +79,8 @@ class HomeUiViewModel(
 			is HomeUiEvent.SectionToggled -> _uiState.update { state ->
 				state.copy(
 					sections = state.sections.map {
-						it.copy(isExpanded = !it.isExpanded)
-//						if (it.type == event.section) it.copy(isExpanded = !it.isExpanded)
-//						else it
+						if (it.type == event.section) it.copy(isExpanded = !it.isExpanded)
+						else it
 					})
 			}
 
@@ -99,8 +116,8 @@ class HomeUiViewModel(
 				it.copy(navigateToRoute = NavDest.Task.toStringRoute() + "/{${event.taskId}}")
 			}
 
-			is HomeUiEvent.TaskOptionsClicked -> _uiState.update {
-				it.copy(taskOptionState = it.taskOptionState)
+			is HomeUiEvent.TaskDeleteClicked -> _uiState.update {
+				it.copy(taskDeleteState = event.taskId)
 			}
 
 			is HomeUiEvent.AddTask -> {
@@ -109,20 +126,39 @@ class HomeUiViewModel(
 				}
 				addTask(event.task)
 			}
+
+			is HomeUiEvent.AddCategory -> {
+				_uiState.update {
+					it.copy(addCategoryState = false)
+				}
+				addCategory(event.category)
+			}
+
+			HomeUiEvent.ScreenEventDismissed -> _uiState.update {
+				it.copy(
+					addCategoryState = false,
+					addTaskState = false,
+					taskDeleteState = null,
+					moreOptionState = false
+				)
+			}
+
+			is HomeUiEvent.DeleteTask -> {
+				deleteTask(event.taskId)
+				onEvent(HomeUiEvent.ScreenEventDismissed)
+			}
 		}
 	}
 
-	private fun updateTask(taskId: Int, transform: (TaskUiModel) -> TaskUiModel) {
-		_uiState.update { state ->
-			state.copy(
-				sections = state.sections.map { section ->
-					section.copy(
-						tasks = section.tasks.map { task ->
-							if (task.id == taskId) transform(task) else task
-						})
-				})
-		}
+	private suspend fun updateTask(taskId: Int, transform: (TaskUiModel) -> TaskUiModel) {
+		val newTask = _uiState.value.tasks.find { it.id == taskId }?.let { transform(it) } ?: return
+		taskRepo.update(newTask.toEntity())
 	}
-
 	private suspend fun addTask(task: TaskEntity) = taskRepo.add(task)
+	private suspend fun addCategory(category: CategoryEntity) = categoryRepo.add(category)
+	private suspend fun deleteTask(id: Int?) = id?.let { taskRepo.delete(taskRepo.getItem(it)) }
+	private suspend fun mapToUiModel(entity: TaskEntity): TaskUiModel {
+		val category = entity.categoryId?.let { id -> categoryRepo.getItem(id) }
+		return entity.toUi(category, TaskRules.urgentRule)
+	}
 }

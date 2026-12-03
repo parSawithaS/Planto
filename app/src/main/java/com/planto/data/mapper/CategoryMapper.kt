@@ -7,12 +7,14 @@ object CategoryMapper {
 	fun CategoryEntity.toUi() = CategoryUiModel(
 		this.id!!,
 		this.name,
-		this.icon
+		this.icon,
+		this.nameRes
 	)
 
 	fun CategoryUiModel.toEntity() = CategoryEntity(
 		this.id,
 		this.name,
-		this.icon
+		this.icon,
+		this.nameRes
 	)
 }

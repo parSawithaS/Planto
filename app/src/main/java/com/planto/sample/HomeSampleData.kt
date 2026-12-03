@@ -43,7 +43,9 @@ object HomeSampleData {
 			categoryName = work.name,
 			categoryIcon = work.icon,
 			dueDate = SimpleDate(),
-			isUrgent = true
+			isUrgent = true,
+					isStarred = true
+
 		),
 		TaskUiModel(
 			id = 2,
@@ -52,6 +54,7 @@ object HomeSampleData {
 			categoryName = study.name,
 			categoryIcon = study.icon,
 			dueDate =  SimpleDate(),
+			isStarred = true
 		),
 	)
 
@@ -77,13 +80,13 @@ object HomeSampleData {
 	)
 
 	fun initialState(): HomeUiState = HomeUiState(
+		tasks = doingTasks.plus(completedTasks),
 		categories = listOf(all, work, study, personal, health),
 		selectedCategoryId = CategoryUiModel.ALL_ID,
 		sections = listOf(
-			TaskSectionUiModel(type = TaskSectionType.Doing, tasks = doingTasks, isExpanded = true),
+			TaskSectionUiModel(type = TaskSectionType.Doing, isExpanded = true),
 			TaskSectionUiModel(
 				type = TaskSectionType.Completed,
-				tasks = completedTasks,
 				isExpanded = true,
 			),
 		),

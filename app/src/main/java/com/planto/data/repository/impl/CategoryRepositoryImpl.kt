@@ -11,10 +11,8 @@ import kotlinx.coroutines.flow.map
 class CategoryRepositoryImpl(plantoLocalDataBase: PlantoLocalDataBase) : ICategoryRepository {
 	private val categoryDao = plantoLocalDataBase.categoryDao
 
-	override fun getAll(): Flow<List<CategoryUiModel>> =
-		categoryDao.selectAll().map { list -> list.map { it.toUi() } }
-
-	override suspend fun getItem(id: Int): CategoryUiModel = categoryDao.selectItem(id).toUi()
+	override fun getAll(): Flow<List<CategoryEntity>> = categoryDao.selectAll()
+	override suspend fun getItem(id: Int): CategoryEntity = categoryDao.selectItem(id)
 	override suspend fun add(model: CategoryEntity) = categoryDao.insert(model)
 	override suspend fun update(model: CategoryEntity) = categoryDao.update(model)
 	override suspend fun delete(model: CategoryEntity) = categoryDao.delete(model)

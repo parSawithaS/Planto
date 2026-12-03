@@ -2,9 +2,9 @@ package com.planto.data.repository
 
 import kotlinx.coroutines.flow.Flow
 
-interface BaseRepository<T, U> {
-	fun getAll(): Flow<List<U>>
-	suspend fun getItem(id: Int): U
+interface BaseRepository<T> {
+	fun getAll(): Flow<List<T>>
+	suspend fun getItem(id: Int): T
 	suspend fun add(model: T)
 	suspend fun update(model: T)
 	suspend fun delete(model: T)

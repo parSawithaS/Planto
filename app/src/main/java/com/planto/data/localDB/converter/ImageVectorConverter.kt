@@ -9,11 +9,11 @@ import ir.androidir.todoapp.utils.ext.toDaysList
 
 class ImageVectorConverter {
 	@TypeConverter
-	fun fromImageVector(vector: ImageVector): String =
+	fun fromImageVector(vector: ImageVector?): String? =
 		"vector"
 
 	@TypeConverter
-	fun toImageVector(string: String): ImageVector = when(string) {
+	fun toImageVector(string: String?): ImageVector? = when(string) {
 		else -> Icons.Default.Category
 	}
 }
