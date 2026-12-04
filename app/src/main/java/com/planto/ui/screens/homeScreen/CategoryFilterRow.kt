@@ -26,30 +26,30 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.planto.R
 import com.planto.ui.model.CategoryUiModel
+import com.planto.utils.debugLog
 import com.planto.utils.isNotNull
 
 @Composable
 fun CategoryFilterRow(
-	categories: List<CategoryUiModel>,
-	selectedCategoryId: Int,
-	onCategorySelected: (Int) -> Unit,
-	onAddCategoryClick: () -> Unit,
 	modifier: Modifier = Modifier,
+	state: HomeUiState,
+	onCategorySelected: (Int) -> Unit,
+	onAddCategoryClicked: () -> Unit
 ) {
 	LazyRow(
 		modifier = modifier.fillMaxWidth(),
 		horizontalArrangement = Arrangement.spacedBy(8.dp),
 		contentPadding = PaddingValues(end = 16.dp),
 	) {
-		items(items = categories, key = { it.id }) { category ->
+		items(items = state.categories, key = { it.id }) { category ->
 			CategoryChip(
 				category = category,
-				isSelected = category.id == selectedCategoryId,
-				onClick = { onCategorySelected(category.id) },
+				isSelected = category.id == state.selectedCategoryId,
+				onClick = { onCategorySelected(category.id)} ,
 			)
 		}
 		item(key = "add_category") {
-			AddCategoryChip(onClick = onAddCategoryClick)
+			AddCategoryChip(onClick = onAddCategoryClicked)
 		}
 	}
 }
@@ -91,7 +91,7 @@ private fun CategoryChip(
 				Spacer(modifier = Modifier.width(4.dp))
 			}
 			Text(
-				text = if (category.nameRes > 0) stringResource(category.nameRes) else category.name,
+				text = if (category.nameRes.isNotNull()) stringResource(category.nameRes!!) else category.name,
 				style = MaterialTheme.typography.bodySmall,
 				color = contentColor,
 			)

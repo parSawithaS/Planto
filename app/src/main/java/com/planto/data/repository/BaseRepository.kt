@@ -8,4 +8,6 @@ interface BaseRepository<T> {
 	suspend fun add(model: T) : Long
 	suspend fun update(model: T)
 	suspend fun delete(model: T)
+
+	suspend fun exists(id: Int) : Boolean
 }

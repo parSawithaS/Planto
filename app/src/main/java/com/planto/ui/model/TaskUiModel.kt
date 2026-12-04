@@ -1,5 +1,6 @@
 package com.planto.ui.model
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.planto.utils.date.SimpleDate
 

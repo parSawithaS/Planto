@@ -16,8 +16,6 @@ import com.planto.ui.model.TaskUiModel
 import com.planto.ui.navigation.NavDest
 import com.planto.ui.screens.homeScreen.TaskSectionType.Completed
 import com.planto.ui.screens.homeScreen.TaskSectionType.Doing
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -27,7 +25,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.coroutines.suspendCoroutine
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -51,7 +48,9 @@ class HomeUiViewModel(
 							)
 					}
 				_uiState.value.copy(
-					tasks = tasks.sortedBy { it.isStarred }.reversed(),
+					tasks = tasks.sortedBy {
+						(if(it.isStarred) 1 else 0) + (if(it.isUrgent && !it.isCompleted) 2 else 0)
+					}.reversed(),
 					categories = mappedCategories,
 					sections = listOf(
 						TaskSectionUiModel(
@@ -100,19 +99,19 @@ class HomeUiViewModel(
 			}
 
 			HomeUiEvent.AddCategoryClicked -> _uiState.update {
-				it.copy(addCategoryState = !it.addCategoryState)
+				it.copy(addCategoryVisibilityState = true)
 			}
 
 			HomeUiEvent.SearchClicked -> _uiState.update {
-				it.copy(searchState = !it.searchState)
+				it.copy(searchVisibilityState = true)
 			}
 
 			HomeUiEvent.MoreClicked -> _uiState.update {
-				it.copy(moreOptionState = !it.moreOptionState)
+				it.copy(moreOptionVisibilityState = !it.moreOptionVisibilityState)
 			}
 
 			HomeUiEvent.AddTaskClicked -> _uiState.update {
-				it.copy(addTaskState = !it.addTaskState)
+				it.copy(addTaskVisibilityState = true)
 			}
 
 			is HomeUiEvent.TaskClicked -> _uiState.update {
@@ -120,19 +119,19 @@ class HomeUiViewModel(
 			}
 
 			is HomeUiEvent.TaskDeleteClicked -> _uiState.update {
-				it.copy(taskDeleteState = event.taskId)
+				it.copy(taskDeleteVisibilityState = true)
 			}
 
 			is HomeUiEvent.AddTask -> {
 				_uiState.update {
-					it.copy(addTaskState = false)
+					it.copy(addTaskVisibilityState = false)
 				}
 				addTask(event.task)
 			}
 
 			is HomeUiEvent.AddCategory -> {
 				_uiState.update {
-					it.copy(addCategoryState = false)
+					it.copy(addCategoryVisibilityState = false)
 				}
 				val id = addCategory(event.category)
 				_uiState.update { it.copy(selectedCategoryId = id.toInt()) }
@@ -140,8 +139,11 @@ class HomeUiViewModel(
 
 			HomeUiEvent.ScreenEventDismissed -> dismissScreenEvents()
 
-			is HomeUiEvent.DeleteTask -> {
-				deleteTask(event.taskId)
+			HomeUiEvent.DeleteTask -> {
+				deleteTask(_uiState.value.taskIdToDelete)
+				_uiState.update {
+					it.copy(taskIdToDelete = null)
+				}
 				dismissScreenEvents()
 			}
 		}
@@ -149,10 +151,11 @@ class HomeUiViewModel(
 
 	private fun dismissScreenEvents() = _uiState.update {
 		it.copy(
-			addCategoryState = false,
-			addTaskState = false,
-			taskDeleteState = null,
-			moreOptionState = false
+			addCategoryVisibilityState = false,
+			addTaskVisibilityState = false,
+			taskDeleteVisibilityState = false,
+			moreOptionVisibilityState = false,
+			taskIdToDelete = null
 		)
 	}
 	private suspend fun updateTask(taskId: Int, transform: (TaskUiModel) -> TaskUiModel) {
@@ -163,7 +166,7 @@ class HomeUiViewModel(
 	private suspend fun addCategory(category: CategoryEntity) = categoryRepo.add(category)
 	private suspend fun deleteTask(id: Int?) = id?.let { taskRepo.delete(taskRepo.getItem(it)) }
 	private suspend fun mapToUiModel(entity: TaskEntity): TaskUiModel {
-		val category = entity.categoryId?.let { id -> categoryRepo.getItem(id) }
+		val category = entity.categoryId?.let { id -> categoryRepo.getItem(id) }?.toUi()
 		return entity.toUi(category, TaskRules.urgentRule)
 	}
 }

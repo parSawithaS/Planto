@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface BaseDao<T> {
     @Insert
-    suspend fun insert(model: T) : Long
+    suspend fun insert(model: T): Long
 
     @Update
     suspend fun update(model: T)

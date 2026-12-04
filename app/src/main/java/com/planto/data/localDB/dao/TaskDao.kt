@@ -13,4 +13,7 @@ interface TaskDao : BaseDao<TaskEntity> {
 
     @Query("SELECT * FROM TaskEntity WHERE id = :id")
     suspend fun selectItem(id: Int): TaskEntity
+
+    @Query("SELECT EXISTS(SELECT 1 FROM TaskEntity WHERE id = :id)")
+    suspend fun idExists(id: Int): Boolean
 }

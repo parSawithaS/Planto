@@ -26,7 +26,7 @@ sealed interface HomeUiEvent {
 	data class DestinationSelected(val destination: NavBottomDests) : HomeUiEvent
 
 	data class AddTask(val task: TaskEntity) : HomeUiEvent
-	data class DeleteTask(val taskId: Int?) : HomeUiEvent
+	data object DeleteTask : HomeUiEvent
 	data class AddCategory(val category: CategoryEntity) : HomeUiEvent
 
 	data object ScreenEventDismissed : HomeUiEvent

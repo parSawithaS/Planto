@@ -126,13 +126,9 @@ fun HomeScreen(
 			item { Spacer(Modifier.height(20.dp)) }
 
 			item(key = "categories") {
-				CategoryFilterRow(
-					categories = state.categories,
-					selectedCategoryId = state.selectedCategoryId,
-					onCategorySelected = { onEvent(HomeUiEvent.CategorySelected(it)) },
-					onAddCategoryClick = { onEvent(HomeUiEvent.AddCategoryClicked) },
-					modifier = Modifier.padding(start = ScreenHorizontalPadding),
-				)
+				CategoryFilterRow(Modifier.padding(start = ScreenHorizontalPadding), state,
+					{ onEvent(HomeUiEvent.CategorySelected(it))
+				}, { onEvent(HomeUiEvent.AddCategoryClicked) })
 			}
 
 			item { Spacer(Modifier.height(24.dp)) }
@@ -181,21 +177,16 @@ fun HomeScreen(
 
 @Composable
 private fun ScreenEventHandler(state: HomeUiState, onEvent: (HomeUiEvent) -> Unit) {
-	if (state.addTaskState) ModalBottomSheet({ onEvent(HomeUiEvent.ScreenEventDismissed) }) {
-		AddTaskBottomSheet(state.categories, state.selectedCategoryId,
-			{ onEvent(HomeUiEvent.AddCategoryClicked) }) { onEvent(HomeUiEvent.AddTask(it)) }
+	if (state.addTaskVisibilityState) ModalBottomSheet({ onEvent(HomeUiEvent.ScreenEventDismissed) }) {
+		AddTaskBottomSheet(state, onEvent)
 	}
-	if (state.addCategoryState) ModalBottomSheet({ onEvent(HomeUiEvent.ScreenEventDismissed) }) {
+	if (state.addCategoryVisibilityState) ModalBottomSheet({ onEvent(HomeUiEvent.ScreenEventDismissed) }) {
 		AddCategoryBottomSheet { onEvent(HomeUiEvent.AddCategory(it)) }
 	}
 
-	if (state.taskDeleteState.isNotNull()) Dialog({ onEvent(HomeUiEvent.ScreenEventDismissed) }) {
+	if (state.taskDeleteVisibilityState) Dialog({ onEvent(HomeUiEvent.ScreenEventDismissed) }) {
 		DeleteDialog({ onEvent(HomeUiEvent.ScreenEventDismissed) }) {
-			onEvent(
-				HomeUiEvent.DeleteTask(
-					state.taskDeleteState
-				)
-			)
+			onEvent(HomeUiEvent.DeleteTask)
 		}
 	}
 }
@@ -306,22 +297,23 @@ private fun TaskSectionHeader(
 						Icons.Outlined.KeyboardArrowUp
 					} else {
 						Icons.Outlined.KeyboardArrowDown
-					},
-					contentDescription = stringResource(
+					}, contentDescription = stringResource(
 						if (section.isExpanded) {
 							R.string.section_collapse
 						} else {
 							R.string.section_expand
 						}
-					),
-					tint = MaterialTheme.colorScheme.onSurface
+					), tint = MaterialTheme.colorScheme.onSurface
 				)
 			}
 
 			if (section.isExpanded && tasksSize < 1) {
 				Spacer(Modifier.height(32.dp))
 
-				Text(stringResource(R.string.nothing_here), style = MaterialTheme.typography.titleLarge)
+				Text(
+					stringResource(R.string.nothing_here),
+					style = MaterialTheme.typography.titleLarge
+				)
 
 				Spacer(Modifier.height(32.dp))
 			}
@@ -359,7 +351,10 @@ private fun TaskItem(
 
 			Spacer(modifier = Modifier.width(10.dp))
 
-			Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+			Column(
+				modifier = Modifier.weight(1f),
+				verticalArrangement = Arrangement.spacedBy(4.dp)
+			) {
 				Text(
 					text = task.title,
 					style = MaterialTheme.typography.bodyLarge,
@@ -377,9 +372,9 @@ private fun TaskItem(
 					overflow = TextOverflow.Ellipsis,
 				)
 
-				if (task.categoryIcon.isNotNull() && task.categoryName.isNotNull()) TaskMetaItem(
+				if (task.categoryIcon.isNotNull() && !task.categoryName.isNullOrEmpty()) TaskMetaItem(
 					icon = task.categoryIcon!!,
-					label = task.categoryName!!,
+					label = task.categoryName,
 					tint = metaColor,
 				)
 
@@ -437,14 +432,13 @@ private fun TaskCheckCircle(
 				tint = MaterialTheme.colorScheme.onPrimary,
 			)
 		}
-	} else
-		Box(
-			modifier = modifier
-				.size(22.dp)
-				.clip(CircleShape)
-				.border(2.dp, MaterialTheme.colorScheme.outline, CircleShape)
-				.clickable(onClick = onClick),
-		)
+	} else Box(
+		modifier = modifier
+			.size(22.dp)
+			.clip(CircleShape)
+			.border(2.dp, MaterialTheme.colorScheme.outline, CircleShape)
+			.clickable(onClick = onClick),
+	)
 
 }
 

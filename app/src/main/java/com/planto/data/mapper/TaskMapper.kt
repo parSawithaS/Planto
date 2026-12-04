@@ -2,10 +2,11 @@ package com.planto.data.mapper
 
 import com.planto.data.localDB.entity.CategoryEntity
 import com.planto.data.localDB.entity.TaskEntity
+import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.TaskUiModel
 
 object TaskMapper {
-	fun TaskEntity.toUi(category: CategoryEntity?, urgentRule : (TaskEntity) -> Boolean): TaskUiModel = TaskUiModel(
+	fun TaskEntity.toUi(category: CategoryUiModel?, urgentRule : (TaskEntity) -> Boolean): TaskUiModel = TaskUiModel(
 		this.id,
 		this.title,
 		this.description,

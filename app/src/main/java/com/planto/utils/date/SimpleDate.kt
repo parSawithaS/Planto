@@ -13,9 +13,18 @@ import com.planto.utils.date.Days.Companion.toDays
 import io.github.alirezajavan.shamsipicker.model.ShamsiDate
 import kotlinx.parcelize.Parcelize
 import java.util.Calendar
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+import java.time.temporal.TemporalAdjusters
 import kotlin.math.abs
-import kotlin.math.round
-import kotlin.math.roundToInt
+
+enum class DateDisplayFormat {
+	SMART_RELATIVE,
+	COMPACT,
+	ABSOLUTE,
+	RELATIVE_AGO_FUTURE
+}
 
 // A value equal or less than 0 for all fields means "without date"
 @Parcelize
@@ -62,53 +71,98 @@ data class SimpleDate(
 	fun stripTimeDetails(): SimpleDate = this.copy(min = -1, hour = -1)
 
 	@Composable
-	fun toDisplayString(exactDate: Boolean = false, includeTime: Boolean = true): String {
-		val absDistance = abs(this.toMillisecond() - now.toMillisecond())
-		val dayMonth = " ${this.day} ${this.getMonthName()}"
-		val separator = "  "
-		val suffix =
-			if (this.isAfter(now)) stringResource(R.string.later) else stringResource(R.string.ago)
-		val time = if (includeTime && hasTime()) getTime() else ""
+	fun toDisplayString(
+		format: DateDisplayFormat = DateDisplayFormat.SMART_RELATIVE,
+		includeTime: Boolean = true
+	): String {
+		if (isDateNone()) return stringResource(R.string.without_date)
 
-		return when {
-			exactDate -> "${this.year}/${this.month}/${this.day}$separator$time"
-			isNow() -> "${stringResource(R.string.today)}$separator$time"
-			this == yesterday.stripTimeDetails() -> "${stringResource(R.string.yesterday)}$separator$time"
-			this == tomorrow.stripTimeDetails() -> "${stringResource(R.string.tomorrow)}$separator$time"
-			this.isInThisWeek() -> "$dayMonth$separator${this.day.toDays().toDayName()}"
-			absDistance < MONTH_TO_MILLISECONDS -> {
-				val weeksDistance = (distanceInDays() % 7)
-				val weekText = if (weeksDistance > 1) stringResource(R.string.weeks) else stringResource(R.string.month)
-				"$dayMonth$separator$weeksDistance $weekText $suffix"
+		val date = toGregorianLocalDate()
+		val today = LocalDate.now()
+		val timeStr = if (includeTime && hasTime()) " • ${getTime()}" else ""
+		val dayMonth = "${this.day} ${this.getMonthName()}"
+
+		return when (format) {
+			DateDisplayFormat.SMART_RELATIVE -> {
+				when {
+					date == today -> "${stringResource(R.string.today)}$timeStr"
+					date == today.minusDays(1) -> "${stringResource(R.string.yesterday)}$timeStr"
+					date == today.plusDays(1) -> "${stringResource(R.string.tomorrow)}$timeStr"
+					isInThisWeek() -> "${(date.dayOfWeek.value + 1).toDays().toDayName()}$timeStr"
+					else -> "$dayMonth${if (this.year != now.year) " ${this.year}" else ""}$timeStr"
+				}
 			}
-
-			absDistance < YEAR_TO_MILLISECONDS -> {
-				val monthsDistance = (distanceInDays() % 30f).roundToInt()
-				val monthText = if (monthsDistance > 1) stringResource(R.string.months) else stringResource(R.string.month)
-				"$dayMonth$separator$monthsDistance $monthText $suffix"
+			DateDisplayFormat.COMPACT -> {
+				"$dayMonth${if (includeTime && hasTime()) " • ${getTime()}" else ""}"
 			}
-
-			absDistance > YEAR_TO_MILLISECONDS -> {
-				val yearsDistance = round(distanceInDays() % 365f)
-				"$dayMonth ${this.year}$separator$yearsDistance ${stringResource(R.string.year)} $suffix"
+			DateDisplayFormat.ABSOLUTE -> {
+				val yr = if (this.year > 0) "${this.year}/" else ""
+				val mo = if (this.month > 0) "${this.month.toString().padStart(2, '0')}/" else ""
+				val dy = if (this.day > 0) this.day.toString().padStart(2, '0') else ""
+				"$yr$mo$dy${if (includeTime && hasTime()) "  ${getTime()}" else ""}".trim()
 			}
+			DateDisplayFormat.RELATIVE_AGO_FUTURE -> {
+				val daysDistance = abs(ChronoUnit.DAYS.between(date, today))
+				val earlierDate = minOf(date, today)
+				val laterDate = maxOf(date, today)
+				val separator = "  "
+				val suffix = if (date.isAfter(today)) {
+					stringResource(R.string.later)
+				} else {
+					stringResource(R.string.ago)
+				}
+				val time = if (includeTime && hasTime()) getTime() else ""
 
-			else -> stringResource(R.string.unknown_date)
-		}.removeSurrounding(separator)
+				when {
+					date == today -> "${stringResource(R.string.today)}$separator$time"
+					date == today.minusDays(1) -> "${stringResource(R.string.yesterday)}$separator$time"
+					date == today.plusDays(1) -> "${stringResource(R.string.tomorrow)}$separator$time"
+					isInThisWeek() -> " $dayMonth$separator${(date.dayOfWeek.value + 1).toDays().toDayName()}"
+					daysDistance < 30 -> {
+						val weeksDistance = (daysDistance / 7).toInt().coerceAtLeast(1)
+						val weekText = if (weeksDistance == 1) {
+							stringResource(R.string.week)
+						} else {
+							stringResource(R.string.weeks)
+						}
+						" $dayMonth$separator$weeksDistance $weekText $suffix"
+					}
+					ChronoUnit.MONTHS.between(earlierDate, laterDate) < 12 -> {
+						val monthsDistance = ChronoUnit.MONTHS.between(earlierDate, laterDate).toInt().coerceAtLeast(1)
+						val monthText = if (monthsDistance == 1) {
+							stringResource(R.string.month)
+						} else {
+							stringResource(R.string.months)
+						}
+						" $dayMonth$separator$monthsDistance $monthText $suffix"
+					}
+					else -> {
+						val yearsDistance = ChronoUnit.YEARS.between(earlierDate, laterDate).toInt().coerceAtLeast(1)
+						" $dayMonth ${this.year}$separator$yearsDistance ${stringResource(R.string.year)} $suffix"
+					}
+				}.removeSurrounding(separator)
+			}
+		}
 	}
 
-	fun distanceInDays(value: SimpleDate = now) =
-		abs((this.toMillisecond() - value.toMillisecond()) / DAY_TO_MILLISECONDS).toInt()
+	fun distanceInDays(value: SimpleDate = now): Int =
+		abs(ChronoUnit.DAYS.between(toGregorianLocalDate(), value.toGregorianLocalDate())).toInt()
 
 	fun isInThisWeek(): Boolean {
-		val currentDay = now.day.toDays()
-		val thisDay = this.day.toDays()
-		val distance = distanceInDays()
-		val weekDaysDistance = abs(currentDay.toInt() - thisDay.toInt())
+		val date = toGregorianLocalDate()
+		val today = LocalDate.now()
+		val weekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.SATURDAY))
+		val weekEndExclusive = weekStart.plusDays(7)
+		return !date.isBefore(weekStart) && date.isBefore(weekEndExclusive)
+	}
 
-		// Two dates can't be in the same week if their distance is more than 6 days or
-		// their date distance is not equal to their week days distance
-		return distance <= 6 && distance == weekDaysDistance
+	private fun toGregorianLocalDate(): LocalDate {
+		val gregorianDate = if (type.isJalali()) {
+			PersianDateConvertor.jalaliToGregorian(year, month, day)
+		} else {
+			intArrayOf(year, month, day)
+		}
+		return LocalDate.of(gregorianDate[0], gregorianDate[1], gregorianDate[2])
 	}
 
 	fun toJalali(): SimpleDate {
@@ -163,6 +217,14 @@ data class SimpleDate(
 	fun hasTime(): Boolean = this.min >= 0 && this.hour >= 0
 	fun getTime(): String =
 		if (hasTime()) "${this.hour.takeIf { it > 9 } ?: "0${this.hour}"}:${this.min.takeIf { it > 9 } ?: "0${this.min}"}" else ""
+	fun setTime(time: SimpleDate): SimpleDate = this.copy(
+		min = time.min,
+		hour = time.hour,
+	)
+	fun setTime(min: Int, hour: Int): SimpleDate = this.copy(
+		min = min,
+		hour = hour,
+	)
 
 	override fun compareTo(other: Any): Int = when {
 		this.isDateNone() -> -2

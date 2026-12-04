@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -33,30 +33,41 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
 import com.planto.data.localDB.entity.TaskEntity
+import com.planto.domain.rules.TaskRules
 import com.planto.sample.HomeSampleData
 import com.planto.ui.components.DatePickerDialog
-import com.planto.ui.model.CategoryUiModel
+import com.planto.ui.components.TimePickerDialog
 import com.planto.ui.screens.homeScreen.CategoryFilterRow
+import com.planto.ui.screens.homeScreen.HomeUiEvent
+import com.planto.ui.screens.homeScreen.HomeUiState
 import com.planto.ui.theme.PlantoTheme
 import com.planto.utils.date.SimpleDate
 import com.planto.utils.isNotNull
 
 @Composable
 fun AddTaskBottomSheet(
-	categories: List<CategoryUiModel>,
-	selectedCategoryId: Int,
-	onAddCategoryClicked: () -> Unit,
-	onAddTaskClicked: (TaskEntity) -> Unit
+	state: HomeUiState,
+	onEvent: (HomeUiEvent) -> Unit
 ) {
 	var taskName by remember { mutableStateOf("") }
 	var taskDescription by remember { mutableStateOf("") }
-	var taskDate by remember { mutableStateOf<SimpleDate?>(null) }
-	var hasDescription by remember { mutableStateOf(false) }
-	var taskCategoryId by remember { mutableIntStateOf(selectedCategoryId) }
+	var taskDate by remember { mutableStateOf<SimpleDate?>(TaskRules.DefaultTaskDate) }
+	var taskCategoryId by remember { mutableIntStateOf(state.selectedCategoryId) }
 	var showDatePickerDialog by remember { mutableStateOf(false) }
+	var showTimePickerDialog by remember { mutableStateOf(false) }
+	var errorState by remember { mutableStateOf(false) }
 
-	if(showDatePickerDialog)
-		DatePickerDialog(onChooseDate = {taskDate = it;showDatePickerDialog = false}) { showDatePickerDialog = false }
+	if (showDatePickerDialog) DatePickerDialog(
+		taskDate ?: TaskRules.DefaultTaskDate,
+		onChooseDate = { taskDate = it; showDatePickerDialog = false }) {
+		showDatePickerDialog = false
+	}
+
+	if (showTimePickerDialog) TimePickerDialog(
+		taskDate.takeIf { it?.hasTime() ?: false } ?: TaskRules.DefaultTaskTime,
+		onChooseTime = { taskDate = taskDate?.setTime(it); showTimePickerDialog = false }) {
+		showTimePickerDialog = false
+	}
 
 	Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp)) {
 		Text(stringResource(R.string.new_task), style = MaterialTheme.typography.titleLarge)
@@ -65,23 +76,31 @@ fun AddTaskBottomSheet(
 
 		OutlinedTextField(
 			value = taskName,
-			onValueChange = { taskName = it },
+			onValueChange = {
+				taskName = it
+				errorState = taskName.isEmpty()
+							},
 			modifier = Modifier.fillMaxWidth(),
 			textStyle = MaterialTheme.typography.bodyMedium,
-			label = { Text(stringResource(R.string.new_task_name)) })
+			label = { Text(stringResource(R.string.new_task_name)) },
+			isError = errorState,
+			supportingText ={
+				if (errorState)
+					Text("*This field is necessary")
+			}
+			)
 
-		if (hasDescription) {
-			Spacer(modifier = Modifier.height(16.dp))
-			OutlinedTextField(
-				value = taskDescription,
-				onValueChange = { taskDescription = it },
-				modifier = Modifier.fillMaxWidth(),
-				textStyle = MaterialTheme.typography.bodyMedium,
-				label = { Text(stringResource(R.string.task_description)) })
-		} else taskDescription = ""
+		OutlinedTextField(
+			value = taskDescription,
+			onValueChange = { taskDescription = it },
+			modifier = Modifier.fillMaxWidth(),
+			textStyle = MaterialTheme.typography.bodyMedium,
+			label = { Text(stringResource(R.string.task_description_label)) })
 
+		Spacer(modifier = Modifier.height(20.dp))
 
-		Spacer(modifier = Modifier.height(16.dp))
+		Text(stringResource(R.string.date_time))
+		Spacer(modifier = Modifier.height(8.dp))
 
 		Row(
 			verticalAlignment = Alignment.CenterVertically,
@@ -97,8 +116,10 @@ fun AddTaskBottomSheet(
 						verticalAlignment = Alignment.CenterVertically,
 						horizontalArrangement = Arrangement.spacedBy(4.dp)
 					) {
+						Spacer(Modifier)
+
 						Icon(
-							Icons.Default.AccessTime,
+							Icons.Default.CalendarMonth,
 							null,
 							tint = if (!(taskDate?.isDateNone()
 									?: true)
@@ -107,7 +128,8 @@ fun AddTaskBottomSheet(
 						)
 
 						Text(
-							taskDate?.toDisplayString() ?: stringResource(R.string.without_date),
+							taskDate?.toDisplayString(includeTime = false)
+								?: stringResource(R.string.without_date),
 							color = if (!(taskDate?.isDateNone()
 									?: true)
 							) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
@@ -126,39 +148,70 @@ fun AddTaskBottomSheet(
 					}
 				}
 
+				if (taskDate.isNotNull()) Card(
+					shape = RoundedCornerShape(14.dp), modifier = Modifier.clickable {
+						showTimePickerDialog = true
+					}) {
+					Spacer(Modifier)
+
+					Row(
+						modifier = Modifier.padding(6.dp),
+						verticalAlignment = Alignment.CenterVertically,
+						horizontalArrangement = Arrangement.spacedBy(4.dp)
+					) {
+						Icon(
+							Icons.Default.AccessTime,
+							null,
+							tint = if (taskDate!!.hasTime()) MaterialTheme.colorScheme.primary
+							else MaterialTheme.colorScheme.onSurfaceVariant
+						)
+
+						if (taskDate!!.hasTime()) {
+							Text(
+								taskDate!!.getTime(),
+								color = if (!taskDate!!.isDateNone()) MaterialTheme.colorScheme.primary
+								else MaterialTheme.colorScheme.onSurfaceVariant
+							)
+
+							Icon(
+								Icons.Outlined.Cancel,
+								null,
+								tint = MaterialTheme.colorScheme.primary,
+								modifier = Modifier
+									.size(20.dp)
+									.clickable { taskDate = null })
+
+							Spacer(Modifier)
+						}
+
+					}
+				}
+
 			}
-
-
-			Icon(
-				Icons.Default.Description,
-				null,
-				tint = if (hasDescription) MaterialTheme.colorScheme.primary
-				else MaterialTheme.colorScheme.onSurfaceVariant,
-				modifier = Modifier
-					.size(28.dp)
-					.clickable {
-						hasDescription = !hasDescription
-					})
-
 		}
 
-		Spacer(modifier = Modifier.height(16.dp))
+		Spacer(modifier = Modifier.height(20.dp))
 
-		CategoryFilterRow(categories, taskCategoryId, { taskCategoryId = it }, onAddCategoryClicked)
+
+		Text(stringResource(R.string.category))
+		Spacer(modifier = Modifier.height(8.dp))
+		CategoryFilterRow(state = state.copy(selectedCategoryId = taskCategoryId), onCategorySelected = { taskCategoryId = it },
+			onAddCategoryClicked = { onEvent(HomeUiEvent.AddCategoryClicked) })
 
 		Spacer(modifier = Modifier.height(16.dp))
 
 		Button(
 			onClick = {
-				onAddTaskClicked(
-					TaskEntity(
-						id = null,
-						title = taskName,
-						description = taskDescription,
-						dueDate = taskDate,
-						categoryId = taskCategoryId
-					)
+				val entity = TaskEntity(
+					id = null,
+					title = taskName,
+					description = taskDescription,
+					dueDate = taskDate,
+					categoryId = taskCategoryId
 				)
+				if (TaskRules.isTaskValidToAdd(entity))
+					onEvent(HomeUiEvent.AddTask(entity))
+				else errorState = true
 			}, modifier = Modifier.fillMaxWidth(), enabled = taskName.isNotEmpty()
 		) {
 			Text(stringResource(R.string.add_task), style = MaterialTheme.typography.bodyLarge)
@@ -168,11 +221,10 @@ fun AddTaskBottomSheet(
 }
 
 
-
 @Composable
 @Preview(showBackground = true)
 private fun Preview() {
 	PlantoTheme {
-		AddTaskBottomSheet(HomeSampleData.categories, 0, {}) { }
+		AddTaskBottomSheet(HomeSampleData.initialState(), {})
 	}
 }

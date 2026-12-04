@@ -16,4 +16,7 @@ interface CategoryDao : BaseDao<CategoryEntity> {
 
     @Query("DELETE FROM CategoryEntity WHERE id = :id")
     suspend fun deleteCategory(id: Int)
+
+    @Query("SELECT EXISTS(SELECT 1 FROM CategoryEntity WHERE id = :id)")
+    suspend fun idExists(id: Int): Boolean
 }

@@ -1,5 +1,6 @@
 package com.planto.ui.model
 
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -10,12 +11,11 @@ import com.planto.R
  * Real data/business logic is intentionally left out of this module.
  */
 data class CategoryUiModel(
-	val id: Int, val name: String = "", val icon: ImageVector? = null, val nameRes: Int = 0
+	val id: Int, val name: String = "", val icon: ImageVector? = null,  @StringRes val nameRes: Int? = null
 ) {
 	companion object {
 		/** Synthetic id used by the "All" filter chip. */
 		const val ALL_ID = 0
-
 
 		val allCategoryUiModel = CategoryUiModel(
 			id = ALL_ID,
