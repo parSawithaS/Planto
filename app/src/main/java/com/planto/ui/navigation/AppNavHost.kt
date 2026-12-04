@@ -5,13 +5,11 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import com.planto.ui.screens.CalendarScreen.CalendarRoute
+import com.planto.ui.screens.calendarScreen.CalendarRoute
 import com.planto.ui.screens.homeScreen.HomeRoute
 
-
 @Composable
-internal fun AppNavHost(
+fun AppNavHost(
 	navController: NavHostController,
 	modifier: Modifier = Modifier
 ) {

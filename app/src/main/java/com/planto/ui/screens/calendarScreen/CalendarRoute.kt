@@ -1,8 +1,8 @@
-package com.planto.ui.screens.CalendarScreen
+package com.planto.ui.screens.calendarScreen
 
 import androidx.compose.runtime.Composable
 
 @Composable
-internal fun CalendarRoute() {
+fun CalendarRoute() {
     CalendarScreen()
 }

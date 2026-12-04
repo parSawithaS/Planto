@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-internal fun HomeRoute(
+fun HomeRoute(
     onNavigate: (String) -> Unit
 ) {
     val viewModel: HomeUiViewModel = koinViewModel()
@@ -25,10 +25,6 @@ internal fun HomeRoute(
         uiState.navigateToRoute?.let { route ->
             onNavigate(route)
         }
-    }
-
-    LaunchedEffect(uiState) {
-        debugLog("\nState:\n$uiState\n")
     }
 
     HomeScreen(

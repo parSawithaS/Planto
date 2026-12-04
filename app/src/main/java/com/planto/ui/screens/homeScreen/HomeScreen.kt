@@ -132,7 +132,7 @@ fun HomeScreen(
 
 				if (section.isExpanded) {
 					items(
-						items = state.tasksForSection(section), key = { "task_${it.id}" }) { task ->
+						items = state.tasksForSection(section), key = { "task_${it.id}"},) { task ->
 						TaskItem(
 							task = task,
 							onCompletionToggle = {
@@ -144,7 +144,7 @@ fun HomeScreen(
 							modifier = Modifier.padding(
 								horizontal = ScreenHorizontalPadding,
 								vertical = ItemsVerticalPadding
-							),
+							).animateItem(),
 						)
 					}
 

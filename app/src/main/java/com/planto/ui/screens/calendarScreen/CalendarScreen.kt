@@ -1,4 +1,4 @@
-package com.planto.ui.screens.CalendarScreen
+package com.planto.ui.screens.calendarScreen
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
