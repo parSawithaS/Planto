@@ -82,36 +82,15 @@ fun HomeScreen(
 ) {
 	ScreenEventHandler(state, onEvent)
 
-	Scaffold(
-		modifier = modifier.fillMaxSize(),
-		containerColor = MaterialTheme.colorScheme.background,
-		bottomBar = {
-			AppBottomBar(
-				selectedDestination = state.selectedDestination,
-				onDestinationSelected = { onEvent(HomeUiEvent.DestinationSelected(it)) },
-			)
-		},
-		floatingActionButton = {
-			FloatingActionButton(
-				onClick = { onEvent(HomeUiEvent.AddTaskClicked) },
-				modifier = Modifier.size(56.dp),
-				shape = RoundedCornerShape(18.dp),
-				containerColor = MaterialTheme.colorScheme.primary,
-				contentColor = MaterialTheme.colorScheme.onPrimary,
-			) {
-				Icon(
-					imageVector = Icons.Filled.Add,
-					contentDescription = stringResource(R.string.add_task),
-					modifier = Modifier.size(28.dp),
-				)
-			}
-		},
-	) { innerPadding ->
+	Box(
+		modifier = modifier.fillMaxSize()
+	) {
 		LazyColumn(
-			modifier = Modifier
-				.fillMaxSize()
-				.padding(innerPadding),
-			contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp)
+			modifier = Modifier.fillMaxSize(),
+			contentPadding = PaddingValues(
+				top = 12.dp,
+				bottom = 88.dp
+			)
 		) {
 			item(key = "header") {
 				HomeHeader(
@@ -128,7 +107,7 @@ fun HomeScreen(
 			item(key = "categories") {
 				CategoryFilterRow(Modifier.padding(start = ScreenHorizontalPadding), state,
 					{ onEvent(HomeUiEvent.CategorySelected(it))
-				}, { onEvent(HomeUiEvent.AddCategoryClicked) })
+					}, { onEvent(HomeUiEvent.AddCategoryClicked) })
 			}
 
 			item { Spacer(Modifier.height(24.dp)) }
@@ -172,8 +151,26 @@ fun HomeScreen(
 				}
 			}
 		}
+
+		FloatingActionButton(
+			onClick = { onEvent(HomeUiEvent.AddTaskClicked) },
+			modifier = Modifier
+				.align(Alignment.BottomEnd)
+				.padding(16.dp)
+				.size(56.dp),
+			shape = RoundedCornerShape(18.dp),
+			containerColor = MaterialTheme.colorScheme.primary,
+			contentColor = MaterialTheme.colorScheme.onPrimary,
+		) {
+			Icon(
+				imageVector = Icons.Filled.Add,
+				contentDescription = stringResource(R.string.add_task),
+				modifier = Modifier.size(28.dp),
+			)
+		}
 	}
 }
+
 
 @Composable
 private fun ScreenEventHandler(state: HomeUiState, onEvent: (HomeUiEvent) -> Unit) {
