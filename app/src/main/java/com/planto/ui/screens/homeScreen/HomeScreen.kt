@@ -64,7 +64,7 @@ import com.planto.ui.screens.categoryListScreen.AddCategoryBottomSheet
 import com.planto.ui.screens.taskListScreen.AddTaskBottomSheet
 import com.planto.ui.theme.PlantoTheme
 import com.planto.ui.theme.starColor
-import com.planto.util.ext.isNotNull
+import com.planto.utils.isNotNull
 
 // ------ Screen Values ------
 private val ScreenHorizontalPadding = 12.dp
@@ -314,17 +314,16 @@ private fun TaskSectionHeader(
 							R.string.section_expand
 						}
 					),
-					tint = MaterialTheme.colorScheme.onSurface,
+					tint = MaterialTheme.colorScheme.onSurface
 				)
 			}
 
 			if (section.isExpanded && tasksSize < 1) {
 				Spacer(Modifier.height(32.dp))
 
-				Text(
-					stringResource(R.string.nothing_here),
-					style = MaterialTheme.typography.titleLarge
-				)
+				Text(stringResource(R.string.nothing_here), style = MaterialTheme.typography.titleLarge)
+
+				Spacer(Modifier.height(32.dp))
 			}
 		}
 

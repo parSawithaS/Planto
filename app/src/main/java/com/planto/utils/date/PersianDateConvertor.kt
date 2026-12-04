@@ -1,4 +1,4 @@
-package com.planto.util.date
+package com.planto.utils.date
 
 object PersianDateConvertor {
 

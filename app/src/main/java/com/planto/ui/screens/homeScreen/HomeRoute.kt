@@ -6,10 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.rememberLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.compose.rememberNavController
-import com.planto.util.ext.debugLog
-import com.planto.util.ext.isNotNull
+import com.planto.utils.debugLog
+import com.planto.utils.isNotNull
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 

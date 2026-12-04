@@ -26,7 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.planto.R
 import com.planto.ui.model.CategoryUiModel
-import com.planto.util.ext.isNotNull
+import com.planto.utils.isNotNull
 
 @Composable
 fun CategoryFilterRow(

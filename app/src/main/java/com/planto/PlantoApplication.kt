@@ -7,7 +7,7 @@ import com.planto.data.repository.impl.TaskRepositoryImpl
 import com.planto.data.repository.interfaces.ICategoryRepository
 import com.planto.data.repository.interfaces.ITaskRepository
 import com.planto.ui.screens.homeScreen.HomeUiViewModel
-import com.planto.util.constants.SHARED_PREFERENCES_TAG
+import com.planto.utils.SHARED_PREFERENCES_TAG
 import net.time4j.android.ApplicationStarter
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin

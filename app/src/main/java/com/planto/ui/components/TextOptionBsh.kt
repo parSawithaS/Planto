@@ -13,7 +13,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.ui.theme.PlantoTheme
-import com.planto.util.ext.isNotNull
+import com.planto.utils.isNotNull
 
 @Composable
 fun TextOptionBottomSheet(options: List<TextOptionUiModel>, onSelect: (TextOptionUiModel) -> Unit) {

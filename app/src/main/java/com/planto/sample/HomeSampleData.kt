@@ -12,7 +12,7 @@ import com.planto.ui.model.TaskUiModel
 import com.planto.ui.navigation.NavBottomDests
 import com.planto.ui.screens.homeScreen.HomeUiState
 import com.planto.ui.screens.homeScreen.TaskSectionType
-import com.planto.util.date.SimpleDate
+import com.planto.utils.date.SimpleDate
 
 /**
  * Placeholder content used to render the screen until real data is wired in.

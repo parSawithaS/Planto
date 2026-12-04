@@ -1,4 +1,4 @@
-package ir.androidir.todoapp.utils.calendar
+package com.planto.utils.date
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -31,5 +31,7 @@ enum class Days {
     companion object {
         val WEEK_FIRST_DAY = Saturday
         val WEEK_LAST_DAY = Friday
+
+		fun Int.toDays(): Days = entries[this.mod(7)]
     }
 }

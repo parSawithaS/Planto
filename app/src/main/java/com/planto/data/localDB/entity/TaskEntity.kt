@@ -2,7 +2,7 @@ package com.planto.data.localDB.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import com.planto.util.date.SimpleDate
+import com.planto.utils.date.SimpleDate
 
 @Entity
 data class TaskEntity(

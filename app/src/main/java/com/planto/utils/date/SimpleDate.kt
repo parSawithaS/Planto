@@ -1,31 +1,31 @@
-package com.planto.util.date
+package com.planto.utils.date
 
 import android.os.Parcelable
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.planto.R
-import ir.androidir.todoapp.utils.calendar.Days
-import ir.androidir.todoapp.utils.calendar.toDays
-import ir.androidir.todoapp.utils.constatns.DAY_TO_MILLISECONDS
-import ir.androidir.todoapp.utils.constatns.HOUR_TO_MILLISECONDS
-import ir.androidir.todoapp.utils.constatns.MINUTE_TO_MILLISECONDS
-import ir.androidir.todoapp.utils.constatns.MONTH_TO_MILLISECONDS
-import ir.androidir.todoapp.utils.constatns.YEAR_TO_MILLISECONDS
+import com.planto.utils.DAY_TO_MILLISECONDS
+import com.planto.utils.HOUR_TO_MILLISECONDS
+import com.planto.utils.MINUTE_TO_MILLISECONDS
+import com.planto.utils.MONTH_TO_MILLISECONDS
+import com.planto.utils.YEAR_TO_MILLISECONDS
+import com.planto.utils.date.Days.Companion.toDays
+import io.github.alirezajavan.shamsipicker.model.ShamsiDate
 import kotlinx.parcelize.Parcelize
 import java.util.Calendar
 import kotlin.math.abs
 import kotlin.math.round
+import kotlin.math.roundToInt
 
 // A value equal or less than 0 for all fields means "without date"
 @Parcelize
 data class SimpleDate(
-	var day: Int = 0,
-	var month: Int = 0,
-	var year: Int = 0,
-	var min: Int = -1,
-	var hour: Int = -1,
-	var onRepeat: Boolean = false,
-	var repetitionRule: List<Days> = listOf()
+	val day: Int = 0,
+	val month: Int = 0,
+	val year: Int = 0,
+	val min: Int = -1,
+	val hour: Int = -1,
+	val type: SimpleDateType = SimpleDateType.Jalali
 ) : Parcelable, Comparable<Any> {
 
 	fun isNow(includeTime: Boolean = false): Boolean =
@@ -56,20 +56,15 @@ data class SimpleDate(
 		this.month + value.month,
 		this.year + value.year,
 		this.min + value.min,
-		this.hour + value.hour,
-		this.onRepeat || value.onRepeat,
-		this.repetitionRule + value.repetitionRule
+		this.hour + value.hour
 	)
 
-	fun stripTimeDetails(): SimpleDate = this.apply {
-		min = -1
-		hour = -1
-	}
+	fun stripTimeDetails(): SimpleDate = this.copy(min = -1, hour = -1)
 
 	@Composable
 	fun toDisplayString(exactDate: Boolean = false, includeTime: Boolean = true): String {
 		val absDistance = abs(this.toMillisecond() - now.toMillisecond())
-		val dayMonth = "${this.getMonthName()} ${this.day}"
+		val dayMonth = " ${this.day} ${this.getMonthName()}"
 		val separator = "  "
 		val suffix =
 			if (this.isAfter(now)) stringResource(R.string.later) else stringResource(R.string.ago)
@@ -82,17 +77,22 @@ data class SimpleDate(
 			this == tomorrow.stripTimeDetails() -> "${stringResource(R.string.tomorrow)}$separator$time"
 			this.isInThisWeek() -> "$dayMonth$separator${this.day.toDays().toDayName()}"
 			absDistance < MONTH_TO_MILLISECONDS -> {
-				val weeksDistance = round(distanceInDays() % 7f)
-				"$dayMonth$separator$weeksDistance $suffix"
+				val weeksDistance = (distanceInDays() % 7)
+				val weekText = if (weeksDistance > 1) stringResource(R.string.weeks) else stringResource(R.string.month)
+				"$dayMonth$separator$weeksDistance $weekText $suffix"
 			}
+
 			absDistance < YEAR_TO_MILLISECONDS -> {
-				val monthsDistance = round(distanceInDays() % 30f)
-				"$dayMonth$separator$monthsDistance $suffix"
+				val monthsDistance = (distanceInDays() % 30f).roundToInt()
+				val monthText = if (monthsDistance > 1) stringResource(R.string.months) else stringResource(R.string.month)
+				"$dayMonth$separator$monthsDistance $monthText $suffix"
 			}
+
 			absDistance > YEAR_TO_MILLISECONDS -> {
 				val yearsDistance = round(distanceInDays() % 365f)
-				"$dayMonth ${this.year}$separator$yearsDistance $suffix"
+				"$dayMonth ${this.year}$separator$yearsDistance ${stringResource(R.string.year)} $suffix"
 			}
+
 			else -> stringResource(R.string.unknown_date)
 		}.removeSurrounding(separator)
 	}
@@ -113,13 +113,13 @@ data class SimpleDate(
 
 	fun toJalali(): SimpleDate {
 		val date = PersianDateConvertor.gregorianToJalali(this.year, this.month, this.day)
-		return SimpleDate(date[0], date[1], date[2], this.min, this.hour)
+		return SimpleDate(date[0], date[1], date[2], this.min, this.hour, SimpleDateType.Jalali)
 	}
 
 	fun toGeorgian(): SimpleDate {
 		val date = PersianDateConvertor.jalaliToGregorian(this.year, this.month, this.day)
 		return SimpleDate(
-			year = date[0], month = date[1], day = date[2], min = this.min, hour = this.hour
+			year = date[0], month = date[1], day = date[2], min = this.min, hour = this.hour, type= SimpleDateType.Georgian
 		)
 	}
 
@@ -130,24 +130,49 @@ data class SimpleDate(
 		this.toMillisecond() > other.toMillisecond() || isDateNone()
 
 	@Composable
-	fun getMonthName() = when (month) {
-		1 -> stringResource(R.string.first_month)
-		2 -> stringResource(R.string.second_month)
-		3 -> stringResource(R.string.third_month)
-		4 -> stringResource(R.string.fourth_month)
-		5 -> stringResource(R.string.fifth_month)
-		6 -> stringResource(R.string.sixth_month)
-		7 -> stringResource(R.string.seventh_month)
-		8 -> stringResource(R.string.eighth_month)
-		9 -> stringResource(R.string.ninth_month)
-		10 ->stringResource(R.string.tenth_month)
-		11 ->stringResource(R.string.eleventh_month)
-		12 ->stringResource(R.string.twelfth)
+	fun getMonthName() = if (this.type.isJalali()) when (month) {
+		1 -> stringResource(R.string.first_month_jalali)
+		2 -> stringResource(R.string.second_month_jalali)
+		3 -> stringResource(R.string.third_month_jalali)
+		4 -> stringResource(R.string.fourth_month_jalali)
+		5 -> stringResource(R.string.fifth_month_jalali)
+		6 -> stringResource(R.string.sixth_month_jalali)
+		7 -> stringResource(R.string.seventh_month_jalali)
+		8 -> stringResource(R.string.eighth_month_jalali)
+		9 -> stringResource(R.string.ninth_month_jalali)
+		10 -> stringResource(R.string.tenth_month_jalali)
+		11 -> stringResource(R.string.eleventh_month_jalali)
+		12 -> stringResource(R.string.twelfth_month_jalali)
+		else -> ""
+	} else when (month) {
+		1 -> stringResource(R.string.first_month_georgian)
+		2 -> stringResource(R.string.second_month_georgian)
+		3 -> stringResource(R.string.third_month_georgian)
+		4 -> stringResource(R.string.fourth_month_georgian)
+		5 -> stringResource(R.string.fifth_month_georgian)
+		6 -> stringResource(R.string.sixth_month_georgian)
+		7 -> stringResource(R.string.seventh_month_georgian)
+		8 -> stringResource(R.string.eighth_month_georgian)
+		9 -> stringResource(R.string.ninth_month_georgian)
+		10 -> stringResource(R.string.tenth_month_georgian)
+		11 -> stringResource(R.string.eleventh_month_georgian)
+		12 -> stringResource(R.string.twelfth_month_georgian)
 		else -> ""
 	}
 
 	fun hasTime(): Boolean = this.min >= 0 && this.hour >= 0
-	fun getTime(): String = if (hasTime()) "${this.hour.takeIf { it > 9 } ?: "0${this.hour}"}:${this.min.takeIf { it > 9 } ?: "0${this.min}"}" else ""
+	fun getTime(): String =
+		if (hasTime()) "${this.hour.takeIf { it > 9 } ?: "0${this.hour}"}:${this.min.takeIf { it > 9 } ?: "0${this.min}"}" else ""
+
+	override fun compareTo(other: Any): Int = when {
+		this.isDateNone() -> -2
+		this.isAfter(other as SimpleDate) -> 1
+		this.isBefore(other) -> -1
+		else -> 0
+	}
+
+	override fun toString(): String =
+		"${this.year}/${this.month}/${this.day}  ${this.hour}:${this.min}"
 
 	companion object {
 		fun fromMillisecond(millisecond: Long): SimpleDate {
@@ -160,6 +185,12 @@ data class SimpleDate(
 				hour = calendar.get(Calendar.HOUR_OF_DAY)
 			)
 		}
+
+		fun ShamsiDate.toSimpleDate(): SimpleDate =
+			SimpleDate(this.day, this.month, this.year, this.minute, this.hour)
+
+		fun SimpleDate.toShamsiDate(): ShamsiDate =
+			ShamsiDate(this.year, this.month, this.day, this.hour, this.min)
 
 		val now: SimpleDate
 			get() = Calendar.getInstance().let {
@@ -197,18 +228,4 @@ data class SimpleDate(
 			}
 	}
 
-	override fun compareTo(other: Any): Int = when {
-		this.isDateNone() -> -2
-		this.isAfter(other as SimpleDate) -> 1
-		this.isBefore(other) -> -1
-		else -> 0
-	}
-
-	override fun toString(): String =
-		"${this.year}/${this.month}/${this.day}  ${this.hour}:${this.min}"
-
-	constructor(repetition: Boolean, rule: List<Days>) : this() {
-		onRepeat = repetition
-		repetitionRule = rule
-	}
 }

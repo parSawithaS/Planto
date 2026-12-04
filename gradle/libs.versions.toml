@@ -28,6 +28,7 @@ coroutines = "1.9.0"
 ksp = "2.3.4"
 
 # --- Time4J ---
+shamsiPicker = "1.6.0"
 time4j = "4.8-2021a"
 
 # --- Material3 Theme ----
@@ -51,6 +52,7 @@ androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-te
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 
 # --- Time4J ---
+shamsi-picker = { module = "io.github.alirezajavan:shamsi-picker", version.ref = "shamsiPicker" }
 time4j-android = { group = "net.time4j", name = "time4j-android", version.ref = "time4j" }
 
 # --- RoomDB ---

@@ -1,15 +1,16 @@
 package com.planto.data.localDB.converter
 
 import androidx.room.TypeConverter
-import com.planto.util.date.SimpleDate
-import com.planto.util.ext.isNotNull
-import ir.androidir.todoapp.utils.ext.toDaysList
+import com.planto.utils.date.SimpleDate
+import com.planto.utils.isNotNull
+import com.planto.utils.date.Days
+import com.planto.utils.date.SimpleDateType
 
 class SimpleDateConverter {
 
 	@TypeConverter
 	fun fromSimpleDate(date: SimpleDate?): String? =
-		if (date.isNotNull()) "${date?.day}/${date?.month}/${date?.year}/${date?.min}/${date?.hour}/${date?.onRepeat}/${date?.repetitionRule}"
+		if (date.isNotNull()) "${date?.day}/${date?.month}/${date?.year}/${date?.min}/${date?.hour}/${date?.type}"
 		else null
 
 	@TypeConverter
@@ -19,8 +20,7 @@ class SimpleDateConverter {
 		value.split("/")[2].toInt(),
 		value.split("/")[3].toInt(),
 		value.split("/")[4].toInt(),
-		value.split("/")[5].toBoolean(),
-		value.split("/")[6].toDaysList()
+		SimpleDateType.fromString(value.split("/")[5])
 	) else null
 }
 

@@ -34,11 +34,12 @@ import androidx.compose.ui.unit.dp
 import com.planto.R
 import com.planto.data.localDB.entity.TaskEntity
 import com.planto.sample.HomeSampleData
+import com.planto.ui.components.DatePickerDialog
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.screens.homeScreen.CategoryFilterRow
 import com.planto.ui.theme.PlantoTheme
-import com.planto.util.date.SimpleDate
-import com.planto.util.ext.isNotNull
+import com.planto.utils.date.SimpleDate
+import com.planto.utils.isNotNull
 
 @Composable
 fun AddTaskBottomSheet(
@@ -52,6 +53,10 @@ fun AddTaskBottomSheet(
 	var taskDate by remember { mutableStateOf<SimpleDate?>(null) }
 	var hasDescription by remember { mutableStateOf(false) }
 	var taskCategoryId by remember { mutableIntStateOf(selectedCategoryId) }
+	var showDatePickerDialog by remember { mutableStateOf(false) }
+
+	if(showDatePickerDialog)
+		DatePickerDialog(onChooseDate = {taskDate = it;showDatePickerDialog = false}) { showDatePickerDialog = false }
 
 	Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp)) {
 		Text(stringResource(R.string.new_task), style = MaterialTheme.typography.titleLarge)
@@ -85,7 +90,7 @@ fun AddTaskBottomSheet(
 			if (!(taskDate?.isDateNone() ?: false)) {
 				Card(
 					shape = RoundedCornerShape(14.dp), modifier = Modifier.clickable {
-						TODO("Open a date picker")
+						showDatePickerDialog = true
 					}) {
 					Row(
 						modifier = Modifier.padding(6.dp),
@@ -161,6 +166,8 @@ fun AddTaskBottomSheet(
 		Spacer(modifier = Modifier.height(16.dp)) // avoid content hugging nav bar/gesture area
 	}
 }
+
+
 
 @Composable
 @Preview(showBackground = true)

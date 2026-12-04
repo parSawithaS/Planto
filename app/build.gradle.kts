@@ -14,7 +14,7 @@ android {
 
 	defaultConfig {
 		applicationId = "com.planto"
-		minSdk = 24
+		minSdk = 26
 		targetSdk = 37
 		versionCode = 1
 		versionName = "1.0"
@@ -96,4 +96,7 @@ dependencies {
 
 	// --- Live Data ---
 	implementation(libs.androidx.runtime.livedata)
+
+	// --- Shamsi date & time picker ---
+	implementation(libs.shamsi.picker)
 }

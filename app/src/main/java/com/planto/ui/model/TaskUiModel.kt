@@ -1,7 +1,7 @@
 package com.planto.ui.model
 
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.planto.util.date.SimpleDate
+import com.planto.utils.date.SimpleDate
 
 /**
  * UI-only representation of a single task row.
