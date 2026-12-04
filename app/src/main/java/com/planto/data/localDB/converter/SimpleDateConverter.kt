@@ -1,7 +1,7 @@
 package com.planto.data.localDB.converter
 
 import androidx.room.TypeConverter
-import com.planto.util.date.simpleDate.SimpleDate
+import com.planto.util.date.SimpleDate
 import com.planto.util.ext.isNotNull
 import ir.androidir.todoapp.utils.ext.toDaysList
 

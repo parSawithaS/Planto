@@ -12,7 +12,7 @@ import com.planto.ui.model.TaskUiModel
 import com.planto.ui.navigation.NavBottomDests
 import com.planto.ui.screens.homeScreen.HomeUiState
 import com.planto.ui.screens.homeScreen.TaskSectionType
-import com.planto.util.date.simpleDate.SimpleDate
+import com.planto.util.date.SimpleDate
 
 /**
  * Placeholder content used to render the screen until real data is wired in.
@@ -42,7 +42,7 @@ object HomeSampleData {
 			description = "",
 			categoryName = work.name,
 			categoryIcon = work.icon,
-			dueDate = SimpleDate(),
+			dueDate = SimpleDate.yesterday,
 			isUrgent = true,
 					isStarred = true
 
@@ -53,7 +53,7 @@ object HomeSampleData {
 			description = "",
 			categoryName = study.name,
 			categoryIcon = study.icon,
-			dueDate =  SimpleDate(),
+			dueDate =  SimpleDate.tomorrow,
 			isStarred = true
 		),
 	)
@@ -65,7 +65,7 @@ object HomeSampleData {
 			description = "",
 			categoryName = personal.name,
 			categoryIcon = personal.icon,
-			dueDate =  SimpleDate(),
+			dueDate =  SimpleDate.now,
 			isCompleted = true,
 		),
 		TaskUiModel(
@@ -74,14 +74,17 @@ object HomeSampleData {
 			description = "",
 			categoryName = health.name,
 			categoryIcon = health.icon,
-			dueDate = SimpleDate(),
+			dueDate = SimpleDate.now,
 			isCompleted = true,
 		),
 	)
 
+	val categories = listOf(all, work, study, personal, health)
+	val tasks = doingTasks.plus(completedTasks)
+
 	fun initialState(): HomeUiState = HomeUiState(
-		tasks = doingTasks.plus(completedTasks),
-		categories = listOf(all, work, study, personal, health),
+		tasks = tasks,
+		categories = categories,
 		selectedCategoryId = CategoryUiModel.ALL_ID,
 		sections = listOf(
 			TaskSectionUiModel(type = TaskSectionType.Doing, isExpanded = true),

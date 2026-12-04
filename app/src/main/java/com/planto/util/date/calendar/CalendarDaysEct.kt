@@ -8,7 +8,7 @@ import ir.androidir.todoapp.utils.calendar.Days.Sunday
 import ir.androidir.todoapp.utils.calendar.Days.Thursday
 import ir.androidir.todoapp.utils.calendar.Days.Tuesday
 import ir.androidir.todoapp.utils.calendar.Days.Wednesday
-import com.planto.util.date.simpleDate.SimpleDate
+import com.planto.util.date.SimpleDate
 import net.time4j.calendar.PersianCalendar
 
 object CalendarDaysEct {

@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
@@ -60,24 +58,18 @@ import com.planto.R
 import com.planto.sample.HomeSampleData
 import com.planto.ui.components.AppBottomBar
 import com.planto.ui.components.DeleteDialog
-import com.planto.ui.components.TextOptionBottomSheet
-import com.planto.ui.components.TextOptionUiModel
-import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.TaskSectionUiModel
 import com.planto.ui.model.TaskUiModel
 import com.planto.ui.screens.categoryListScreen.AddCategoryBottomSheet
 import com.planto.ui.screens.taskListScreen.AddTaskBottomSheet
 import com.planto.ui.theme.PlantoTheme
 import com.planto.ui.theme.starColor
-import com.planto.ui.theme.starColorDark
-import com.planto.ui.theme.starColorLight
 import com.planto.util.ext.isNotNull
 
 // ------ Screen Values ------
-private val ScreenHorizontalPadding = 16.dp
+private val ScreenHorizontalPadding = 12.dp
 private val ItemsVerticalPadding = 3.dp
-private val SectionSpacing = 32.dp
-
+private val SectionSpacing = 24.dp
 
 
 // ------ Home Screen Composable ------
@@ -119,7 +111,7 @@ fun HomeScreen(
 			modifier = Modifier
 				.fillMaxSize()
 				.padding(innerPadding),
-			contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp)
+			contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp)
 		) {
 			item(key = "header") {
 				HomeHeader(
@@ -190,17 +182,23 @@ fun HomeScreen(
 @Composable
 private fun ScreenEventHandler(state: HomeUiState, onEvent: (HomeUiEvent) -> Unit) {
 	if (state.addTaskState) ModalBottomSheet({ onEvent(HomeUiEvent.ScreenEventDismissed) }) {
-		AddTaskBottomSheet { onEvent(HomeUiEvent.AddTask(it)) }
+		AddTaskBottomSheet(state.categories, state.selectedCategoryId,
+			{ onEvent(HomeUiEvent.AddCategoryClicked) }) { onEvent(HomeUiEvent.AddTask(it)) }
 	}
 	if (state.addCategoryState) ModalBottomSheet({ onEvent(HomeUiEvent.ScreenEventDismissed) }) {
 		AddCategoryBottomSheet { onEvent(HomeUiEvent.AddCategory(it)) }
 	}
 
 	if (state.taskDeleteState.isNotNull()) Dialog({ onEvent(HomeUiEvent.ScreenEventDismissed) }) {
-		DeleteDialog({ onEvent(HomeUiEvent.ScreenEventDismissed) }) { onEvent(HomeUiEvent.DeleteTask(state.taskDeleteState)) }
+		DeleteDialog({ onEvent(HomeUiEvent.ScreenEventDismissed) }) {
+			onEvent(
+				HomeUiEvent.DeleteTask(
+					state.taskDeleteState
+				)
+			)
+		}
 	}
 }
-
 
 
 // ------ Header ------
@@ -256,108 +254,6 @@ private fun HomeHeader(
 		}
 	}
 }
-
-
-
-// ------ Category Filter Row ------
-
-@Composable
-private fun CategoryFilterRow(
-	categories: List<CategoryUiModel>,
-	selectedCategoryId: Int,
-	onCategorySelected: (Int) -> Unit,
-	onAddCategoryClick: () -> Unit,
-	modifier: Modifier = Modifier,
-) {
-	LazyRow(
-		modifier = modifier.fillMaxWidth(),
-		horizontalArrangement = Arrangement.spacedBy(8.dp),
-		contentPadding = PaddingValues(end = 16.dp),
-	) {
-		items(items = categories, key = { it.id }) { category ->
-			CategoryChip(
-				category = category,
-				isSelected = category.id == selectedCategoryId,
-				onClick = { onCategorySelected(category.id) },
-			)
-		}
-		item(key = "add_category") {
-			AddCategoryChip(onClick = onAddCategoryClick)
-		}
-	}
-}
-
-@Composable
-private fun CategoryChip(
-	category: CategoryUiModel,
-	isSelected: Boolean,
-	onClick: () -> Unit,
-	modifier: Modifier = Modifier,
-) {
-	val contentColor = if (isSelected) {
-		MaterialTheme.colorScheme.onPrimary
-	} else {
-		MaterialTheme.colorScheme.onSurfaceVariant
-	}
-
-	Surface(
-		onClick = onClick,
-		modifier = modifier.height(40.dp),
-		shape = RoundedCornerShape(16.dp),
-		color = if (isSelected) {
-			MaterialTheme.colorScheme.primary
-		} else {
-			MaterialTheme.colorScheme.surfaceContainerHigh
-		},
-	) {
-		Row(
-			modifier = Modifier.padding(start = 10.dp, end = 14.dp),
-			verticalAlignment = Alignment.CenterVertically,
-		) {
-			if (category.icon.isNotNull()) {
-				Icon(
-					imageVector = category.icon!!,
-					contentDescription = null,
-					modifier = Modifier.size(18.dp),
-					tint = contentColor,
-				)
-				Spacer(modifier = Modifier.width(4.dp))
-			}
-			Text(
-				text = if (category.nameRes > 0) stringResource(category.nameRes) else category.name,
-				style = MaterialTheme.typography.bodySmall,
-				color = contentColor,
-			)
-		}
-	}
-}
-
-@Composable
-private fun AddCategoryChip(
-	onClick: () -> Unit,
-	modifier: Modifier = Modifier,
-) {
-	Surface(
-		onClick = onClick,
-		modifier = modifier.size(44.dp),
-		shape = CircleShape,
-		color = MaterialTheme.colorScheme.surfaceContainerHigh,
-	) {
-		Row(
-			modifier = Modifier.fillMaxWidth(),
-			verticalAlignment = Alignment.CenterVertically,
-			horizontalArrangement = Arrangement.Center,
-		) {
-			Icon(
-				imageVector = Icons.Outlined.Add,
-				contentDescription = stringResource(R.string.add_category),
-				modifier = Modifier.size(20.dp),
-				tint = MaterialTheme.colorScheme.onSurface,
-			)
-		}
-	}
-}
-
 
 
 // ------ Tasks Section ------
@@ -457,14 +353,14 @@ private fun TaskItem(
 		color = MaterialTheme.colorScheme.surfaceContainerLowest,
 	) {
 		Row(
-			modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+			modifier = Modifier.padding(10.dp),
 			verticalAlignment = Alignment.CenterVertically,
 		) {
 			TaskCheckCircle(isCompleted = task.isCompleted, onClick = onCompletionToggle)
 
-			Spacer(modifier = Modifier.width(14.dp))
+			Spacer(modifier = Modifier.width(10.dp))
 
-			Column(modifier = Modifier.weight(1f)) {
+			Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
 				Text(
 					text = task.title,
 					style = MaterialTheme.typography.bodyLarge,
@@ -482,22 +378,23 @@ private fun TaskItem(
 					overflow = TextOverflow.Ellipsis,
 				)
 
-				Spacer(modifier = Modifier.height(4.dp))
+				if (task.categoryIcon.isNotNull() && task.categoryName.isNotNull()) TaskMetaItem(
+					icon = task.categoryIcon!!,
+					label = task.categoryName!!,
+					tint = metaColor,
+				)
 
-				Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-					if (task.categoryIcon.isNotNull() && task.categoryName.isNotNull()) TaskMetaItem(
-						icon = task.categoryIcon!!,
-						label = task.categoryName!!,
-						tint = metaColor,
-					)
-					if (task.dueDate.isNotNull()) TaskMetaItem(
-						icon = Icons.Outlined.CalendarToday,
-						label = task.dueDate!!.toDisplayString(),
-						tint = metaColor,
-					)
-				}
+
+				if (task.dueDate.isNotNull()) TaskMetaItem(
+					icon = Icons.Outlined.CalendarToday,
+					label = task.dueDate!!.toDisplayString(),
+					tint = metaColor,
+				)
 			}
 
+			Column {
+
+			}
 			IconButton(onClick = onStarToggle, modifier = Modifier.size(32.dp)) {
 				Icon(
 					imageVector = if (task.isStarred) Icons.Default.Star else Icons.Outlined.StarBorder,
@@ -528,7 +425,7 @@ private fun TaskCheckCircle(
 	if (isCompleted) {
 		Box(
 			modifier = modifier
-				.size(28.dp)
+				.size(22.dp)
 				.clip(CircleShape)
 				.background(MaterialTheme.colorScheme.primary)
 				.clickable(onClick = onClick),
@@ -537,19 +434,19 @@ private fun TaskCheckCircle(
 			Icon(
 				imageVector = Icons.Filled.Check,
 				contentDescription = stringResource(R.string.task_mark_incomplete),
-				modifier = Modifier.size(18.dp),
+				modifier = Modifier.size(16.dp),
 				tint = MaterialTheme.colorScheme.onPrimary,
 			)
 		}
-	} else {
+	} else
 		Box(
 			modifier = modifier
-				.size(28.dp)
+				.size(22.dp)
 				.clip(CircleShape)
 				.border(2.dp, MaterialTheme.colorScheme.outline, CircleShape)
 				.clickable(onClick = onClick),
 		)
-	}
+
 }
 
 @Composable
@@ -579,7 +476,6 @@ private fun TaskMetaItem(
 		)
 	}
 }
-
 
 
 // ------ Preview ------

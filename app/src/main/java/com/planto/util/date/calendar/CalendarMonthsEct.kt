@@ -1,10 +1,10 @@
 package ir.androidir.todoapp.utils.calendar
 
+import com.planto.util.date.SimpleDate
 import ir.androidir.todoapp.utils.calendar.CalendarYearsEct.isLeapYear
-import com.planto.util.date.simpleDate.now
 
 object CalendarMonthsEct {
-    fun getMaxMonthDays(month: Int = now.month, leapYear: Boolean = isLeapYear()): Int {
+    fun getMaxMonthDays(month: Int = SimpleDate.now.month, leapYear: Boolean = isLeapYear()): Int {
         return if (leapYear) {
             if (month <= 6) 31
             else 30

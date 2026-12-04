@@ -16,6 +16,8 @@ import com.planto.ui.model.TaskUiModel
 import com.planto.ui.navigation.NavDest
 import com.planto.ui.screens.homeScreen.TaskSectionType.Completed
 import com.planto.ui.screens.homeScreen.TaskSectionType.Doing
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +27,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.coroutines.suspendCoroutine
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -131,25 +134,27 @@ class HomeUiViewModel(
 				_uiState.update {
 					it.copy(addCategoryState = false)
 				}
-				addCategory(event.category)
+				val id = addCategory(event.category)
+				_uiState.update { it.copy(selectedCategoryId = id.toInt()) }
 			}
 
-			HomeUiEvent.ScreenEventDismissed -> _uiState.update {
-				it.copy(
-					addCategoryState = false,
-					addTaskState = false,
-					taskDeleteState = null,
-					moreOptionState = false
-				)
-			}
+			HomeUiEvent.ScreenEventDismissed -> dismissScreenEvents()
 
 			is HomeUiEvent.DeleteTask -> {
 				deleteTask(event.taskId)
-				onEvent(HomeUiEvent.ScreenEventDismissed)
+				dismissScreenEvents()
 			}
 		}
 	}
 
+	private fun dismissScreenEvents() = _uiState.update {
+		it.copy(
+			addCategoryState = false,
+			addTaskState = false,
+			taskDeleteState = null,
+			moreOptionState = false
+		)
+	}
 	private suspend fun updateTask(taskId: Int, transform: (TaskUiModel) -> TaskUiModel) {
 		val newTask = _uiState.value.tasks.find { it.id == taskId }?.let { transform(it) } ?: return
 		taskRepo.update(newTask.toEntity())

@@ -1,7 +1,6 @@
 package ir.androidir.todoapp.utils.calendar
 
-fun Days.toInt(): Int = this.ordinal + 1
-fun Int.toDays(): Days = Days.entries[this - 1]
+fun Int.toDays(): Days = Days.entries[this.mod(7)]
 
 operator fun Days.plus(value: Days): Days {
     val result = this.toInt() + value.toInt()

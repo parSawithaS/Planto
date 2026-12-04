@@ -3,7 +3,6 @@ package com.planto.data.mapper
 import com.planto.data.localDB.entity.CategoryEntity
 import com.planto.data.localDB.entity.TaskEntity
 import com.planto.ui.model.TaskUiModel
-import com.planto.util.date.simpleDate.SimpleDate
 
 object TaskMapper {
 	fun TaskEntity.toUi(category: CategoryEntity?, urgentRule : (TaskEntity) -> Boolean): TaskUiModel = TaskUiModel(
