@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.core.text.util.LocalePreferences
 import com.planto.utils.date.SimpleDate
 import com.planto.utils.date.SimpleDate.Companion.toShamsiDate
 import com.planto.utils.date.SimpleDate.Companion.toSimpleDate
