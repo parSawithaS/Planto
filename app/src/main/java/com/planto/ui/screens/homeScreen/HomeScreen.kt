@@ -408,7 +408,7 @@ private fun TaskItem(
 }
 
 @Composable
-private fun TaskCheckCircle(
+fun TaskCheckCircle(
 	isCompleted: Boolean,
 	onClick: () -> Unit,
 	modifier: Modifier = Modifier,
@@ -440,7 +440,7 @@ private fun TaskCheckCircle(
 }
 
 @Composable
-private fun TaskMetaItem(
+fun TaskMetaItem(
 	icon: ImageVector,
 	label: String,
 	tint: androidx.compose.ui.graphics.Color,
