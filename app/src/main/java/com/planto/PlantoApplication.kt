@@ -6,6 +6,7 @@ import com.planto.data.repository.impl.CategoryRepositoryImpl
 import com.planto.data.repository.impl.TaskRepositoryImpl
 import com.planto.data.repository.interfaces.ICategoryRepository
 import com.planto.data.repository.interfaces.ITaskRepository
+import com.planto.ui.screens.calendarScreen.CalendarUiViewModel
 import com.planto.ui.screens.homeScreen.HomeUiViewModel
 import com.planto.utils.SHARED_PREFERENCES_TAG
 import net.time4j.android.ApplicationStarter
@@ -27,6 +28,7 @@ class PlantoApplication : Application() {
 			single<ITaskRepository> { TaskRepositoryImpl(get()) }
 			single { getSharedPreferences(SHARED_PREFERENCES_TAG, MODE_PRIVATE) }
 			viewModel { HomeUiViewModel(get(), get()) }
+			viewModel { CalendarUiViewModel(get(), get()) }
 		}
 
 

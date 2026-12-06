@@ -1,32 +1,50 @@
+
 package com.planto.ui.screens.calendarScreen
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.planto.ui.screens.homeScreen.HomeUiViewModel
-import kotlinx.coroutines.launch
-import org.koin.androidx.compose.koinViewModel
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.rememberLifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import com.planto.ui.navigation.NavBottomDests
+import com.planto.ui.navigation.NavDest
+import kotlinx.coroutines.launch
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun CalendarRoute(
     onNavigate: (String) -> Unit
 ) {
-    val viewModel = koinViewModel<HomeUiViewModel>()
+    val viewModel: CalendarUiViewModel = koinViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val scope = rememberLifecycleOwner().lifecycleScope
 
-    val scope = rememberCoroutineScope()
+    LaunchedEffect(uiState.navigateToRoute) {
+        uiState.navigateToRoute?.let { route ->
+            onNavigate(route)
+        }
+    }
 
     CalendarScreen(
-        tasks = uiState.tasks,
-
+        state = uiState,
         onEvent = { event ->
             scope.launch {
                 viewModel.onEvent(event)
             }
-        }
+
+            if (event is CalendarUiEvent.DestinationSelected) {
+                when (event.destination) {
+                    NavBottomDests.Home ->
+                        onNavigate(NavDest.Home.toStringRoute())
+
+                    NavBottomDests.Calendar ->
+                        onNavigate(NavDest.Calendar.toStringRoute())
+
+                    NavBottomDests.Settings ->
+                        onNavigate(NavDest.Settings.toStringRoute())
+                }
+            }
+        },
     )
 }

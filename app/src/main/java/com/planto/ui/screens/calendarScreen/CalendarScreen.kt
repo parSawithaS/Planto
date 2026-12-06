@@ -62,20 +62,25 @@ import com.planto.utils.date.SimpleDate.Companion.toSimpleDate
 import com.planto.utils.isNotNull
 import com.planto.utils.date.SimpleDate
 import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.window.Dialog
+import com.planto.ui.components.DeleteDialog
+import com.planto.ui.theme.PlantoTheme
+import com.planto.utils.date.SimpleDate.Companion.toShamsiDate
+
 @Composable
 fun CalendarScreen(
-    tasks: List<TaskUiModel>,
-    onEvent: (HomeUiEvent) -> Unit,
-    modifier: Modifier = Modifier
+    state: CalendarUiState,
+    onEvent: (CalendarUiEvent) -> Unit
 ) {
-    var selectedDate by remember {
-        mutableStateOf(ShamsiDate.Now)
+    ScreenEventHandler(state, onEvent)
+    val selectedDate = remember(state.selectedDate) {
+        state.selectedDate.toShamsiDate()
     }
 
     val simpleDate = remember(selectedDate) {
         selectedDate.toSimpleDate()
     }
-
+    /*
     val tasksForSelectedDate = remember(tasks, simpleDate) {
         tasks.filter { task ->
             val dueDate = task.dueDate
@@ -86,30 +91,29 @@ fun CalendarScreen(
                     dueDate.month == simpleDate.month &&
                     dueDate.day == simpleDate.day
         }
-    }
+    }*/
 
     Surface(
-        modifier = modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
-            CalendarHeader({}, {})
 
             CalendarContent(
                 onDateChange = {
-                    selectedDate = it
+                    onEvent(CalendarUiEvent.DateSelected(it.toSimpleDate()))
                 }
             )
 
             DayInfoCard(
-                selectedDate = simpleDate,
-                tasks = tasksForSelectedDate,
+                selectedDate = state.selectedDate,
+                tasks = state.tasks,
                 onEvent = onEvent,
                 modifier = Modifier.weight(1f)
             )
@@ -117,52 +121,34 @@ fun CalendarScreen(
     }
 }
 
-/*@Composable
-private fun CalendarCard(
-    onDateChange: (ShamsiDate) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(0.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            ShamsiDatePicker(
-                onValueChange = { date ->
-                    onDateChange(date)
-                },
-                config = ShamsiDatePickerConfig(
-                    style = ShamsiDatePickerStyle.Calendar
-                )
-            )
-        }
-    }
-}*/
-
 @Composable
 private fun CalendarContent(
     onDateChange: (ShamsiDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        ShamsiDatePicker(
-            onValueChange = onDateChange,
-            config = ShamsiDatePickerConfig(
-                style = ShamsiDatePickerStyle.Calendar
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            ShamsiDatePicker(
+                onValueChange = onDateChange,
+                config = ShamsiDatePickerConfig(
+                    style = ShamsiDatePickerStyle.Calendar
+                )
             )
-        )
+        }
     }
 }
 
@@ -170,11 +156,13 @@ private fun CalendarContent(
 private fun DayInfoCard(
     selectedDate: SimpleDate,
     tasks: List<TaskUiModel>,
-    onEvent: (HomeUiEvent) -> Unit,
+    onEvent: (CalendarUiEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp),
         shape = RoundedCornerShape(
             topStart = 24.dp,
             topEnd = 24.dp
@@ -186,14 +174,36 @@ private fun DayInfoCard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(12.dp)
+                .padding(16.dp)
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.CalendarToday,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = "${selectedDate.year}/${selectedDate.month}/${selectedDate.day}",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
 
-            Text(
-                text = "${selectedDate.year}/${selectedDate.month}/${selectedDate.day}",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
+                Text(
+                    text = if (tasks.isEmpty()) "No tasks" else "${tasks.size} tasks",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             Spacer(Modifier.height(12.dp))
 
@@ -206,7 +216,7 @@ private fun DayInfoCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "برای این روز تسکی وجود ندارد",
+                        text = stringResource(R.string.there_is_no_task_for_this_day),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -228,25 +238,25 @@ private fun DayInfoCard(
 
                             onCompletionToggle = {
                                 onEvent(
-                                    HomeUiEvent.TaskCompletionToggled(task.id)
+                                    CalendarUiEvent.TaskCompletionToggled(task.id)
                                 )
                             },
 
                             onStarToggle = {
                                 onEvent(
-                                    HomeUiEvent.TaskStarToggled(task.id)
+                                    CalendarUiEvent.TaskStarToggled(task.id)
                                 )
                             },
 
                             onDeleteClick = {
                                 onEvent(
-                                    HomeUiEvent.TaskDeleteClicked(task.id)
+                                    CalendarUiEvent.TaskDeleteClicked(task.id)
                                 )
                             },
 
                             onClick = {
                                 onEvent(
-                                    HomeUiEvent.TaskClicked(task.id)
+                                    CalendarUiEvent.TaskClicked(task.id)
                                 )
                             }
                         )
@@ -263,7 +273,9 @@ private fun CalendarHeader(
     onCalenderClick: () -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 6.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -379,6 +391,15 @@ private fun TaskItem(
                     tint = MaterialTheme.colorScheme.error,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun ScreenEventHandler(state: CalendarUiState, onEvent: (CalendarUiEvent) -> Unit) {
+    if (state.taskDeleteVisibilityState) Dialog({ onEvent(CalendarUiEvent.ScreenEventDismissed) }) {
+        DeleteDialog({ onEvent(CalendarUiEvent.ScreenEventDismissed) }) {
+            onEvent(CalendarUiEvent.DeleteTask)
         }
     }
 }

@@ -10,138 +10,103 @@ import com.planto.data.mapper.TaskMapper.toUi
 import com.planto.data.repository.interfaces.ICategoryRepository
 import com.planto.data.repository.interfaces.ITaskRepository
 import com.planto.domain.rules.TaskRules
-import com.planto.ui.model.CategoryUiModel
-import com.planto.ui.model.TaskSectionUiModel
 import com.planto.ui.model.TaskUiModel
 import com.planto.ui.navigation.NavDest
-import com.planto.ui.screens.homeScreen.HomeUiEvent
-import com.planto.ui.screens.homeScreen.HomeUiState
-import com.planto.ui.screens.homeScreen.TaskSectionType.Completed
-import com.planto.ui.screens.homeScreen.TaskSectionType.Doing
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.WhileSubscribed
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.transform
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * UI-only view model. It holds no repositories and performs no business logic —
  * it only mutates the presentation state. Wire real data through [onEvent] later.
  */
 class CalendarUiViewModel(
-    private val taskRepo: ITaskRepository, private val categoryRepo: ICategoryRepository
+    private val taskRepo: ITaskRepository,
+    private val categoryRepo: ICategoryRepository
 ) : ViewModel() {
 
-    private val _taskData = taskRepo.getAll().transform { emit(it.map { task -> mapToUiModel(task) }) }
-    private val _categoryData = categoryRepo.getAll().transform { emit(it.map { category -> category.toUi() }) }
+    private val _uiState = MutableStateFlow(CalendarUiState())
+
+    val uiState: StateFlow<CalendarUiState> = _uiState.asStateFlow()
+
+    private val _taskData = taskRepo.getAll().map { tasks ->
+        tasks.map { task ->
+            mapToUiModel(task)
+        }
+    }
 
     init {
         viewModelScope.launch {
-            combine(_taskData, _categoryData) { tasks, categories ->
-                val mappedCategories = categories.toMutableList().apply {
-                    takeIf { it.any { category -> category.id == CategoryUiModel.ALL_ID } }
-                        ?: add(
-                            0, CategoryUiModel.allCategoryUiModel
-                        )
-                }
-                _uiState.value.copy(
-                    tasks = tasks.sortedBy {
-                        (if(it.isStarred) 1 else 0) + (if(it.isUrgent && !it.isCompleted) 2 else 0)
-                    }.reversed(),
-                    categories = mappedCategories,
-                    sections = listOf(
-                        TaskSectionUiModel(
-                            Doing, true
-                        ), TaskSectionUiModel(
-                            Completed, true
-                        )
-                    )
-                )
-            }.collect {
-                _uiState.value = it
+            combine(
+                _taskData,
+                _uiState.map { it.selectedDate }.distinctUntilChanged()
+            ) { tasks, selectedDate ->
+                tasks.filter { task ->
+                    val dueDate = task.dueDate
+                    dueDate != null &&
+                            !dueDate.isDateNone() &&
+                            dueDate.year == selectedDate.year &&
+                            dueDate.month == selectedDate.month &&
+                            dueDate.day == selectedDate.day
+                }.sortedBy { task ->
+                    (if (task.isStarred) 1 else 0) +
+                            (if (task.isUrgent && !task.isCompleted) 2 else 0)
+                }.reversed()
+            }.collect { filteredTasks ->
+                _uiState.update { it.copy(tasks = filteredTasks) }
             }
         }
     }
 
-    private val _uiState = MutableStateFlow(HomeUiState())
 
-    val uiState: StateFlow<HomeUiState> = _uiState.stateIn(
-        viewModelScope, SharingStarted.WhileSubscribed(5000.milliseconds), HomeUiState()
-    )
-
-    suspend fun onEvent(event: HomeUiEvent) {
+    suspend fun onEvent(event: CalendarUiEvent) {
         when (event) {
-            is HomeUiEvent.CategorySelected -> _uiState.update {
-                it.copy(selectedCategoryId = event.categoryId ?: CategoryUiModel.ALL_ID)
+            is CalendarUiEvent.DateSelected -> _uiState.update {
+                it.copy(selectedDate = event.date)
             }
 
-            is HomeUiEvent.SectionToggled -> _uiState.update { state ->
-                state.copy(
-                    sections = state.sections.map {
-                        if (it.type == event.section) it.copy(isExpanded = !it.isExpanded)
-                        else it
-                    })
-            }
-
-            is HomeUiEvent.TaskCompletionToggled -> updateTask(event.taskId ?: return) {
+            is CalendarUiEvent.TaskCompletionToggled -> updateTask(event.taskId ?: return) {
                 it.copy(isCompleted = !it.isCompleted)
             }
 
-            is HomeUiEvent.TaskStarToggled -> updateTask(event.taskId ?: return) {
+            is CalendarUiEvent.TaskStarToggled -> updateTask(event.taskId ?: return) {
                 it.copy(isStarred = !it.isStarred)
             }
 
-            is HomeUiEvent.DestinationSelected -> _uiState.update {
+            is CalendarUiEvent.DestinationSelected -> _uiState.update {
                 it.copy(selectedDestination = event.destination)
             }
 
-            HomeUiEvent.AddCategoryClicked -> _uiState.update {
-                it.copy(addCategoryVisibilityState = true)
-            }
-
-            HomeUiEvent.SearchClicked -> _uiState.update {
-                it.copy(searchVisibilityState = true)
-            }
-
-            HomeUiEvent.MoreClicked -> _uiState.update {
-                it.copy(moreOptionVisibilityState = !it.moreOptionVisibilityState)
-            }
-
-            HomeUiEvent.AddTaskClicked -> _uiState.update {
+            CalendarUiEvent.AddTaskClicked -> _uiState.update {
                 it.copy(addTaskVisibilityState = true)
             }
 
-            is HomeUiEvent.TaskClicked -> _uiState.update {
+            is CalendarUiEvent.TaskClicked -> _uiState.update {
                 it.copy(navigateToRoute = NavDest.Task.toStringRoute() + "/{${event.taskId}}")
             }
 
-            is HomeUiEvent.TaskDeleteClicked -> _uiState.update {
-                it.copy(taskDeleteVisibilityState = true)
+            is CalendarUiEvent.TaskDeleteClicked -> _uiState.update {
+                it.copy(
+                    taskDeleteVisibilityState = true,
+                    taskIdToDelete = event.taskId
+                )
             }
 
-            is HomeUiEvent.AddTask -> {
+            is CalendarUiEvent.AddTask -> {
                 _uiState.update {
                     it.copy(addTaskVisibilityState = false)
                 }
                 addTask(event.task)
             }
 
-            is HomeUiEvent.AddCategory -> {
-                _uiState.update {
-                    it.copy(addCategoryVisibilityState = false)
-                }
-                val id = addCategory(event.category)
-                _uiState.update { it.copy(selectedCategoryId = id.toInt()) }
-            }
+            CalendarUiEvent.ScreenEventDismissed -> dismissScreenEvents()
 
-            HomeUiEvent.ScreenEventDismissed -> dismissScreenEvents()
-
-            HomeUiEvent.DeleteTask -> {
+            CalendarUiEvent.DeleteTask -> {
                 deleteTask(_uiState.value.taskIdToDelete)
                 _uiState.update {
                     it.copy(taskIdToDelete = null)
@@ -153,10 +118,8 @@ class CalendarUiViewModel(
 
     private fun dismissScreenEvents() = _uiState.update {
         it.copy(
-            addCategoryVisibilityState = false,
             addTaskVisibilityState = false,
             taskDeleteVisibilityState = false,
-            moreOptionVisibilityState = false,
             taskIdToDelete = null
         )
     }
