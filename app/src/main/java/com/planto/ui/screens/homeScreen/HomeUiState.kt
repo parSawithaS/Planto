@@ -4,14 +4,24 @@ import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.TaskSectionUiModel
 import com.planto.ui.model.TaskUiModel
 import com.planto.ui.navigation.NavBottomDests
-import com.planto.ui.screens.homeScreen.TaskSectionType.*
+import com.planto.ui.screens.homeScreen.TaskSectionType.Completed
+import com.planto.ui.screens.homeScreen.TaskSectionType.Doing
 
 /** Complete immutable state of the home screen. */
 data class HomeUiState(
 	val tasks: List<TaskUiModel> = emptyList(),
 	val categories: List<CategoryUiModel> = emptyList(),
 	val selectedCategoryId: Int = CategoryUiModel.ALL_ID,
-	val sections: List<TaskSectionUiModel> = emptyList(),
+	val sections: List<TaskSectionUiModel> = listOf(
+		TaskSectionUiModel(
+			emptyList(), Doing, Doing.defaultSortOption(),true
+		), TaskSectionUiModel(
+			emptyList(), Completed, Completed.defaultSortOption(),true
+		)
+	),
+	/** Task count values are separated fields from tasks in the state model because they must show the size of all tasks in the database not just the current visible ones. **/
+	val totalTaskCount: Int = tasks.size,
+	val completedTaskCount: Int = tasks.count { it.isCompleted },
 	val selectedDestination: NavBottomDests = NavBottomDests.Home,
 	val addTaskVisibilityState: Boolean = false,
 	val addCategoryVisibilityState: Boolean = false,
@@ -22,16 +32,12 @@ data class HomeUiState(
 	val taskIdToDelete: Int? = null,
 	val navigateToRoute: String? = null
 ) {
-	val totalTaskCount: Int
-		get() = tasks.size
-
-	val completedTaskCount: Int
-		get() = tasks.count { it.isCompleted }
-
-	val tasksForSection : (TaskSectionUiModel) -> List<TaskUiModel> = { section -> tasks.filter {
-		when(section.type) {
-			Doing -> !it.isCompleted
-			Completed -> it.isCompleted
+	val tasksForSection: (TaskSectionType) -> List<TaskUiModel> = { section ->
+		tasks.filter {
+			when (section) {
+				Doing -> !it.isCompleted
+				Completed -> it.isCompleted
+			}
 		}
-	} }
+	}
 }

@@ -13,6 +13,7 @@ data class TaskEntity(
     val categoryId: Int? = null,
     val dueDate: SimpleDate? = null,
     val completedDate: SimpleDate? = null,
+    val createdDate: SimpleDate? = null,
     val isStarred: Boolean = false,
     val isCompleted: Boolean = false
 )

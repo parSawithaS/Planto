@@ -265,6 +265,12 @@ data class SimpleDate(
 				).toJalali()
 			}
 
+		val getNow = {
+			Calendar.getInstance().let {
+				fromMillisecond(it.timeInMillis).toJalali()
+			}
+		}
+
 		val tomorrow: SimpleDate
 			get() = Calendar.getInstance().let {
 				it.timeInMillis += DAY_TO_MILLISECONDS

@@ -42,6 +42,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -122,9 +123,9 @@ fun HomeScreen(
 				item(key = "section_${section.type}") {
 					TaskSectionHeader(
 						section = section,
-						tasksSize = state.tasksForSection(section).size,
+						tasksSize = section.tasks.size,
 						onToggle = { onEvent(HomeUiEvent.SectionToggled(section.type)) },
-						modifier = Modifier.padding(horizontal = ScreenHorizontalPadding),
+						modifier = Modifier.padding(horizontal = ScreenHorizontalPadding).animateItem(),
 					)
 				}
 
@@ -132,7 +133,7 @@ fun HomeScreen(
 
 				if (section.isExpanded) {
 					items(
-						items = state.tasksForSection(section), key = { "task_${it.id}"},) { task ->
+						items = section.tasks, key = { "task_${it.id}"},) { task ->
 						TaskItem(
 							task = task,
 							onCompletionToggle = {
@@ -144,7 +145,7 @@ fun HomeScreen(
 							modifier = Modifier.padding(
 								horizontal = ScreenHorizontalPadding,
 								vertical = ItemsVerticalPadding
-							).animateItem(),
+							).animateItem()
 						)
 					}
 
@@ -174,10 +175,14 @@ fun HomeScreen(
 
 @Composable
 private fun ScreenEventHandler(state: HomeUiState, onEvent: (HomeUiEvent) -> Unit) {
-	if (state.addTaskVisibilityState) ModalBottomSheet({ onEvent(HomeUiEvent.ScreenEventDismissed) }) {
+	val sheetState = rememberModalBottomSheetState(
+		skipPartiallyExpanded = true
+	)
+
+	if (state.addTaskVisibilityState) ModalBottomSheet({ onEvent(HomeUiEvent.ScreenEventDismissed) }, sheetState = sheetState) {
 		AddTaskBottomSheet(state, onEvent)
 	}
-	if (state.addCategoryVisibilityState) ModalBottomSheet({ onEvent(HomeUiEvent.ScreenEventDismissed) }) {
+	if (state.addCategoryVisibilityState) ModalBottomSheet({ onEvent(HomeUiEvent.ScreenEventDismissed) }, sheetState = sheetState) {
 		AddCategoryBottomSheet { onEvent(HomeUiEvent.AddCategory(it)) }
 	}
 
@@ -242,231 +247,6 @@ private fun HomeHeader(
 		}
 	}
 }
-
-
-// ------ Tasks Section ------
-
-@Composable
-private fun TaskSectionHeader(
-	section: TaskSectionUiModel,
-	tasksSize: Int,
-	onToggle: () -> Unit,
-	modifier: Modifier = Modifier,
-) {
-	val titleRes = when (section.type) {
-		TaskSectionType.Doing -> R.string.section_doing
-		TaskSectionType.Completed -> R.string.section_completed
-	}
-
-	Surface(
-		onClick = onToggle,
-		modifier = modifier.fillMaxWidth(),
-		shape = RoundedCornerShape(20.dp),
-		color = MaterialTheme.colorScheme.surfaceContainerHigh,
-	) {
-		Column(
-			modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-			horizontalAlignment = Alignment.CenterHorizontally
-		) {
-			Row(
-				verticalAlignment = Alignment.CenterVertically,
-				horizontalArrangement = Arrangement.spacedBy(12.dp),
-			) {
-				Text(
-					text = stringResource(titleRes),
-					style = MaterialTheme.typography.bodyLarge,
-					color = MaterialTheme.colorScheme.onSurface,
-				)
-
-				Text(
-					text = pluralStringResource(
-						R.plurals.section_task_count,
-						tasksSize,
-						tasksSize,
-					),
-					style = MaterialTheme.typography.bodySmall,
-					color = MaterialTheme.colorScheme.onSurfaceVariant,
-					modifier = Modifier.weight(1f),
-				)
-
-				Icon(
-					imageVector = if (section.isExpanded) {
-						Icons.Outlined.KeyboardArrowUp
-					} else {
-						Icons.Outlined.KeyboardArrowDown
-					}, contentDescription = stringResource(
-						if (section.isExpanded) {
-							R.string.section_collapse
-						} else {
-							R.string.section_expand
-						}
-					), tint = MaterialTheme.colorScheme.onSurface
-				)
-			}
-
-			if (section.isExpanded && tasksSize < 1) {
-				Spacer(Modifier.height(32.dp))
-
-				Text(
-					stringResource(R.string.nothing_here),
-					style = MaterialTheme.typography.titleLarge
-				)
-
-				Spacer(Modifier.height(32.dp))
-			}
-		}
-
-	}
-}
-
-@Composable
-private fun TaskItem(
-	task: TaskUiModel,
-	onCompletionToggle: () -> Unit,
-	onStarToggle: () -> Unit,
-	onDeleteClick: () -> Unit,
-	onClick: () -> Unit,
-	modifier: Modifier = Modifier,
-) {
-	val metaColor = if (task.isUrgent && !task.isCompleted) {
-		MaterialTheme.colorScheme.primary
-	} else {
-		MaterialTheme.colorScheme.onSurfaceVariant
-	}
-
-	Surface(
-		onClick = onClick,
-		modifier = modifier.fillMaxWidth(),
-		shape = RoundedCornerShape(20.dp),
-		color = MaterialTheme.colorScheme.surfaceContainerLowest,
-	) {
-		Row(
-			modifier = Modifier.padding(10.dp),
-			verticalAlignment = Alignment.CenterVertically,
-		) {
-			TaskCheckCircle(isCompleted = task.isCompleted, onClick = onCompletionToggle)
-
-			Spacer(modifier = Modifier.width(10.dp))
-
-			Column(
-				modifier = Modifier.weight(1f),
-				verticalArrangement = Arrangement.spacedBy(4.dp)
-			) {
-				Text(
-					text = task.title,
-					style = MaterialTheme.typography.bodyLarge,
-					color = if (task.isCompleted) {
-						MaterialTheme.colorScheme.onSurfaceVariant
-					} else {
-						MaterialTheme.colorScheme.onSurface
-					},
-					textDecoration = if (task.isCompleted) {
-						TextDecoration.LineThrough
-					} else {
-						TextDecoration.None
-					},
-					maxLines = 1,
-					overflow = TextOverflow.Ellipsis,
-				)
-
-				if (task.categoryIcon.isNotNull() && !task.categoryName.isNullOrEmpty()) TaskMetaItem(
-					icon = task.categoryIcon!!,
-					label = task.categoryName,
-					tint = metaColor,
-				)
-
-
-				if (task.dueDate.isNotNull()) TaskMetaItem(
-					icon = Icons.Outlined.CalendarToday,
-					label = task.dueDate!!.toDisplayString(),
-					tint = metaColor,
-				)
-			}
-
-			Column {
-
-			}
-			IconButton(onClick = onStarToggle, modifier = Modifier.size(32.dp)) {
-				Icon(
-					imageVector = if (task.isStarred) Icons.Default.Star else Icons.Outlined.StarBorder,
-					contentDescription = stringResource(R.string.task_star),
-					modifier = Modifier.size(22.dp),
-					tint = if (task.isStarred) starColor else MaterialTheme.colorScheme.onSurfaceVariant,
-				)
-			}
-
-			IconButton(onClick = onDeleteClick, modifier = Modifier.size(32.dp)) {
-				Icon(
-					imageVector = Icons.Outlined.Delete,
-					contentDescription = stringResource(R.string.delete_task),
-					modifier = Modifier.size(20.dp),
-					tint = MaterialTheme.colorScheme.error,
-				)
-			}
-		}
-	}
-}
-
-@Composable
-private fun TaskCheckCircle(
-	isCompleted: Boolean,
-	onClick: () -> Unit,
-	modifier: Modifier = Modifier,
-) {
-	if (isCompleted) {
-		Box(
-			modifier = modifier
-				.size(22.dp)
-				.clip(CircleShape)
-				.background(MaterialTheme.colorScheme.primary)
-				.clickable(onClick = onClick),
-			contentAlignment = Alignment.Center,
-		) {
-			Icon(
-				imageVector = Icons.Filled.Check,
-				contentDescription = stringResource(R.string.task_mark_incomplete),
-				modifier = Modifier.size(16.dp),
-				tint = MaterialTheme.colorScheme.onPrimary,
-			)
-		}
-	} else Box(
-		modifier = modifier
-			.size(22.dp)
-			.clip(CircleShape)
-			.border(2.dp, MaterialTheme.colorScheme.outline, CircleShape)
-			.clickable(onClick = onClick),
-	)
-
-}
-
-@Composable
-private fun TaskMetaItem(
-	icon: ImageVector,
-	label: String,
-	tint: androidx.compose.ui.graphics.Color,
-	modifier: Modifier = Modifier,
-) {
-	Row(
-		modifier = modifier,
-		verticalAlignment = Alignment.CenterVertically,
-		horizontalArrangement = Arrangement.spacedBy(6.dp),
-	) {
-		Icon(
-			imageVector = icon,
-			contentDescription = null,
-			modifier = Modifier.size(14.dp),
-			tint = tint,
-		)
-		Text(
-			text = label,
-			style = MaterialTheme.typography.bodyMedium,
-			color = tint,
-			maxLines = 1,
-			overflow = TextOverflow.Ellipsis,
-		)
-	}
-}
-
 
 // ------ Preview ------
 @Preview(showBackground = true, showSystemUi = true, uiMode = UI_MODE_NIGHT_YES)
