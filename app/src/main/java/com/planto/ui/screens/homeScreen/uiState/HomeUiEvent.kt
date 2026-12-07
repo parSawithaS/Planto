@@ -1,5 +1,6 @@
 package com.planto.ui.screens.homeScreen.uiState
 
+import androidx.transition.Visibility
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.navigation.NavBottomDests
@@ -20,8 +21,9 @@ sealed interface HomeUiEvent {
 	data class TaskClicked(val taskId: Int?) : HomeUiEvent
 	data class TaskDeleteClicked(val taskId: Int?) : HomeUiEvent
 
-	data object SearchClicked : HomeUiEvent
-	data object MoreClicked : HomeUiEvent
+	data class SearchClicked(val visibility: Boolean) : HomeUiEvent
+	data class SearchTextChanged(val text: String) : HomeUiEvent
+	data class MoreClicked(val visibility: Boolean) : HomeUiEvent
 
 	data class DestinationSelected(val destination: NavBottomDests) : HomeUiEvent
 

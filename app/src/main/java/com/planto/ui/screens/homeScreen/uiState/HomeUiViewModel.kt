@@ -11,8 +11,6 @@ import com.planto.data.repository.interfaces.ICategoryRepository
 import com.planto.data.repository.interfaces.ITaskRepository
 import com.planto.domain.rules.TaskRules
 import com.planto.ui.model.CategoryUiModel
-import com.planto.ui.model.task.TaskUiModel
-import com.planto.ui.navigation.NavDest
 import com.planto.ui.model.task.SortOption
 import com.planto.ui.model.task.SortOption.CompletedDateNewest
 import com.planto.ui.model.task.SortOption.CompletedDateOldest
@@ -23,7 +21,10 @@ import com.planto.ui.model.task.SortOption.DueDateOldest
 import com.planto.ui.model.task.SortOption.UrgencyASC
 import com.planto.ui.model.task.SortOption.UrgencyDESC
 import com.planto.ui.model.task.TaskSectionType.Completed
+import com.planto.ui.model.task.TaskUiModel
+import com.planto.ui.navigation.NavDest
 import com.planto.utils.date.SimpleDate
+import com.planto.utils.debugLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -55,6 +56,7 @@ class HomeUiViewModel(
 	init {
 		viewModelScope.launch {
 			combine(_taskData, _categoryData, _refreshData) { tasks, categories, _ ->
+				debugLog("combining, text: ${_uiState.value.searchText} and it's ${_uiState.value.searchVisibilityState}")
 				val mappedCategories = categories.toMutableList().apply {
 					takeIf { it.any { category -> category.id == CategoryUiModel.ALL_ID } } ?: add(
 						0, CategoryUiModel.allCategoryUiModel
@@ -64,7 +66,12 @@ class HomeUiViewModel(
 					tasks = tasks,
 					categories = mappedCategories,
 					sections = _uiState.value.sections.map {
-						it.copy(tasks = formatTaskData(tasks.filter {task-> if (it.type == Completed) task.isCompleted else !task.isCompleted}, it.sortOption))
+						it.copy(
+							tasks = formatTaskData(
+								tasks.filter { task -> if (it.type == Completed) task.isCompleted else !task.isCompleted },
+								it.sortOption
+							)
+						)
 					},
 					totalTaskCount = tasks.size,
 					completedTaskCount = tasks.count { it.isCompleted })
@@ -80,30 +87,39 @@ class HomeUiViewModel(
 		viewModelScope, SharingStarted.WhileSubscribed(5000.milliseconds), HomeUiState()
 	)
 
-
 	// UiTask modification
-	private fun formatTaskData(tasks: List<TaskUiModel>, sortOption: SortOption): List<TaskUiModel> {
+	private fun formatTaskData(
+		tasks: List<TaskUiModel>,
+		sortOption: SortOption
+	): List<TaskUiModel> {
 		var data = tasks
 		data = filterTasks(data)
 		data = sortTasks(data, sortOption)
 		return data
 	}
 
-	private fun filterTasks(tasks: List<TaskUiModel>): List<TaskUiModel> = tasks.filter {
-		if (_uiState.value.selectedCategoryId == CategoryUiModel.ALL_ID) true
-		else it.categoryId == _uiState.value.selectedCategoryId
-	}
+	private fun filterTasks(tasks: List<TaskUiModel>): List<TaskUiModel> = tasks
+		.filter {
+			if (_uiState.value.selectedCategoryId == CategoryUiModel.ALL_ID) true
+			else it.categoryId == _uiState.value.selectedCategoryId
+		}
+		.filter {
+			if (_uiState.value.searchVisibilityState) TaskRules.searchRule(_uiState.value.searchText, it)
+			else true
+		}
 
-	private fun sortTasks(tasks: List<TaskUiModel>, option: SortOption): List<TaskUiModel> = when (option) {
-		UrgencyASC -> tasks.sortedBy { it.urgency }
-		UrgencyDESC -> tasks.sortedBy { it.urgency }.reversed()
-		DueDateOldest -> tasks.sortedBy { it.dueDate }.reversed()
-		DueDateNewest -> tasks.sortedBy { it.dueDate }
-		CreateDateOldest -> tasks.sortedBy { it.createdDate }.reversed()
-		CreateDateNewest -> tasks.sortedBy { it.createdDate }
-		CompletedDateOldest -> tasks.sortedBy { it.completedDate }.reversed()
-		CompletedDateNewest -> tasks.sortedBy { it.completedDate }
-	}
+
+	private fun sortTasks(tasks: List<TaskUiModel>, option: SortOption): List<TaskUiModel> =
+		when (option) {
+			UrgencyASC -> tasks.sortedBy { it.urgency }
+			UrgencyDESC -> tasks.sortedBy { it.urgency }.reversed()
+			DueDateOldest -> tasks.sortedBy { it.dueDate }.reversed()
+			DueDateNewest -> tasks.sortedBy { it.dueDate }
+			CreateDateOldest -> tasks.sortedBy { it.createdDate }.reversed()
+			CreateDateNewest -> tasks.sortedBy { it.createdDate }
+			CompletedDateOldest -> tasks.sortedBy { it.completedDate }.reversed()
+			CompletedDateNewest -> tasks.sortedBy { it.completedDate }
+		}
 
 	private suspend fun mapToTaskUiModel(entity: TaskEntity): TaskUiModel {
 		val category = entity.categoryId?.let { id -> categoryRepo.getItem(id) }?.toUi()
@@ -127,7 +143,10 @@ class HomeUiViewModel(
 			}
 
 			is HomeUiEvent.TaskCompletionToggled -> updateTask(event.taskId ?: return) {
-				it.copy(isCompleted = !it.isCompleted, completedDate = if (!it.isCompleted) SimpleDate.now.stripTimeDetails() else null)
+				it.copy(
+					isCompleted = !it.isCompleted,
+					completedDate = if (!it.isCompleted) SimpleDate.now.stripTimeDetails() else null
+				)
 			}
 
 			is HomeUiEvent.TaskStarToggled -> updateTask(event.taskId ?: return) {
@@ -142,12 +161,12 @@ class HomeUiViewModel(
 				it.copy(addCategoryVisibilityState = true)
 			}
 
-			HomeUiEvent.SearchClicked -> _uiState.update {
-				it.copy(searchVisibilityState = true)
-			}
+			is HomeUiEvent.SearchClicked -> _uiState.update {
+				it.copy(searchVisibilityState = event.visibility, searchText = if (!event.visibility) "" else it.searchText)
+			}.also { refreshData() }
 
-			HomeUiEvent.MoreClicked -> _uiState.update {
-				it.copy(moreOptionVisibilityState = !it.moreOptionVisibilityState)
+			is HomeUiEvent.MoreClicked -> _uiState.update {
+				it.copy(moreOptionVisibilityState = event.visibility)
 			}
 
 			HomeUiEvent.AddTaskClicked -> _uiState.update {
@@ -186,6 +205,10 @@ class HomeUiViewModel(
 				}
 				dismissScreenEvents()
 			}
+
+			is HomeUiEvent.SearchTextChanged -> _uiState.update {
+				it.copy(searchText = event.text)
+			}.also { refreshData() }
 		}
 	}
 
@@ -195,12 +218,13 @@ class HomeUiViewModel(
 			addTaskVisibilityState = false,
 			taskDeleteVisibilityState = false,
 			moreOptionVisibilityState = false,
-			taskIdToDelete = null
+			taskIdToDelete = null,
+			searchVisibilityState = false,
+			searchText = ""
 		)
 	}
 
 	private suspend fun refreshData() = _refreshData.emit(_refreshData.value + 1)
-
 
 	// Repository calls
 	private suspend fun updateTask(taskId: Int, transform: (TaskUiModel) -> TaskUiModel) {
@@ -209,6 +233,8 @@ class HomeUiViewModel(
 	}
 
 	private suspend fun addTask(task: TaskUiModel) = taskRepo.add(task.toEntity())
-	private suspend fun addCategory(category: CategoryUiModel) = categoryRepo.add(category.toEntity())
+	private suspend fun addCategory(category: CategoryUiModel) =
+		categoryRepo.add(category.toEntity())
+
 	private suspend fun deleteTask(id: Int?) = id?.let { taskRepo.delete(taskRepo.getItem(it)) }
 }
