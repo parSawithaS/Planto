@@ -18,4 +18,7 @@ object TaskRules {
 	val DefaultTaskDate = SimpleDate.now.stripTimeDetails()
 	val DefaultTaskTime = SimpleDate.now
 	val isTaskValidToAdd : (TaskUiModel) -> Boolean = { it.title.isNotEmpty() }
+	val searchRule : (String, TaskUiModel) -> Boolean = { text, task ->
+		task.title.contains(text) || task.description.contains(text)
+	}
 }
