@@ -77,6 +77,7 @@
     <string name="weeks">weeks</string>
     <string name="date_time"><![CDATA[Date & Time]]></string>
     <string name="category">Category</string>
+    <string name="completed">Completed</string>
     <plurals name="section_task_count">
         <item quantity="one">%d task</item>
         <item quantity="other">%d tasks</item>

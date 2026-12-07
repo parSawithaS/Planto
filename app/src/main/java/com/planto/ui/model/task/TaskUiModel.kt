@@ -1,6 +1,5 @@
-package com.planto.ui.model
+package com.planto.ui.model.task
 
-import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.planto.utils.date.SimpleDate
 
@@ -20,5 +19,5 @@ data class TaskUiModel(
 	val createdDate: SimpleDate? = null,
 	val isCompleted: Boolean = false,
 	val isStarred: Boolean = false,
-	val urgency: TaskUrgency
+	val urgency: TaskUrgency = TaskUrgency.None
 )

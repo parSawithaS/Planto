@@ -1,4 +1,4 @@
-package com.planto.ui.components
+package com.planto.ui.components.bsh
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.planto.ui.model.task.TextOptionUiModel
 import com.planto.ui.theme.PlantoTheme
 import com.planto.utils.isNotNull
 
@@ -43,6 +44,8 @@ private fun Preview() {
 		TextOptionBottomSheet(
 			listOf(
 				TextOptionUiModel(
-			"Item 1"))) {}
+					"Item 1"
+				)
+			)) {}
 	}
 }

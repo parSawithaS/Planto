@@ -11,7 +11,7 @@ import com.planto.R
  * Real data/business logic is intentionally left out of this module.
  */
 data class CategoryUiModel(
-	val id: Int, val name: String = "", val icon: ImageVector? = null,  @StringRes val nameRes: Int? = null
+	val id: Int?, val name: String = "", val icon: ImageVector? = null,  @StringRes val nameRes: Int? = null
 ) {
 	companion object {
 		/** Synthetic id used by the "All" filter chip. */

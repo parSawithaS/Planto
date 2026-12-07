@@ -1,7 +1,5 @@
-package com.planto.ui.screens.homeScreen
+package com.planto.ui.components
 
-import android.content.res.Configuration
-import android.graphics.drawable.shapes.Shape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -32,7 +29,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,18 +40,18 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_NIGHT_YES
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.planto.R
 import com.planto.sample.HomeSampleData
-import com.planto.ui.model.TaskSectionUiModel
-import com.planto.ui.model.TaskUiModel
-import com.planto.ui.model.TaskUrgency.None
-import com.planto.ui.model.TaskUrgency.Normal
-import com.planto.ui.model.TaskUrgency.Overdue
-import com.planto.ui.model.TaskUrgency.Urgent
+import com.planto.ui.model.task.TaskSectionType
+import com.planto.ui.model.task.TaskSectionUiModel
+import com.planto.ui.model.task.TaskUiModel
+import com.planto.ui.model.task.TaskUrgency.None
+import com.planto.ui.model.task.TaskUrgency.Normal
+import com.planto.ui.model.task.TaskUrgency.Overdue
+import com.planto.ui.model.task.TaskUrgency.Urgent
 import com.planto.ui.theme.PlantoTheme
 import com.planto.ui.theme.starColor
 import com.planto.utils.isNotNull
@@ -256,13 +252,13 @@ fun TaskItem(
 	onClick: () -> Unit,
 	modifier: Modifier = Modifier,
 ) {
-	val metaColor = if (task.isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else
-			when (task.urgency) {
-		Overdue -> MaterialTheme.colorScheme.error
-		Normal -> MaterialTheme.colorScheme.onSurface
-		Urgent -> MaterialTheme.colorScheme.primary
-		None -> MaterialTheme.colorScheme.onSurface
-	}
+	val metaColor =
+		if (task.isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else when (task.urgency) {
+			Overdue -> MaterialTheme.colorScheme.error
+			Normal -> MaterialTheme.colorScheme.onSurface
+			Urgent -> MaterialTheme.colorScheme.primary
+			None -> MaterialTheme.colorScheme.onSurface
+		}
 
 	val urgencyContainerColor = when (task.urgency) {
 		Overdue -> MaterialTheme.colorScheme.errorContainer
@@ -341,11 +337,14 @@ fun TaskItem(
 				)
 
 				Row(verticalAlignment = Alignment.CenterVertically) {
-					if (!(task.dueDate?.isDateNone() ?: true)) TaskMetaItem(
-						icon = Icons.Outlined.DateRange,
-						label = task.dueDate.toDisplayString(),
-						tint = metaColor,
-					)
+					if (!(task.dueDate?.isDateNone() ?: true) || !(task.completedDate?.isDateNone() ?: true)) {
+						val dateLabel = if (task.completedDate.isNotNull())
+								"${stringResource(R.string.completed)} ${task.completedDate?.toDisplayString()}"
+							else task.dueDate!!.toDisplayString()
+						TaskMetaItem(
+							icon = Icons.Outlined.DateRange, label = dateLabel, tint = metaColor
+						)
+					}
 
 					Spacer(Modifier.width(8.dp))
 					if (task.urgency != Normal && task.urgency != None && !task.isCompleted) Card(
@@ -403,17 +402,16 @@ private fun TaskCheckBox(
 	onToggle: () -> Unit
 ) {
 	val containerColor = if (toggle) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent
-	val borderColor = if (toggle) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.onSurface
+	val borderColor =
+		if (toggle) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.onSurface
 
 	Box(
 		modifier = Modifier
 			.size(size)
 			.background(containerColor, shape)
 			.border(1.5.dp, borderColor, shape)
-			.clickable {onToggle()}
-			,
-		contentAlignment = Alignment.Center
-	) {
+			.clickable { onToggle() },
+		contentAlignment = Alignment.Center) {
 		if (toggle) {
 			Icon(
 				Icons.Default.Check,

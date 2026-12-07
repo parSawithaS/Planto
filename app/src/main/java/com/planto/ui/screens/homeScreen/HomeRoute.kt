@@ -8,8 +8,8 @@ import androidx.lifecycle.compose.rememberLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.planto.ui.navigation.NavBottomDests
 import com.planto.ui.navigation.NavDest
-import com.planto.utils.debugLog
-import com.planto.utils.isNotNull
+import com.planto.ui.screens.homeScreen.uiState.HomeUiEvent
+import com.planto.ui.screens.homeScreen.uiState.HomeUiViewModel
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 

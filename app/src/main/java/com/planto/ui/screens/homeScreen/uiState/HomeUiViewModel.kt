@@ -1,9 +1,9 @@
-package com.planto.ui.screens.homeScreen
+package com.planto.ui.screens.homeScreen.uiState
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.planto.data.localDB.entity.CategoryEntity
 import com.planto.data.localDB.entity.TaskEntity
+import com.planto.data.mapper.CategoryMapper.toEntity
 import com.planto.data.mapper.CategoryMapper.toUi
 import com.planto.data.mapper.TaskMapper.toEntity
 import com.planto.data.mapper.TaskMapper.toUi
@@ -11,19 +11,18 @@ import com.planto.data.repository.interfaces.ICategoryRepository
 import com.planto.data.repository.interfaces.ITaskRepository
 import com.planto.domain.rules.TaskRules
 import com.planto.ui.model.CategoryUiModel
-import com.planto.ui.model.TaskSectionUiModel
-import com.planto.ui.model.TaskUiModel
+import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.navigation.NavDest
-import com.planto.ui.screens.homeScreen.SortOption.CompletedDateNewest
-import com.planto.ui.screens.homeScreen.SortOption.CompletedDateOldest
-import com.planto.ui.screens.homeScreen.SortOption.CreateDateNewest
-import com.planto.ui.screens.homeScreen.SortOption.CreateDateOldest
-import com.planto.ui.screens.homeScreen.SortOption.DueDateNewest
-import com.planto.ui.screens.homeScreen.SortOption.DueDateOldest
-import com.planto.ui.screens.homeScreen.SortOption.UrgencyASC
-import com.planto.ui.screens.homeScreen.SortOption.UrgencyDESC
-import com.planto.ui.screens.homeScreen.TaskSectionType.Completed
-import com.planto.ui.screens.homeScreen.TaskSectionType.Doing
+import com.planto.ui.model.task.SortOption
+import com.planto.ui.model.task.SortOption.CompletedDateNewest
+import com.planto.ui.model.task.SortOption.CompletedDateOldest
+import com.planto.ui.model.task.SortOption.CreateDateNewest
+import com.planto.ui.model.task.SortOption.CreateDateOldest
+import com.planto.ui.model.task.SortOption.DueDateNewest
+import com.planto.ui.model.task.SortOption.DueDateOldest
+import com.planto.ui.model.task.SortOption.UrgencyASC
+import com.planto.ui.model.task.SortOption.UrgencyDESC
+import com.planto.ui.model.task.TaskSectionType.Completed
 import com.planto.utils.date.SimpleDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -128,7 +127,7 @@ class HomeUiViewModel(
 			}
 
 			is HomeUiEvent.TaskCompletionToggled -> updateTask(event.taskId ?: return) {
-				it.copy(isCompleted = !it.isCompleted, completedDate = if (!it.isCompleted) SimpleDate.now else null)
+				it.copy(isCompleted = !it.isCompleted, completedDate = if (!it.isCompleted) SimpleDate.now.stripTimeDetails() else null)
 			}
 
 			is HomeUiEvent.TaskStarToggled -> updateTask(event.taskId ?: return) {
@@ -209,7 +208,7 @@ class HomeUiViewModel(
 		taskRepo.update(newTask.toEntity())
 	}
 
-	private suspend fun addTask(task: TaskEntity) = taskRepo.add(task)
-	private suspend fun addCategory(category: CategoryEntity) = categoryRepo.add(category)
+	private suspend fun addTask(task: TaskUiModel) = taskRepo.add(task.toEntity())
+	private suspend fun addCategory(category: CategoryUiModel) = categoryRepo.add(category.toEntity())
 	private suspend fun deleteTask(id: Int?) = id?.let { taskRepo.delete(taskRepo.getItem(it)) }
 }

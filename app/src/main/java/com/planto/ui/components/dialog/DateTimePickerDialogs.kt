@@ -1,4 +1,4 @@
-package com.planto.ui.components
+package com.planto.ui.components.dialog
 
 import androidx.compose.runtime.Composable
 import com.planto.utils.date.SimpleDate

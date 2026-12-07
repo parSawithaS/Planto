@@ -7,12 +7,12 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Work
 import com.planto.ui.model.CategoryUiModel
-import com.planto.ui.model.TaskSectionUiModel
-import com.planto.ui.model.TaskUiModel
-import com.planto.ui.model.TaskUrgency
+import com.planto.ui.model.task.TaskSectionUiModel
+import com.planto.ui.model.task.TaskUiModel
+import com.planto.ui.model.task.TaskUrgency
 import com.planto.ui.navigation.NavBottomDests
-import com.planto.ui.screens.homeScreen.HomeUiState
-import com.planto.ui.screens.homeScreen.TaskSectionType
+import com.planto.ui.screens.homeScreen.uiState.HomeUiState
+import com.planto.ui.model.task.TaskSectionType
 import com.planto.utils.date.SimpleDate
 
 /**
