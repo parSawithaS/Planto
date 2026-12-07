@@ -1,4 +1,4 @@
-package com.planto.ui.model
+package com.planto.ui.model.task
 
 enum class TaskUrgency {
 	Overdue,Urgent, Normal , None;

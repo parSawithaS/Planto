@@ -1,9 +1,9 @@
 package com.planto.domain.rules
 
 import com.planto.data.localDB.entity.TaskEntity
-import com.planto.ui.model.TaskUrgency
+import com.planto.ui.model.task.TaskUiModel
+import com.planto.ui.model.task.TaskUrgency
 import com.planto.utils.date.SimpleDate
-import com.planto.utils.isNull
 
 object TaskRules {
 	val urgentRule : (TaskEntity) -> TaskUrgency = {
@@ -17,5 +17,5 @@ object TaskRules {
 	}
 	val DefaultTaskDate = SimpleDate.now.stripTimeDetails()
 	val DefaultTaskTime = SimpleDate.now
-	val isTaskValidToAdd : (TaskEntity) -> Boolean = { it.title.isNotEmpty() }
+	val isTaskValidToAdd : (TaskUiModel) -> Boolean = { it.title.isNotEmpty() }
 }

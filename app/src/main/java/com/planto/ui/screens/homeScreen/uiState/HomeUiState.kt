@@ -1,17 +1,18 @@
-package com.planto.ui.screens.homeScreen
+package com.planto.ui.screens.homeScreen.uiState
 
 import com.planto.ui.model.CategoryUiModel
-import com.planto.ui.model.TaskSectionUiModel
-import com.planto.ui.model.TaskUiModel
+import com.planto.ui.model.task.TaskSectionUiModel
+import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.navigation.NavBottomDests
-import com.planto.ui.screens.homeScreen.TaskSectionType.Completed
-import com.planto.ui.screens.homeScreen.TaskSectionType.Doing
+import com.planto.ui.model.task.TaskSectionType
+import com.planto.ui.model.task.TaskSectionType.Completed
+import com.planto.ui.model.task.TaskSectionType.Doing
 
 /** Complete immutable state of the home screen. */
 data class HomeUiState(
 	val tasks: List<TaskUiModel> = emptyList(),
 	val categories: List<CategoryUiModel> = emptyList(),
-	val selectedCategoryId: Int = CategoryUiModel.ALL_ID,
+	val selectedCategoryId: Int? = CategoryUiModel.ALL_ID,
 	val sections: List<TaskSectionUiModel> = listOf(
 		TaskSectionUiModel(
 			emptyList(), Doing, Doing.defaultSortOption(),true

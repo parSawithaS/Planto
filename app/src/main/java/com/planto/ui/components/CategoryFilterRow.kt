@@ -1,4 +1,4 @@
-package com.planto.ui.screens.homeScreen
+package com.planto.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,14 +26,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.planto.R
 import com.planto.ui.model.CategoryUiModel
-import com.planto.utils.debugLog
 import com.planto.utils.isNotNull
 
 @Composable
 fun CategoryFilterRow(
 	modifier: Modifier = Modifier,
-	state: HomeUiState,
-	onCategorySelected: (Int) -> Unit,
+	categories: List<CategoryUiModel>,
+	selectedCategoryId: Int?,
+	onCategorySelected: (Int?) -> Unit,
 	onAddCategoryClicked: () -> Unit
 ) {
 	LazyRow(
@@ -41,10 +41,10 @@ fun CategoryFilterRow(
 		horizontalArrangement = Arrangement.spacedBy(8.dp),
 		contentPadding = PaddingValues(end = 16.dp),
 	) {
-		items(items = state.categories, key = { it.id }) { category ->
+		items(items = categories, key = { it.id ?: it.hashCode() }) { category ->
 			CategoryChip(
 				category = category,
-				isSelected = category.id == state.selectedCategoryId,
+				isSelected = category.id == selectedCategoryId,
 				onClick = { onCategorySelected(category.id)},
 				Modifier.animateItem()
 			)

@@ -22,7 +22,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -32,27 +31,28 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
-import com.planto.data.localDB.entity.TaskEntity
 import com.planto.domain.rules.TaskRules
 import com.planto.sample.HomeSampleData
-import com.planto.ui.components.DatePickerDialog
-import com.planto.ui.components.TimePickerDialog
-import com.planto.ui.screens.homeScreen.CategoryFilterRow
-import com.planto.ui.screens.homeScreen.HomeUiEvent
-import com.planto.ui.screens.homeScreen.HomeUiState
+import com.planto.ui.components.dialog.DatePickerDialog
+import com.planto.ui.components.dialog.TimePickerDialog
+import com.planto.ui.model.CategoryUiModel
+import com.planto.ui.model.task.TaskUiModel
+import com.planto.ui.components.CategoryFilterRow
 import com.planto.ui.theme.PlantoTheme
 import com.planto.utils.date.SimpleDate
 import com.planto.utils.isNotNull
 
 @Composable
 fun AddTaskBottomSheet(
-	state: HomeUiState,
-	onEvent: (HomeUiEvent) -> Unit
+	categories: List<CategoryUiModel>,
+	selectedCategoryId: Int?,
+	addCategoryClicked: () -> Unit,
+	addTask: (TaskUiModel) -> Unit
 ) {
 	var taskName by remember { mutableStateOf("") }
 	var taskDescription by remember { mutableStateOf("") }
 	var taskDate by remember { mutableStateOf<SimpleDate?>(TaskRules.DefaultTaskDate) }
-	var taskCategoryId by remember { mutableIntStateOf(state.selectedCategoryId) }
+	var taskCategoryId by remember { mutableStateOf<Int?>(selectedCategoryId ?: CategoryUiModel.ALL_ID) }
 	var showDatePickerDialog by remember { mutableStateOf(false) }
 	var showTimePickerDialog by remember { mutableStateOf(false) }
 	var errorState by remember { mutableStateOf(false) }
@@ -195,22 +195,23 @@ fun AddTaskBottomSheet(
 
 		Text(stringResource(R.string.category))
 		Spacer(modifier = Modifier.height(8.dp))
-		CategoryFilterRow(state = state.copy(selectedCategoryId = taskCategoryId), onCategorySelected = { taskCategoryId = it },
-			onAddCategoryClicked = { onEvent(HomeUiEvent.AddCategoryClicked) })
+		CategoryFilterRow(categories = categories, selectedCategoryId = selectedCategoryId,
+			onCategorySelected = { taskCategoryId = it },
+			onAddCategoryClicked = addCategoryClicked)
 
 		Spacer(modifier = Modifier.height(16.dp))
 
 		Button(
 			onClick = {
-				val entity = TaskEntity(
+				val model = TaskUiModel(
 					id = null,
 					title = taskName,
 					description = taskDescription,
 					dueDate = taskDate,
 					categoryId = taskCategoryId
 				)
-				if (TaskRules.isTaskValidToAdd(entity))
-					onEvent(HomeUiEvent.AddTask(entity))
+				if (TaskRules.isTaskValidToAdd(model))
+					addTask(model)
 				else errorState = true
 			}, modifier = Modifier.fillMaxWidth(), enabled = taskName.isNotEmpty()
 		) {
@@ -225,6 +226,6 @@ fun AddTaskBottomSheet(
 @Preview(showBackground = true)
 private fun Preview() {
 	PlantoTheme {
-		AddTaskBottomSheet(HomeSampleData.initialState(), {})
+		AddTaskBottomSheet(HomeSampleData.initialState().categories, 1, {}, {})
 	}
 }

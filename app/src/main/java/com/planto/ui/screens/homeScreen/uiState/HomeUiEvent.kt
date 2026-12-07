@@ -1,9 +1,9 @@
-package com.planto.ui.screens.homeScreen
+package com.planto.ui.screens.homeScreen.uiState
 
-import com.planto.data.localDB.entity.CategoryEntity
-import com.planto.data.localDB.entity.TaskEntity
-import com.planto.ui.model.TaskUiModel
+import com.planto.ui.model.CategoryUiModel
+import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.navigation.NavBottomDests
+import com.planto.ui.model.task.TaskSectionType
 
 /** Every user intent the home screen can emit. */
 sealed interface HomeUiEvent {
@@ -25,9 +25,9 @@ sealed interface HomeUiEvent {
 
 	data class DestinationSelected(val destination: NavBottomDests) : HomeUiEvent
 
-	data class AddTask(val task: TaskEntity) : HomeUiEvent
+	data class AddTask(val task: TaskUiModel) : HomeUiEvent
 	data object DeleteTask : HomeUiEvent
-	data class AddCategory(val category: CategoryEntity) : HomeUiEvent
+	data class AddCategory(val category: CategoryUiModel) : HomeUiEvent
 
 	data object ScreenEventDismissed : HomeUiEvent
 }

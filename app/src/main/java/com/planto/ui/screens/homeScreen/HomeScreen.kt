@@ -3,9 +3,6 @@
 package com.planto.ui.screens.homeScreen
 
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,55 +14,39 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.planto.R
 import com.planto.sample.HomeSampleData
-import com.planto.ui.components.AppBottomBar
-import com.planto.ui.components.DeleteDialog
-import com.planto.ui.model.TaskSectionUiModel
-import com.planto.ui.model.TaskUiModel
+import com.planto.ui.components.CategoryFilterRow
+import com.planto.ui.components.TaskItem
+import com.planto.ui.components.TaskSectionHeader
+import com.planto.ui.components.dialog.DeleteDialog
 import com.planto.ui.screens.categoryListScreen.AddCategoryBottomSheet
+import com.planto.ui.screens.homeScreen.uiState.HomeUiEvent
+import com.planto.ui.screens.homeScreen.uiState.HomeUiState
 import com.planto.ui.screens.taskListScreen.AddTaskBottomSheet
 import com.planto.ui.theme.PlantoTheme
-import com.planto.ui.theme.starColor
-import com.planto.utils.isNotNull
 
 // ------ Screen Values ------
 private val ScreenHorizontalPadding = 12.dp
@@ -87,10 +68,8 @@ fun HomeScreen(
 		modifier = modifier.fillMaxSize()
 	) {
 		LazyColumn(
-			modifier = Modifier.fillMaxSize(),
-			contentPadding = PaddingValues(
-				top = 12.dp,
-				bottom = 88.dp
+			modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(
+				top = 12.dp, bottom = 88.dp
 			)
 		) {
 			item(key = "header") {
@@ -106,9 +85,14 @@ fun HomeScreen(
 			item { Spacer(Modifier.height(20.dp)) }
 
 			item(key = "categories") {
-				CategoryFilterRow(Modifier.padding(start = ScreenHorizontalPadding), state,
-					{ onEvent(HomeUiEvent.CategorySelected(it))
-					}, { onEvent(HomeUiEvent.AddCategoryClicked) })
+				CategoryFilterRow(
+					Modifier.padding(start = ScreenHorizontalPadding),
+					state.categories,
+					state.selectedCategoryId,
+					{
+						onEvent(HomeUiEvent.CategorySelected(it))
+					},
+					{ onEvent(HomeUiEvent.AddCategoryClicked) })
 			}
 
 			item { Spacer(Modifier.height(24.dp)) }
@@ -125,7 +109,9 @@ fun HomeScreen(
 						section = section,
 						tasksSize = section.tasks.size,
 						onToggle = { onEvent(HomeUiEvent.SectionToggled(section.type)) },
-						modifier = Modifier.padding(horizontal = ScreenHorizontalPadding).animateItem(),
+						modifier = Modifier
+							.padding(horizontal = ScreenHorizontalPadding)
+							.animateItem(),
 					)
 				}
 
@@ -133,7 +119,8 @@ fun HomeScreen(
 
 				if (section.isExpanded) {
 					items(
-						items = section.tasks, key = { "task_${it.id}"},) { task ->
+						items = section.tasks, key = { "task_${it.id}" },
+					) { task ->
 						TaskItem(
 							task = task,
 							onCompletionToggle = {
@@ -142,10 +129,12 @@ fun HomeScreen(
 							onStarToggle = { onEvent(HomeUiEvent.TaskStarToggled(task.id)) },
 							onDeleteClick = { onEvent(HomeUiEvent.TaskDeleteClicked(task.id)) },
 							onClick = { onEvent(HomeUiEvent.TaskClicked(task.id)) },
-							modifier = Modifier.padding(
-								horizontal = ScreenHorizontalPadding,
-								vertical = ItemsVerticalPadding
-							).animateItem()
+							modifier = Modifier
+								.padding(
+									horizontal = ScreenHorizontalPadding,
+									vertical = ItemsVerticalPadding
+								)
+								.animateItem()
 						)
 					}
 
@@ -179,10 +168,20 @@ private fun ScreenEventHandler(state: HomeUiState, onEvent: (HomeUiEvent) -> Uni
 		skipPartiallyExpanded = true
 	)
 
-	if (state.addTaskVisibilityState) ModalBottomSheet({ onEvent(HomeUiEvent.ScreenEventDismissed) }, sheetState = sheetState) {
-		AddTaskBottomSheet(state, onEvent)
+	if (state.addTaskVisibilityState) ModalBottomSheet(
+		{ onEvent(HomeUiEvent.ScreenEventDismissed) },
+		sheetState = sheetState
+	) {
+		AddTaskBottomSheet(
+			state.categories,
+			state.selectedCategoryId,
+			{ onEvent(HomeUiEvent.AddCategoryClicked) },
+			{ onEvent(HomeUiEvent.AddTask(it)) })
 	}
-	if (state.addCategoryVisibilityState) ModalBottomSheet({ onEvent(HomeUiEvent.ScreenEventDismissed) }, sheetState = sheetState) {
+	if (state.addCategoryVisibilityState) ModalBottomSheet(
+		{ onEvent(HomeUiEvent.ScreenEventDismissed) },
+		sheetState = sheetState
+	) {
 		AddCategoryBottomSheet { onEvent(HomeUiEvent.AddCategory(it)) }
 	}
 

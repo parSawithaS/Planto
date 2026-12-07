@@ -1,7 +1,4 @@
-package com.planto.ui.model
-
-import com.planto.ui.screens.homeScreen.SortOption
-import com.planto.ui.screens.homeScreen.TaskSectionType
+package com.planto.ui.model.task
 
 /** A collapsible group of tasks (e.g. "Doing" / "Completed"). */
 data class TaskSectionUiModel(
