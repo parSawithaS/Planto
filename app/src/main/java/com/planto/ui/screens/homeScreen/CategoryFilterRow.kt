@@ -45,11 +45,14 @@ fun CategoryFilterRow(
 			CategoryChip(
 				category = category,
 				isSelected = category.id == state.selectedCategoryId,
-				onClick = { onCategorySelected(category.id)} ,
+				onClick = { onCategorySelected(category.id)},
+				Modifier.animateItem()
 			)
 		}
 		item(key = "add_category") {
-			AddCategoryChip(onClick = onAddCategoryClicked)
+			AddCategoryChip(onClick = onAddCategoryClicked,
+				Modifier.animateItem()
+				)
 		}
 	}
 }

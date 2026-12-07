@@ -17,8 +17,8 @@ data class TaskUiModel(
 	val categoryIcon: ImageVector? = null,
 	val dueDate: SimpleDate? = null,
 	val completedDate: SimpleDate? = null,
+	val createdDate: SimpleDate? = null,
 	val isCompleted: Boolean = false,
 	val isStarred: Boolean = false,
-	/** When true the metadata row is tinted with the accent color (due today / urgent). */
-	val isUrgent: Boolean = false
+	val urgency: TaskUrgency
 )
