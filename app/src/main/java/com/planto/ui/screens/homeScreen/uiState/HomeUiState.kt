@@ -24,21 +24,15 @@ data class HomeUiState(
 	val totalTaskCount: Int = tasks.size,
 	val completedTaskCount: Int = tasks.count { it.isCompleted },
 	val selectedDestination: NavBottomDests = NavBottomDests.Home,
+
 	val addTaskVisibilityState: Boolean = false,
 	val addCategoryVisibilityState: Boolean = false,
 	val searchVisibilityState: Boolean = false,
-	val searchText: String = "",
 	val moreOptionVisibilityState: Boolean = false,
+	val taskOptionVisibilityState: Boolean = false,
 	val taskDeleteVisibilityState: Boolean = false,
+
+	val searchText: String = "",
 	val taskIdToDelete: Int? = null,
 	val navigateToRoute: String? = null
-) {
-	val tasksForSection: (TaskSectionType) -> List<TaskUiModel> = { section ->
-		tasks.filter {
-			when (section) {
-				Doing -> !it.isCompleted
-				Completed -> it.isCompleted
-			}
-		}
-	}
-}
+)

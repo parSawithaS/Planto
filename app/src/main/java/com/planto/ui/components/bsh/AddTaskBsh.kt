@@ -40,6 +40,7 @@ import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.components.CategoryFilterRow
 import com.planto.ui.theme.PlantoTheme
 import com.planto.utils.date.SimpleDate
+import com.planto.utils.debugLog
 import com.planto.utils.isNotNull
 
 @Composable
@@ -52,10 +53,12 @@ fun AddTaskBottomSheet(
 	var taskName by remember { mutableStateOf("") }
 	var taskDescription by remember { mutableStateOf("") }
 	var taskDate by remember { mutableStateOf<SimpleDate?>(TaskRules.DefaultTaskDate) }
-	var taskCategoryId by remember { mutableStateOf<Int?>(selectedCategoryId ?: CategoryUiModel.ALL_ID) }
+	var taskCategoryId by remember(selectedCategoryId) { mutableStateOf<Int?>(selectedCategoryId ?: CategoryUiModel.ALL_ID) }
 	var showDatePickerDialog by remember { mutableStateOf(false) }
 	var showTimePickerDialog by remember { mutableStateOf(false) }
 	var errorState by remember { mutableStateOf(false) }
+
+	debugLog("taskCategoryId = $taskCategoryId\nselectedCategoryId = $selectedCategoryId")
 
 	if (showDatePickerDialog) DatePickerDialog(
 		taskDate ?: TaskRules.DefaultTaskDate,
@@ -78,8 +81,7 @@ fun AddTaskBottomSheet(
 			value = taskName,
 			onValueChange = {
 				taskName = it
-				errorState = taskName.isEmpty()
-							},
+				errorState = taskName.isEmpty() },
 			modifier = Modifier.fillMaxWidth(),
 			textStyle = MaterialTheme.typography.bodyMedium,
 			label = { Text(stringResource(R.string.new_task_name)) },
@@ -195,7 +197,7 @@ fun AddTaskBottomSheet(
 
 		Text(stringResource(R.string.category))
 		Spacer(modifier = Modifier.height(8.dp))
-		CategoryFilterRow(categories = categories, selectedCategoryId = selectedCategoryId,
+		CategoryFilterRow(categories = categories, selectedCategoryId = taskCategoryId,
 			onCategorySelected = { taskCategoryId = it },
 			onAddCategoryClicked = addCategoryClicked)
 
