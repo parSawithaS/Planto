@@ -1,5 +1,6 @@
 package com.planto.ui.screens.calendarScreen
 
+import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -62,8 +63,13 @@ import com.planto.utils.date.SimpleDate.Companion.toSimpleDate
 import com.planto.utils.isNotNull
 import com.planto.utils.date.SimpleDate
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.ui.window.Dialog
 import com.planto.ui.components.DeleteDialog
+import com.planto.ui.screens.categoryListScreen.AddCategoryBottomSheet
 import com.planto.ui.theme.PlantoTheme
 import com.planto.utils.date.SimpleDate.Companion.toShamsiDate
 
@@ -80,43 +86,50 @@ fun CalendarScreen(
     val simpleDate = remember(selectedDate) {
         selectedDate.toSimpleDate()
     }
-    /*
-    val tasksForSelectedDate = remember(tasks, simpleDate) {
-        tasks.filter { task ->
-            val dueDate = task.dueDate
-
-            dueDate != null &&
-                    !dueDate.isDateNone() &&
-                    dueDate.year == simpleDate.year &&
-                    dueDate.month == simpleDate.month &&
-                    dueDate.day == simpleDate.day
-        }
-    }*/
 
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+        Box(
+            modifier = Modifier.fillMaxSize()
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                CalendarContent(
+                    onDateChange = {
+                        onEvent(CalendarUiEvent.DateSelected(it.toSimpleDate()))
+                    }
+                )
 
+                DayInfoCard(
+                    selectedDate = state.selectedDate,
+                    tasks = state.tasks,
+                    onEvent = onEvent,
+                    modifier = Modifier.weight(1f)
+                )
+            }
 
-            CalendarContent(
-                onDateChange = {
-                    onEvent(CalendarUiEvent.DateSelected(it.toSimpleDate()))
-                }
-            )
-
-            DayInfoCard(
-                selectedDate = state.selectedDate,
-                tasks = state.tasks,
-                onEvent = onEvent,
-                modifier = Modifier.weight(1f)
-            )
+            FloatingActionButton(
+                onClick = { onEvent(CalendarUiEvent.AddTaskClicked) },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(16.dp)
+                    .size(56.dp),
+                shape = RoundedCornerShape(18.dp),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Add,
+                    contentDescription = stringResource(R.string.add_task),
+                    modifier = Modifier.size(28.dp),
+                )
+            }
         }
     }
 }
@@ -199,7 +212,7 @@ private fun DayInfoCard(
                 }
 
                 Text(
-                    text = if (tasks.isEmpty()) "No tasks" else "${tasks.size} tasks",
+                    text = if (tasks.isEmpty()) stringResource(R.string.no_tasks) else "${tasks.size} tasks",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -262,46 +275,6 @@ private fun DayInfoCard(
                         )
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CalendarHeader(
-    onMoreClick: () -> Unit,
-    onCalenderClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 6.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-
-        }
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onCalenderClick) {
-                Icon(
-                    imageVector = Icons.Outlined.CalendarToday,
-                    contentDescription = stringResource(R.string.search),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            IconButton(onClick = onMoreClick) {
-                Icon(
-                    imageVector = Icons.Outlined.MoreVert,
-                    contentDescription = stringResource(R.string.more_options),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
             }
         }
     }
@@ -395,11 +368,45 @@ private fun TaskItem(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ScreenEventHandler(state: CalendarUiState, onEvent: (CalendarUiEvent) -> Unit) {
     if (state.taskDeleteVisibilityState) Dialog({ onEvent(CalendarUiEvent.ScreenEventDismissed) }) {
         DeleteDialog({ onEvent(CalendarUiEvent.ScreenEventDismissed) }) {
             onEvent(CalendarUiEvent.DeleteTask)
         }
+    }
+    if (state.addTaskVisibilityState) ModalBottomSheet({ onEvent(CalendarUiEvent.ScreenEventDismissed) }) {
+        AddTaskByDateBottomSheet(state, onEvent)
+    }
+    if (state.addCategoryVisibilityState) ModalBottomSheet({ onEvent(CalendarUiEvent.ScreenEventDismissed) }) {
+        AddCategoryBottomSheet { onEvent(CalendarUiEvent.AddCategory(it)) }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true, uiMode = UI_MODE_NIGHT_YES)
+@Composable
+fun CalendarScreenPreview() {
+    PlantoTheme {
+        CalendarScreen(
+            state = CalendarUiState(
+                selectedDate = SimpleDate.now,
+                tasks = listOf(
+                    TaskUiModel(
+                        id = 1,
+                        title = "Task 1",
+                        isCompleted = false,
+                        isStarred = true
+                    ),
+                    TaskUiModel(
+                        id = 2,
+                        title = "Task 2",
+                        isCompleted = true,
+                        isStarred = false
+                    )
+                )
+            ),
+            onEvent = {}
+        )
     }
 }

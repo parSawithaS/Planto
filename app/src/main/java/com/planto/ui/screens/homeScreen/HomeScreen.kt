@@ -39,7 +39,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,10 +55,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.planto.R
 import com.planto.sample.HomeSampleData
-import com.planto.ui.components.AppBottomBar
+import com.planto.ui.components.CategoryFilterRow
 import com.planto.ui.components.DeleteDialog
 import com.planto.ui.model.TaskSectionUiModel
 import com.planto.ui.model.TaskUiModel
+import com.planto.ui.screens.calendarScreen.CalendarUiEvent
 import com.planto.ui.screens.categoryListScreen.AddCategoryBottomSheet
 import com.planto.ui.screens.taskListScreen.AddTaskBottomSheet
 import com.planto.ui.theme.PlantoTheme
@@ -105,9 +105,19 @@ fun HomeScreen(
 			item { Spacer(Modifier.height(20.dp)) }
 
 			item(key = "categories") {
-				CategoryFilterRow(Modifier.padding(start = ScreenHorizontalPadding), state,
-					{ onEvent(HomeUiEvent.CategorySelected(it))
-					}, { onEvent(HomeUiEvent.AddCategoryClicked) })
+				CategoryFilterRow(
+					modifier = Modifier.padding(
+						start = ScreenHorizontalPadding
+					),
+					categories = state.categories,
+					selectedCategoryId = state.selectedCategoryId,
+					onCategorySelected = {
+						onEvent(HomeUiEvent.CategorySelected(it))
+					},
+					onAddCategoryClicked = {
+						onEvent(HomeUiEvent.AddCategoryClicked)
+					}
+				)
 			}
 
 			item { Spacer(Modifier.height(24.dp)) }

@@ -37,7 +37,7 @@ import com.planto.domain.rules.TaskRules
 import com.planto.sample.HomeSampleData
 import com.planto.ui.components.DatePickerDialog
 import com.planto.ui.components.TimePickerDialog
-import com.planto.ui.screens.homeScreen.CategoryFilterRow
+import com.planto.ui.components.CategoryFilterRow
 import com.planto.ui.screens.homeScreen.HomeUiEvent
 import com.planto.ui.screens.homeScreen.HomeUiState
 import com.planto.ui.theme.PlantoTheme
@@ -195,8 +195,16 @@ fun AddTaskBottomSheet(
 
 		Text(stringResource(R.string.category))
 		Spacer(modifier = Modifier.height(8.dp))
-		CategoryFilterRow(state = state.copy(selectedCategoryId = taskCategoryId), onCategorySelected = { taskCategoryId = it },
-			onAddCategoryClicked = { onEvent(HomeUiEvent.AddCategoryClicked) })
+		CategoryFilterRow(
+			categories = state.categories,
+			selectedCategoryId = taskCategoryId,
+			onCategorySelected = {
+				taskCategoryId = it
+			},
+			onAddCategoryClicked = {
+				onEvent(HomeUiEvent.AddCategoryClicked)
+			}
+		)
 
 		Spacer(modifier = Modifier.height(16.dp))
 

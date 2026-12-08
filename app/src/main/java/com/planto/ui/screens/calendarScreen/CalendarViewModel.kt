@@ -40,13 +40,22 @@ class CalendarUiViewModel(
         }
     }
 
+    private val _categoryData = categoryRepo.getAll().map { categories ->
+        categories.map { category -> category.toUi() }.toMutableList().apply {
+            if (none { it.id == com.planto.ui.model.CategoryUiModel.ALL_ID }) {
+                add(0, com.planto.ui.model.CategoryUiModel.allCategoryUiModel)
+            }
+        }
+    }
+
     init {
         viewModelScope.launch {
             combine(
                 _taskData,
+                _categoryData,
                 _uiState.map { it.selectedDate }.distinctUntilChanged()
-            ) { tasks, selectedDate ->
-                tasks.filter { task ->
+            ) { tasks, categories, selectedDate ->
+                val filteredTasks = tasks.filter { task ->
                     val dueDate = task.dueDate
                     dueDate != null &&
                             !dueDate.isDateNone() &&
@@ -57,9 +66,14 @@ class CalendarUiViewModel(
                     (if (task.isStarred) 1 else 0) +
                             (if (task.isUrgent && !task.isCompleted) 2 else 0)
                 }.reversed()
-            }.collect { filteredTasks ->
-                _uiState.update { it.copy(tasks = filteredTasks) }
-            }
+
+                _uiState.update {
+                    it.copy(
+                        tasks = filteredTasks,
+                        categories = categories
+                    )
+                }
+            }.collect {}
         }
     }
 
@@ -86,6 +100,10 @@ class CalendarUiViewModel(
                 it.copy(addTaskVisibilityState = true)
             }
 
+            CalendarUiEvent.AddCategoryClicked -> _uiState.update {
+                it.copy(addCategoryVisibilityState = true)
+            }
+
             is CalendarUiEvent.TaskClicked -> _uiState.update {
                 it.copy(navigateToRoute = NavDest.Task.toStringRoute() + "/{${event.taskId}}")
             }
@@ -104,6 +122,14 @@ class CalendarUiViewModel(
                 addTask(event.task)
             }
 
+            is CalendarUiEvent.AddCategory -> {
+                _uiState.update {
+                    it.copy(addCategoryVisibilityState = false)
+                }
+                val id = addCategory(event.category)
+                _uiState.update { it.copy(selectedCategoryId = id.toInt()) }
+            }
+
             CalendarUiEvent.ScreenEventDismissed -> dismissScreenEvents()
 
             CalendarUiEvent.DeleteTask -> {
@@ -118,6 +144,7 @@ class CalendarUiViewModel(
 
     private fun dismissScreenEvents() = _uiState.update {
         it.copy(
+            addCategoryVisibilityState = false,
             addTaskVisibilityState = false,
             taskDeleteVisibilityState = false,
             taskIdToDelete = null

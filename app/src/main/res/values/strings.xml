@@ -78,6 +78,7 @@
     <string name="date_time"><![CDATA[Date & Time]]></string>
     <string name="category">Category</string>
     <string name="there_is_no_task_for_this_day">There is no task for this day</string>
+    <string name="no_tasks">No tasks</string>
     <plurals name="section_task_count">
         <item quantity="one">%d task</item>
         <item quantity="other">%d tasks</item>

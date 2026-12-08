@@ -11,9 +11,12 @@ import io.github.alirezajavan.shamsipicker.model.ShamsiDate
 /** Complete immutable state of the calendar screen. */
 data class CalendarUiState(
     val tasks: List<TaskUiModel> = emptyList(),
+    val categories: List<CategoryUiModel> = emptyList(),
+    val selectedCategoryId: Int = CategoryUiModel.ALL_ID,
     val selectedDate: SimpleDate = SimpleDate.now,
     val selectedDestination: NavBottomDests = NavBottomDests.Calendar,
     val addTaskVisibilityState: Boolean = false,
+    val addCategoryVisibilityState: Boolean = false,
     val taskDeleteVisibilityState: Boolean = false,
     val taskIdToDelete: Int? = null,
     val navigateToRoute: String? = null

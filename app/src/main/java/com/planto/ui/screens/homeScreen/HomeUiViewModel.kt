@@ -119,7 +119,10 @@ class HomeUiViewModel(
 			}
 
 			is HomeUiEvent.TaskDeleteClicked -> _uiState.update {
-				it.copy(taskDeleteVisibilityState = true)
+				it.copy(
+					taskDeleteVisibilityState = true,
+					taskIdToDelete = event.taskId
+				)
 			}
 
 			is HomeUiEvent.AddTask -> {

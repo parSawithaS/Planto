@@ -1,5 +1,6 @@
 package com.planto.ui.screens.calendarScreen
 
+import com.planto.data.localDB.entity.CategoryEntity
 import com.planto.data.localDB.entity.TaskEntity
 import com.planto.ui.navigation.NavBottomDests
 import com.planto.utils.date.SimpleDate
@@ -21,6 +22,8 @@ sealed interface CalendarUiEvent {
     ) : CalendarUiEvent
 
     data class AddTask(val task: TaskEntity) : CalendarUiEvent
+    data object AddCategoryClicked : CalendarUiEvent
+    data class AddCategory(val category: CategoryEntity) : CalendarUiEvent
 
     data object DeleteTask : CalendarUiEvent
 
