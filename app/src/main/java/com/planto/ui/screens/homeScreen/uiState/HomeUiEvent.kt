@@ -10,11 +10,10 @@ import com.planto.ui.model.task.TaskSectionType
 sealed interface HomeUiEvent {
 
 	data class CategorySelected(val categoryId: Int?) : HomeUiEvent
-
 	data class SectionToggled(val section: TaskSectionType) : HomeUiEvent
 
-	data object AddCategoryClicked : HomeUiEvent
-	data object AddTaskClicked : HomeUiEvent
+	data class AddCategoryClicked(val visibility: Boolean) : HomeUiEvent
+	data class AddTaskClicked(val visibility: Boolean) : HomeUiEvent
 
 	data class TaskCompletionToggled(val taskId: Int?) : HomeUiEvent
 	data class TaskStarToggled(val taskId: Int?) : HomeUiEvent

@@ -35,6 +35,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SearchBar
+import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -122,7 +123,7 @@ fun HomeScreen(
 					{
 						onEvent(HomeUiEvent.CategorySelected(it))
 					},
-					{ onEvent(HomeUiEvent.AddCategoryClicked) })
+					{ onEvent(HomeUiEvent.AddCategoryClicked(true)) })
 			}
 
 			item { Spacer(Modifier.height(24.dp)) }
@@ -173,7 +174,7 @@ fun HomeScreen(
 		}
 
 		FloatingActionButton(
-			onClick = { onEvent(HomeUiEvent.AddTaskClicked) },
+			onClick = { onEvent(HomeUiEvent.AddTaskClicked(true)) },
 			modifier = Modifier
 				.align(Alignment.BottomEnd)
 				.padding(16.dp)
@@ -194,27 +195,33 @@ fun HomeScreen(
 
 @Composable
 private fun ScreenEventHandler(state: HomeUiState, onEvent: (HomeUiEvent) -> Unit) {
-	val sheetState = rememberModalBottomSheetState(
-		skipPartiallyExpanded = true
-	)
+	val getSheetState : @Composable () -> SheetState = {
+		rememberModalBottomSheetState(
+			skipPartiallyExpanded = true
+		)
+	}
 
 	if (state.addTaskVisibilityState) ModalBottomSheet(
-		{ onEvent(HomeUiEvent.ScreenEventDismissed) }, sheetState = sheetState
+		{ onEvent(HomeUiEvent.AddTaskClicked(false)) }, sheetState = rememberModalBottomSheetState(
+			skipPartiallyExpanded = true
+		)
 	) {
 		AddTaskBottomSheet(
 			state.categories,
 			state.selectedCategoryId,
-			{ onEvent(HomeUiEvent.AddCategoryClicked) },
+			{ onEvent(HomeUiEvent.AddCategoryClicked(true)) },
 			{ onEvent(HomeUiEvent.AddTask(it)) })
 	}
 	if (state.addCategoryVisibilityState) ModalBottomSheet(
-		{ onEvent(HomeUiEvent.ScreenEventDismissed) }, sheetState = sheetState
+		{ onEvent(HomeUiEvent.AddCategoryClicked(false)) }, sheetState = rememberModalBottomSheetState(
+			skipPartiallyExpanded = true
+		)
 	) {
 		AddCategoryBottomSheet { onEvent(HomeUiEvent.AddCategory(it)) }
 	}
 
 	if (state.taskDeleteVisibilityState) Dialog({ onEvent(HomeUiEvent.ScreenEventDismissed) }) {
-		DeleteDialog({ onEvent(HomeUiEvent.ScreenEventDismissed) }) {
+		DeleteDialog({ onEvent(HomeUiEvent.TaskDeleteClicked(null)) }) {
 			onEvent(HomeUiEvent.DeleteTask)
 		}
 	}

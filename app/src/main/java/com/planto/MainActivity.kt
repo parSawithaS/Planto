@@ -24,12 +24,5 @@ class MainActivity : AppCompatActivity() {
 		setContent {
 			AppRoot()
 		}
-
-		lifecycleScope.launch {
-			repeat(10) {
-				delay(10.milliseconds)
-				debugLog(SimpleDate.getNow().toMillisecond())
-			}
-		}
 	}
 }

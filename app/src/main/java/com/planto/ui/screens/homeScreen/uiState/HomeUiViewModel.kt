@@ -56,7 +56,6 @@ class HomeUiViewModel(
 	init {
 		viewModelScope.launch {
 			combine(_taskData, _categoryData, _refreshData) { tasks, categories, _ ->
-				debugLog("combining, text: ${_uiState.value.searchText} and it's ${_uiState.value.searchVisibilityState}")
 				val mappedCategories = categories.toMutableList().apply {
 					takeIf { it.any { category -> category.id == CategoryUiModel.ALL_ID } } ?: add(
 						0, CategoryUiModel.allCategoryUiModel
@@ -107,8 +106,6 @@ class HomeUiViewModel(
 			if (_uiState.value.searchVisibilityState) TaskRules.searchRule(_uiState.value.searchText, it)
 			else true
 		}
-
-
 	private fun sortTasks(tasks: List<TaskUiModel>, option: SortOption): List<TaskUiModel> =
 		when (option) {
 			UrgencyASC -> tasks.sortedBy { it.urgency }
@@ -120,7 +117,6 @@ class HomeUiViewModel(
 			CompletedDateOldest -> tasks.sortedBy { it.completedDate }.reversed()
 			CompletedDateNewest -> tasks.sortedBy { it.completedDate }
 		}
-
 	private suspend fun mapToTaskUiModel(entity: TaskEntity): TaskUiModel {
 		val category = entity.categoryId?.let { id -> categoryRepo.getItem(id) }?.toUi()
 		return entity.toUi(category, TaskRules.urgentRule)
@@ -157,8 +153,8 @@ class HomeUiViewModel(
 				it.copy(selectedDestination = event.destination)
 			}
 
-			HomeUiEvent.AddCategoryClicked -> _uiState.update {
-				it.copy(addCategoryVisibilityState = true)
+			is HomeUiEvent.AddCategoryClicked -> _uiState.update {
+				it.copy(addCategoryVisibilityState = event.visibility)
 			}
 
 			is HomeUiEvent.SearchClicked -> _uiState.update {
@@ -169,8 +165,8 @@ class HomeUiViewModel(
 				it.copy(moreOptionVisibilityState = event.visibility)
 			}
 
-			HomeUiEvent.AddTaskClicked -> _uiState.update {
-				it.copy(addTaskVisibilityState = true)
+			is HomeUiEvent.AddTaskClicked -> _uiState.update {
+				it.copy(addTaskVisibilityState = event.visibility)
 			}
 
 			is HomeUiEvent.TaskClicked -> _uiState.update {
@@ -223,18 +219,16 @@ class HomeUiViewModel(
 			searchText = ""
 		)
 	}
-
 	private suspend fun refreshData() = _refreshData.emit(_refreshData.value + 1)
+
 
 	// Repository calls
 	private suspend fun updateTask(taskId: Int, transform: (TaskUiModel) -> TaskUiModel) {
 		val newTask = _uiState.value.tasks.find { it.id == taskId }?.let { transform(it) } ?: return
 		taskRepo.update(newTask.toEntity())
 	}
-
 	private suspend fun addTask(task: TaskUiModel) = taskRepo.add(task.toEntity())
 	private suspend fun addCategory(category: CategoryUiModel) =
 		categoryRepo.add(category.toEntity())
-
 	private suspend fun deleteTask(id: Int?) = id?.let { taskRepo.delete(taskRepo.getItem(it)) }
 }
