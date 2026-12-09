@@ -33,6 +33,7 @@ fun CategoryFilterRow(
 	modifier: Modifier = Modifier,
 	categories: List<CategoryUiModel>,
 	selectedCategoryId: Int?,
+	includeAddCategoryChip: Boolean = true,
 	onCategorySelected: (Int?) -> Unit,
 	onAddCategoryClicked: () -> Unit
 ) {
@@ -49,6 +50,7 @@ fun CategoryFilterRow(
 				Modifier.animateItem()
 			)
 		}
+		if (includeAddCategoryChip)
 		item(key = "add_category") {
 			AddCategoryChip(onClick = onAddCategoryClicked,
 				Modifier.animateItem()

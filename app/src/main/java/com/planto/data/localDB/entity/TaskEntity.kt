@@ -15,5 +15,6 @@ data class TaskEntity(
     val completedDate: SimpleDate? = null,
     val createdDate: SimpleDate? = null,
     val isStarred: Boolean = false,
-    val isCompleted: Boolean = false
+    val isCompleted: Boolean = false,
+    val isArchived: Boolean = false
 )

@@ -10,9 +10,9 @@ import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskSectionUiModel
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.model.task.TaskUrgency
-import com.planto.ui.navigation.NavBottomDests
-import com.planto.ui.screens.homeScreen.uiState.HomeUiState
+import com.planto.ui.screens.homeScreen.state.HomeUiState
 import com.planto.ui.model.task.TaskSectionType
+import com.planto.ui.navigation.NavDest
 import com.planto.utils.date.SimpleDate
 
 /**
@@ -101,7 +101,6 @@ object HomeSampleData {
 				sortOption = TaskSectionType.Completed.defaultSortOption(),
 				tasks = completedTasks
 			),
-		),
-		selectedDestination = NavBottomDests.Home,
+		)
 	)
 }
