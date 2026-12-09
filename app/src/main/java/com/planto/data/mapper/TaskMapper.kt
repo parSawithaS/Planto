@@ -18,6 +18,7 @@ object TaskMapper {
 		this.createdDate,
 		this.isCompleted,
 		this.isStarred,
+		this.isArchived,
 		urgentRule(this)
 	)
 
@@ -30,6 +31,7 @@ object TaskMapper {
 		this.completedDate,
 		this.createdDate,
 		this.isStarred,
-		this.isCompleted
+		this.isCompleted,
+		this.isArchived
 	)
 }

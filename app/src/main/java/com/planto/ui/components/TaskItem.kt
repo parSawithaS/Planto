@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -135,7 +136,7 @@ fun TaskItemSecondDesign(
 	task: TaskUiModel,
 	onCompletionToggle: () -> Unit,
 	onStarToggle: () -> Unit,
-	onDeleteClick: () -> Unit,
+	onOptionClicked: () -> Unit,
 	onClick: () -> Unit,
 	modifier: Modifier = Modifier,
 ) {
@@ -230,10 +231,10 @@ fun TaskItemSecondDesign(
 				)
 			}
 
-			IconButton(onClick = onDeleteClick, modifier = Modifier.size(32.dp)) {
+			IconButton(onClick = onOptionClicked, modifier = Modifier.size(32.dp)) {
 				Icon(
-					imageVector = Icons.Outlined.Delete,
-					contentDescription = stringResource(R.string.delete_task),
+					imageVector = Icons.Outlined.MoreVert,
+					contentDescription = null,
 					modifier = Modifier.size(20.dp),
 					tint = MaterialTheme.colorScheme.error,
 				)
@@ -248,7 +249,7 @@ fun TaskItem(
 	task: TaskUiModel,
 	onCompletionToggle: () -> Unit,
 	onStarToggle: () -> Unit,
-	onDeleteClick: () -> Unit,
+	onOptionClicked: () -> Unit,
 	onClick: () -> Unit,
 	modifier: Modifier = Modifier,
 ) {
@@ -315,12 +316,12 @@ fun TaskItem(
 					)
 				}
 				Spacer(Modifier.width(4.dp))
-				IconButton(onClick = onDeleteClick, modifier = Modifier.size(22.dp)) {
+				IconButton(onClick = onOptionClicked, modifier = Modifier.size(22.dp)) {
 					Icon(
-						imageVector = Icons.Outlined.Delete,
-						contentDescription = stringResource(R.string.delete_task),
-						modifier = Modifier.size(22.dp),
-						tint = MaterialTheme.colorScheme.error,
+						imageVector = Icons.Outlined.MoreVert,
+						contentDescription = null,
+						modifier = Modifier.size(24.dp),
+						tint = MaterialTheme.colorScheme.onSurfaceVariant,
 					)
 				}
 			}

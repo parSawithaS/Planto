@@ -58,8 +58,6 @@ fun AddTaskBottomSheet(
 	var showTimePickerDialog by remember { mutableStateOf(false) }
 	var errorState by remember { mutableStateOf(false) }
 
-	debugLog("taskCategoryId = $taskCategoryId\nselectedCategoryId = $selectedCategoryId")
-
 	if (showDatePickerDialog) DatePickerDialog(
 		taskDate ?: TaskRules.DefaultTaskDate,
 		onChooseDate = { taskDate = it; showDatePickerDialog = false }) {

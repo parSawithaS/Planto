@@ -19,5 +19,6 @@ data class TaskUiModel(
 	val createdDate: SimpleDate? = null,
 	val isCompleted: Boolean = false,
 	val isStarred: Boolean = false,
+	val isArchived: Boolean = false,
 	val urgency: TaskUrgency = TaskUrgency.None
 )
