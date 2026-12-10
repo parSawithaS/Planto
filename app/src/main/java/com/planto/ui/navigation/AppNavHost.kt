@@ -27,7 +27,11 @@ fun AppNavHost() {
 		}
 
 		composable(NavDest.Calendar.toStringRoute()) {
-			CalendarRoute()
+			CalendarRoute(
+				onNavigate = { route ->
+					navController.navigate(route)
+				}
+			)
 		}
 	}
 }
