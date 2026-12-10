@@ -79,6 +79,15 @@
     <string name="category">Category</string>
     <string name="there_is_no_task_for_this_day">There is no task for this day</string>
     <string name="no_tasks">No tasks</string>
+    <string name="completed">Completed</string>
+    <string name="archive_task">Archive task</string>
+    <string name="task_deleted">Task deleted!</string>
+    <string name="search_task">Search task...</string>
+    <string name="unarchive_task">Unarchive task</string>
+    <string name="task_added">Task added!</string>
+    <string name="task_archived">Task archived!</string>
+    <string name="task_unarchived">Task unarchived!</string>
+    <string name="undo">Undo</string>
     <plurals name="section_task_count">
         <item quantity="one">%d task</item>
         <item quantity="other">%d tasks</item>

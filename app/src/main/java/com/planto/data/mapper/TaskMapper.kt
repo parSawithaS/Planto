@@ -1,12 +1,12 @@
 package com.planto.data.mapper
 
-import com.planto.data.localDB.entity.CategoryEntity
 import com.planto.data.localDB.entity.TaskEntity
 import com.planto.ui.model.CategoryUiModel
-import com.planto.ui.model.TaskUiModel
+import com.planto.ui.model.task.TaskUiModel
+import com.planto.ui.model.task.TaskUrgency
 
 object TaskMapper {
-	fun TaskEntity.toUi(category: CategoryUiModel?, urgentRule : (TaskEntity) -> Boolean): TaskUiModel = TaskUiModel(
+	fun TaskEntity.toUi(category: CategoryUiModel?, urgentRule : (TaskEntity) -> TaskUrgency): TaskUiModel = TaskUiModel(
 		this.id,
 		this.title,
 		this.description,
@@ -15,8 +15,10 @@ object TaskMapper {
 		category?.icon,
 		this.dueDate,
 		this.completedDate,
+		this.createdDate,
 		this.isCompleted,
 		this.isStarred,
+		this.isArchived,
 		urgentRule(this)
 	)
 
@@ -27,7 +29,9 @@ object TaskMapper {
 		this.categoryId,
 		this.dueDate,
 		this.completedDate,
+		this.createdDate,
 		this.isStarred,
-		this.isCompleted
+		this.isCompleted,
+		this.isArchived
 	)
 }

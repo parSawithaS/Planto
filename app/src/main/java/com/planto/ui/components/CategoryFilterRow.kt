@@ -26,7 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.planto.R
 import com.planto.ui.model.CategoryUiModel
-import com.planto.ui.screens.homeScreen.HomeUiState
 import com.planto.utils.isNotNull
 
 @Composable
@@ -34,44 +33,31 @@ fun CategoryFilterRow(
 	modifier: Modifier = Modifier,
 	categories: List<CategoryUiModel>,
 	selectedCategoryId: Int?,
-	onCategorySelected: (Int) -> Unit,
-	onAddCategoryClicked: (() -> Unit)? = null
+	includeAddCategoryChip: Boolean = true,
+	onCategorySelected: (Int?) -> Unit,
+	onAddCategoryClicked: () -> Unit
 ) {
 	LazyRow(
 		modifier = modifier.fillMaxWidth(),
 		horizontalArrangement = Arrangement.spacedBy(8.dp),
 		contentPadding = PaddingValues(end = 16.dp),
 	) {
-		items(items = categories, key = { it.id }) { category ->
+		items(items = categories, key = { it.id ?: it.hashCode() }) { category ->
 			CategoryChip(
 				category = category,
 				isSelected = category.id == selectedCategoryId,
-				onClick = { onCategorySelected(category.id) },
+				onClick = { onCategorySelected(category.id)},
+				Modifier.animateItem()
 			)
 		}
-		if (onAddCategoryClicked != null) {
-			item(key = "add_category") {
-				AddCategoryChip(onClick = onAddCategoryClicked)
-			}
+		if (includeAddCategoryChip)
+		item(key = "add_category") {
+			AddCategoryChip(onClick = onAddCategoryClicked,
+				Modifier.animateItem()
+				)
 		}
 	}
 }
-
-/*@Composable
-fun CategoryFilterRow(
-	modifier: Modifier = Modifier,
-	state: HomeUiState,
-	onCategorySelected: (Int) -> Unit,
-	onAddCategoryClicked: () -> Unit
-) {
-	CategoryFilterRow(
-		modifier = modifier,
-		categories = state.categories,
-		selectedCategoryId = state.selectedCategoryId,
-		onCategorySelected = onCategorySelected,
-		onAddCategoryClicked = onAddCategoryClicked
-	)
-}*/
 
 @Composable
 private fun CategoryChip(

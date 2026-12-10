@@ -7,11 +7,12 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Work
 import com.planto.ui.model.CategoryUiModel
-import com.planto.ui.model.TaskSectionUiModel
-import com.planto.ui.model.TaskUiModel
-import com.planto.ui.navigation.NavBottomDests
-import com.planto.ui.screens.homeScreen.HomeUiState
-import com.planto.ui.screens.homeScreen.TaskSectionType
+import com.planto.ui.model.task.TaskSectionUiModel
+import com.planto.ui.model.task.TaskUiModel
+import com.planto.ui.model.task.TaskUrgency
+import com.planto.ui.screens.homeScreen.state.HomeUiState
+import com.planto.ui.model.task.TaskSectionType
+import com.planto.ui.navigation.NavDest
 import com.planto.utils.date.SimpleDate
 
 /**
@@ -43,8 +44,8 @@ object HomeSampleData {
 			categoryName = work.name,
 			categoryIcon = work.icon,
 			dueDate = SimpleDate.yesterday,
-			isUrgent = true,
-					isStarred = true
+			isStarred = true,
+			urgency = TaskUrgency.Overdue
 
 		),
 		TaskUiModel(
@@ -54,7 +55,9 @@ object HomeSampleData {
 			categoryName = study.name,
 			categoryIcon = study.icon,
 			dueDate =  SimpleDate.tomorrow,
-			isStarred = true
+			isStarred = true,
+			urgency = TaskUrgency.Urgent
+
 		),
 	)
 
@@ -67,6 +70,8 @@ object HomeSampleData {
 			categoryIcon = personal.icon,
 			dueDate =  SimpleDate.now,
 			isCompleted = true,
+			urgency = TaskUrgency.Urgent
+
 		),
 		TaskUiModel(
 			id = 4,
@@ -74,8 +79,8 @@ object HomeSampleData {
 			description = "",
 			categoryName = health.name,
 			categoryIcon = health.icon,
-			dueDate = SimpleDate.now,
 			isCompleted = true,
+			urgency = TaskUrgency.None
 		),
 	)
 
@@ -87,12 +92,15 @@ object HomeSampleData {
 		categories = categories,
 		selectedCategoryId = CategoryUiModel.ALL_ID,
 		sections = listOf(
-			TaskSectionUiModel(type = TaskSectionType.Doing, isExpanded = true),
+			TaskSectionUiModel(type = TaskSectionType.Doing, sortOption = TaskSectionType.Doing.defaultSortOption() ,
+				isExpanded = true,
+				tasks = doingTasks),
 			TaskSectionUiModel(
 				type = TaskSectionType.Completed,
 				isExpanded = true,
+				sortOption = TaskSectionType.Completed.defaultSortOption(),
+				tasks = completedTasks
 			),
-		),
-		selectedDestination = NavBottomDests.Home,
+		)
 	)
 }

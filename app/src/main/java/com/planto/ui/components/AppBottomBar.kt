@@ -26,14 +26,16 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.planto.R
-import com.planto.ui.navigation.NavBottomDests
+import com.planto.ui.navigation.NavDest
 
 @Composable
-internal fun AppBottomBar(
-	selectedDestination: NavBottomDests,
-	onDestinationSelected: (NavBottomDests) -> Unit,
+fun AppBottomBar(
+	selectedDestination: NavDest,
+	onDestinationSelected: (NavDest) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
+	val bottomBarDests = listOf(NavDest.Home, NavDest.Calendar, NavDest.Settings)
+
 	Surface(
 		modifier = modifier.fillMaxWidth(),
 		color = MaterialTheme.colorScheme.surface,
@@ -49,7 +51,7 @@ internal fun AppBottomBar(
 				horizontalArrangement = Arrangement.SpaceEvenly,
 				verticalAlignment = Alignment.CenterVertically,
 			) {
-				NavBottomDests.entries.forEach { destination ->
+				bottomBarDests.forEach { destination ->
 					AppBottomBarItem(
 						destination = destination,
 						isSelected = destination == selectedDestination,
@@ -64,7 +66,7 @@ internal fun AppBottomBar(
 
 @Composable
 private fun AppBottomBarItem(
-	destination: NavBottomDests,
+	destination: NavDest,
 	isSelected: Boolean,
 	onClick: () -> Unit,
 	modifier: Modifier = Modifier,
@@ -76,15 +78,16 @@ private fun AppBottomBarItem(
 	}
 
 	val icon: ImageVector = when (destination) {
-		NavBottomDests.Home -> Icons.Filled.Home
-		NavBottomDests.Calendar -> Icons.Outlined.CalendarMonth
-		NavBottomDests.Settings -> Icons.Outlined.Settings
+		NavDest.Home -> Icons.Filled.Home
+		NavDest.Calendar -> Icons.Outlined.CalendarMonth
+		NavDest.Settings -> Icons.Outlined.Settings
+		else -> return
 	}
 
 	val labelRes = when (destination) {
-		NavBottomDests.Home -> R.string.nav_home
-		NavBottomDests.Calendar -> R.string.nav_calendar
-		NavBottomDests.Settings -> R.string.nav_settings
+		NavDest.Home -> R.string.nav_home
+		NavDest.Calendar -> R.string.nav_calendar
+		NavDest.Settings -> R.string.nav_settings
 	}
 
 	Column(

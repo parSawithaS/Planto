@@ -3,44 +3,42 @@ package com.planto.ui.screens.homeScreen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.compose.rememberLifecycleOwner
-import androidx.lifecycle.lifecycleScope
-import com.planto.ui.navigation.NavBottomDests
-import com.planto.ui.navigation.NavDest
-import com.planto.utils.debugLog
-import com.planto.utils.isNotNull
-import kotlinx.coroutines.launch
+import com.planto.ui.components.appSnackbarHost
+import com.planto.ui.screens.homeScreen.components.HomeModalEventHandler
+import com.planto.ui.screens.homeScreen.state.HomeUiEffect
+import com.planto.ui.screens.homeScreen.state.HomeUiEvent
+import com.planto.ui.screens.homeScreen.state.HomeViewModel
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun HomeRoute(
-    onNavigate: (String) -> Unit
+	onNavigate: (String) -> Unit
 ) {
-    val viewModel: HomeUiViewModel = koinViewModel()
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val scope = rememberLifecycleOwner().lifecycleScope
+	val viewModel: HomeViewModel = koinViewModel()
+	val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+	var activeSnackbarEffect by remember { mutableStateOf<HomeUiEffect.ShowSnackbar?>(null) }
 
-    LaunchedEffect(uiState.navigateToRoute) {
-        uiState.navigateToRoute?.let { route ->
-            onNavigate(route)
-        }
-    }
+	LaunchedEffect(Unit) {
+		viewModel.uiEffect.collect { effect ->
+			when (effect) {
+				is HomeUiEffect.Navigate -> onNavigate(effect.destination.toStringRoute())
+				is HomeUiEffect.ShowSnackbar -> activeSnackbarEffect = effect
+			}
+		}
+	}
 
-    HomeScreen(
-        state = uiState,
-        onEvent = { event ->
-            scope.launch {
-                viewModel.onEvent(event)
-            }
+	val event: (HomeUiEvent) -> Unit = { viewModel.onEvent(it) }
 
-            if (event is HomeUiEvent.DestinationSelected) {
-                when (event.destination) {
-                    NavBottomDests.Home -> onNavigate(NavDest.Home.toStringRoute())
-                    NavBottomDests.Calendar -> onNavigate(NavDest.Calendar.toStringRoute())
-                    NavBottomDests.Settings -> onNavigate(NavDest.Settings.toStringRoute())
-                }
-            }
-        },
-    )
+	val snackbarHost = appSnackbarHost(
+		snackbarEffect = activeSnackbarEffect,
+		onDismiss = { activeSnackbarEffect = null }
+	)
+
+	HomeModalEventHandler(uiState, event)
+	if (!uiState.archivedTasksVisibilityState) HomeScreen(uiState, snackbarHost, event)
+	else ArchivedTasksScreen(uiState, snackbarHost, event) { event(HomeUiEvent.ArchivedClicked(false)) }
 }
