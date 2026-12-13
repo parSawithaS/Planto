@@ -1,31 +1,28 @@
 package com.planto.ui.screens.calendarScreen
 
-import com.planto.data.localDB.entity.CategoryEntity
-import com.planto.data.localDB.entity.TaskEntity
-import com.planto.ui.navigation.NavBottomDests
+import com.planto.ui.model.CategoryUiModel
+import com.planto.ui.model.task.TaskSectionType
+import com.planto.ui.model.task.TaskUiModel
+import com.planto.ui.navigation.NavDest
+import com.planto.ui.screens.homeScreen.state.HomeUiEvent
 import com.planto.utils.date.SimpleDate
 
 /** Every user intent the calendar screen can emit. */
 sealed interface CalendarUiEvent {
+	data class DateSelected(val date: SimpleDate) : CalendarUiEvent
+	data class NavigationRequest(val destination: NavDest? = null) : CalendarUiEvent
 
-    data class DateSelected(val date: SimpleDate) : CalendarUiEvent
-
-    data object AddTaskClicked : CalendarUiEvent
-
-    data class TaskCompletionToggled(val taskId: Int?) : CalendarUiEvent
-    data class TaskStarToggled(val taskId: Int?) : CalendarUiEvent
-    data class TaskClicked(val taskId: Int?) : CalendarUiEvent
-    data class TaskDeleteClicked(val taskId: Int?) : CalendarUiEvent
-
-    data class DestinationSelected(
-        val destination: NavBottomDests
-    ) : CalendarUiEvent
-
-    data class AddTask(val task: TaskEntity) : CalendarUiEvent
-    data object AddCategoryClicked : CalendarUiEvent
-    data class AddCategory(val category: CategoryEntity) : CalendarUiEvent
-
-    data object DeleteTask : CalendarUiEvent
-
-    data object ScreenEventDismissed : CalendarUiEvent
+	data class TaskCompletionToggled(val taskId: Int?) : CalendarUiEvent
+	data class TaskStarToggled(val taskId: Int?) : CalendarUiEvent
+	data class TaskClicked(val taskId: Int?) : CalendarUiEvent
+	data class AddTaskClicked(val visibility : Boolean) : CalendarUiEvent
+	data class AddTask(val task: TaskUiModel) : CalendarUiEvent
+	data class TaskDeleteClicked(val visibility : Boolean) : CalendarUiEvent
+	data object DeleteTask : CalendarUiEvent
+	data class TaskOptionClicked(val visibility : Boolean, val taskId: Int?) : CalendarUiEvent
+	data object TaskArchiveClicked : CalendarUiEvent
+	data class SectionToggled(val section: TaskSectionType) : CalendarUiEvent
+	data class AddCategoryClicked(val visibility: Boolean) : CalendarUiEvent
+	data class AddCategory(val category: CategoryUiModel) : CalendarUiEvent
+	data class CategorySelected(val categoryId: Int?) : CalendarUiEvent
 }

@@ -12,18 +12,15 @@ import com.planto.utils.YEAR_TO_MILLISECONDS
 import com.planto.utils.date.Days.Companion.toDays
 import io.github.alirezajavan.shamsipicker.model.ShamsiDate
 import kotlinx.parcelize.Parcelize
-import java.util.Calendar
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
+import java.util.Calendar
 import kotlin.math.abs
 
 enum class DateDisplayFormat {
-	SMART_RELATIVE,
-	COMPACT,
-	ABSOLUTE,
-	RELATIVE_AGO_FUTURE
+	SMART_RELATIVE, COMPACT, ABSOLUTE, RELATIVE_AGO_FUTURE
 }
 
 // A value equal or less than 0 for all fields means "without date"
@@ -72,8 +69,7 @@ data class SimpleDate(
 
 	@Composable
 	fun toDisplayString(
-		format: DateDisplayFormat = DateDisplayFormat.SMART_RELATIVE,
-		includeTime: Boolean = true
+		format: DateDisplayFormat = DateDisplayFormat.SMART_RELATIVE, includeTime: Boolean = true
 	): String {
 		if (isDateNone()) return stringResource(R.string.without_date)
 
@@ -92,15 +88,18 @@ data class SimpleDate(
 					else -> "$dayMonth${if (this.year != now.year) " ${this.year}" else ""}$timeStr"
 				}
 			}
+
 			DateDisplayFormat.COMPACT -> {
 				"$dayMonth${if (includeTime && hasTime()) " • ${getTime()}" else ""}"
 			}
+
 			DateDisplayFormat.ABSOLUTE -> {
 				val yr = if (this.year > 0) "${this.year}/" else ""
 				val mo = if (this.month > 0) "${this.month.toString().padStart(2, '0')}/" else ""
 				val dy = if (this.day > 0) this.day.toString().padStart(2, '0') else ""
 				"$yr$mo$dy${if (includeTime && hasTime()) "  ${getTime()}" else ""}".trim()
 			}
+
 			DateDisplayFormat.RELATIVE_AGO_FUTURE -> {
 				val daysDistance = abs(ChronoUnit.DAYS.between(date, today))
 				val earlierDate = minOf(date, today)
@@ -117,7 +116,10 @@ data class SimpleDate(
 					date == today -> "${stringResource(R.string.today)}$separator$time"
 					date == today.minusDays(1) -> "${stringResource(R.string.yesterday)}$separator$time"
 					date == today.plusDays(1) -> "${stringResource(R.string.tomorrow)}$separator$time"
-					isInThisWeek() -> " $dayMonth$separator${(date.dayOfWeek.value + 1).toDays().toDayName()}"
+					isInThisWeek() -> " $dayMonth$separator${
+						(date.dayOfWeek.value + 1).toDays().toDayName()
+					}"
+
 					daysDistance < 30 -> {
 						val weeksDistance = (daysDistance / 7).toInt().coerceAtLeast(1)
 						val weekText = if (weeksDistance == 1) {
@@ -127,8 +129,11 @@ data class SimpleDate(
 						}
 						" $dayMonth$separator$weeksDistance $weekText $suffix"
 					}
+
 					ChronoUnit.MONTHS.between(earlierDate, laterDate) < 12 -> {
-						val monthsDistance = ChronoUnit.MONTHS.between(earlierDate, laterDate).toInt().coerceAtLeast(1)
+						val monthsDistance =
+							ChronoUnit.MONTHS.between(earlierDate, laterDate).toInt()
+								.coerceAtLeast(1)
 						val monthText = if (monthsDistance == 1) {
 							stringResource(R.string.month)
 						} else {
@@ -136,8 +141,10 @@ data class SimpleDate(
 						}
 						" $dayMonth$separator$monthsDistance $monthText $suffix"
 					}
+
 					else -> {
-						val yearsDistance = ChronoUnit.YEARS.between(earlierDate, laterDate).toInt().coerceAtLeast(1)
+						val yearsDistance = ChronoUnit.YEARS.between(earlierDate, laterDate).toInt()
+							.coerceAtLeast(1)
 						" $dayMonth ${this.year}$separator$yearsDistance ${stringResource(R.string.year)} $suffix"
 					}
 				}.removeSurrounding(separator)
@@ -173,7 +180,12 @@ data class SimpleDate(
 	fun toGeorgian(): SimpleDate {
 		val date = PersianDateConvertor.jalaliToGregorian(this.year, this.month, this.day)
 		return SimpleDate(
-			year = date[0], month = date[1], day = date[2], min = this.min, hour = this.hour, type= SimpleDateType.Georgian
+			year = date[0],
+			month = date[1],
+			day = date[2],
+			min = this.min,
+			hour = this.hour,
+			type = SimpleDateType.Georgian
 		)
 	}
 
@@ -217,10 +229,12 @@ data class SimpleDate(
 	fun hasTime(): Boolean = this.min >= 0 && this.hour >= 0
 	fun getTime(): String =
 		if (hasTime()) "${this.hour.takeIf { it > 9 } ?: "0${this.hour}"}:${this.min.takeIf { it > 9 } ?: "0${this.min}"}" else ""
+
 	fun setTime(time: SimpleDate): SimpleDate = this.copy(
 		min = time.min,
 		hour = time.hour,
 	)
+
 	fun setTime(min: Int, hour: Int): SimpleDate = this.copy(
 		min = min,
 		hour = hour,
@@ -231,6 +245,11 @@ data class SimpleDate(
 		this.isAfter(other as SimpleDate) -> 1
 		this.isBefore(other) -> -1
 		else -> 0
+	}
+
+	override fun equals(other: Any?): Boolean {
+		if (other !is SimpleDate) return false
+		return this.year == other.year && this.month == other.month && this.day == other.day && this.min == other.min && this.hour == other.hour
 	}
 
 	override fun toString(): String =

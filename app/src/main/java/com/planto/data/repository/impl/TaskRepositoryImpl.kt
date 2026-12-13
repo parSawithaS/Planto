@@ -13,5 +13,5 @@ class TaskRepositoryImpl(private val taskDao: TaskDao) :
 	override suspend fun add(model: TaskEntity) = taskDao.insert(model)
 	override suspend fun update(model: TaskEntity) = taskDao.update(model)
 	override suspend fun delete(model: TaskEntity) = taskDao.delete(model)
-	override suspend fun exists(id: Int): Boolean = taskDao.idExists(id)
+	override suspend fun exists(id: Int?): Boolean = taskDao.idExists(id)
 }

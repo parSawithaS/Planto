@@ -21,4 +21,8 @@ object TaskRules {
 	val searchRule : (String, TaskUiModel) -> Boolean = { text, task ->
 		task.title.contains(text) || task.description.contains(text)
 	}
+	val dateMatchRule : (SimpleDate, TaskUiModel) -> Boolean = { date, task ->
+		(task.dueDate?.stripTimeDetails() == date.stripTimeDetails())
+			.or((task.completedDate?.stripTimeDetails() == date.stripTimeDetails()))
+	}
 }

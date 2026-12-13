@@ -13,16 +13,18 @@ import com.planto.ui.model.task.SortOption.UrgencyASC
 import com.planto.ui.model.task.SortOption.UrgencyDESC
 import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.model.task.TaskUiModel
+import com.planto.utils.date.SimpleDate
 
 class FilterAndSortTasksUseCase {
 	operator fun invoke(
 		tasks: List<TaskUiModel>,
 		sectionType: TaskSectionType,
-		selectedCategoryId: Int?,
-		searchText: String,
-		searchVisible: Boolean,
-		sortOption: SortOption,
-		isArchivedView: Boolean
+		selectedCategoryId: Int? = null,
+		selectedData: SimpleDate? = null,
+		sortOption: SortOption = UrgencyASC,
+		searchText: String = "",
+		searchVisible: Boolean = false,
+		isArchivedView: Boolean  = false
 	): List<TaskUiModel> {
 		// Filtered for section(Doing, Completed)
 		var filtered = tasks.filter { if (sectionType == TaskSectionType.Completed) it.isCompleted else !it.isCompleted }
@@ -31,14 +33,18 @@ class FilterAndSortTasksUseCase {
 		filtered = filtered.filter { it.isArchived == isArchivedView }
 
 		// Filtered for selected category
-		if (selectedCategoryId != null && selectedCategoryId != CategoryUiModel.ALL_ID) {
+		if (selectedCategoryId != null && selectedCategoryId != CategoryUiModel.ALL_ID)
 			filtered = filtered.filter { it.categoryId == selectedCategoryId }
-		}
+
 
 		// Filtered for searched text
-		if (searchText.isNotBlank() && (isArchivedView || searchVisible)) {
+		if (searchText.isNotBlank() && (isArchivedView || searchVisible))
 			filtered = filtered.filter { TaskRules.searchRule(searchText, it) }
-		}
+
+
+		// Filtered for selected data
+		if (!(selectedData?.isDateNone() ?: true))
+			filtered = filtered.filter { TaskRules.dateMatchRule(selectedData, it) }
 
 		// Sorted based on the passed sort option
 		return sortTasks(filtered, sortOption)

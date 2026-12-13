@@ -3,6 +3,7 @@ package com.planto.ui.screens.homeScreen.state
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.model.task.TaskUiModel
+import com.planto.ui.navigation.NavDest
 
 sealed interface HomeUiEvent {
 	data class CategorySelected(val categoryId: Int?) : HomeUiEvent
@@ -21,10 +22,10 @@ sealed interface HomeUiEvent {
 	data object DeleteTask : HomeUiEvent
 
 	data class SectionToggled(val section: TaskSectionType) : HomeUiEvent
-	data class ArchivedClicked(val visibility: Boolean) : HomeUiEvent
+	data object ArchivedClicked : HomeUiEvent
 	data class SearchClicked(val visibility: Boolean) : HomeUiEvent
 	data class SearchTextChanged(val text: String) : HomeUiEvent
 	data class ArchivedSearchTextChanged(val text: String) : HomeUiEvent
 
-	data class NavigationRequest(val destination: com.planto.ui.navigation.NavDest? = null) : HomeUiEvent
+	data class NavigationRequest(val destination: NavDest? = null) : HomeUiEvent
 }

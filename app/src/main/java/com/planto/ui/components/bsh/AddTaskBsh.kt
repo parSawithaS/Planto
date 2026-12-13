@@ -47,12 +47,13 @@ import com.planto.utils.isNotNull
 fun AddTaskBottomSheet(
 	categories: List<CategoryUiModel>,
 	selectedCategoryId: Int?,
+	date: SimpleDate? = TaskRules.DefaultTaskDate,
 	addCategoryClicked: () -> Unit,
 	addTask: (TaskUiModel) -> Unit
 ) {
 	var taskName by remember { mutableStateOf("") }
 	var taskDescription by remember { mutableStateOf("") }
-	var taskDate by remember { mutableStateOf<SimpleDate?>(TaskRules.DefaultTaskDate) }
+	var taskDate by remember { mutableStateOf(date) }
 	var taskCategoryId by remember(selectedCategoryId) { mutableStateOf<Int?>(selectedCategoryId ?: CategoryUiModel.ALL_ID) }
 	var showDatePickerDialog by remember { mutableStateOf(false) }
 	var showTimePickerDialog by remember { mutableStateOf(false) }
@@ -226,6 +227,6 @@ fun AddTaskBottomSheet(
 @Preview(showBackground = true)
 private fun Preview() {
 	PlantoTheme {
-		AddTaskBottomSheet(HomeSampleData.initialState().categories, 1, {}, {})
+		AddTaskBottomSheet(HomeSampleData.initialState().categories, 1, null,{}, {})
 	}
 }

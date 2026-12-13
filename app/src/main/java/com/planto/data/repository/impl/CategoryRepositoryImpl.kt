@@ -17,5 +17,5 @@ class CategoryRepositoryImpl(plantoLocalDataBase: PlantoLocalDataBase) : ICatego
 	override suspend fun add(model: CategoryEntity) = categoryDao.insert(model)
 	override suspend fun update(model: CategoryEntity) = categoryDao.update(model)
 	override suspend fun delete(model: CategoryEntity) = categoryDao.delete(model)
-	override suspend fun exists(id: Int): Boolean = categoryDao.idExists(id)
+	override suspend fun exists(id: Int?): Boolean = categoryDao.idExists(id)
 }

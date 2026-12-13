@@ -9,5 +9,5 @@ interface BaseRepository<T> {
 	suspend fun update(model: T)
 	suspend fun delete(model: T)
 
-	suspend fun exists(id: Int) : Boolean
+	suspend fun exists(id: Int?) : Boolean
 }

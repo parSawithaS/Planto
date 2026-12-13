@@ -28,8 +28,8 @@ fun HomeModalEventHandler(
 		AddTaskBottomSheet(
 			state.categories,
 			state.selectedCategoryId,
-			{ onEvent(HomeUiEvent.AddCategoryClicked(true)) },
-			{ onEvent(HomeUiEvent.AddTask(it)) })
+			addCategoryClicked = { onEvent(HomeUiEvent.AddCategoryClicked(true)) },
+			addTask = { onEvent(HomeUiEvent.AddTask(it)) })
 	}
 	if (state.addCategoryVisibilityState) ModalBottomSheet(
 		{ onEvent(HomeUiEvent.AddCategoryClicked(false)) },
@@ -51,10 +51,7 @@ fun HomeModalEventHandler(
 		) {
 			when (it.id) {
 				1 -> onEvent(HomeUiEvent.TaskDeleteClicked(true))
-				2 -> {
-					// Fixed: ViewModel captures selectedTaskId before dismissing options
-					onEvent(HomeUiEvent.TaskArchiveClicked(!state.archivedTasksVisibilityState))
-				}
+				2 -> onEvent(HomeUiEvent.TaskArchiveClicked(!state.archivedTasksVisibilityState))
 			}
 		}
 	}

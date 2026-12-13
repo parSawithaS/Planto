@@ -1,50 +1,42 @@
-
 package com.planto.ui.screens.calendarScreen
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.compose.rememberLifecycleOwner
-import androidx.lifecycle.lifecycleScope
-import com.planto.ui.navigation.NavBottomDests
-import com.planto.ui.navigation.NavDest
-import kotlinx.coroutines.launch
+import com.planto.ui.screens.UiEffect
 import org.koin.androidx.compose.koinViewModel
+
+import androidx.compose.ui.Modifier
 
 @Composable
 fun CalendarRoute(
-    onNavigate: (String) -> Unit
+	onNavigate: (String) -> Unit,
+	onShowSnackbar: (UiEffect.ShowSnackbar) -> Unit,
+	modifier: Modifier = Modifier,
+	onFabClickProvided: (((() -> Unit)) -> Unit)? = null,
 ) {
-    val viewModel: CalendarUiViewModel = koinViewModel()
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val scope = rememberLifecycleOwner().lifecycleScope
+	val viewModel: CalendarViewModel = koinViewModel()
+	val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+	val event: (CalendarUiEvent) -> Unit = { viewModel.onEvent(it) }
 
-    LaunchedEffect(uiState.navigateToRoute) {
-        uiState.navigateToRoute?.let { route ->
-            onNavigate(route)
-        }
-    }
+	LaunchedEffect(event) {
+		onFabClickProvided?.invoke { event(CalendarUiEvent.AddTaskClicked(true)) }
+	}
 
-    CalendarScreen(
-        state = uiState,
-        onEvent = { event ->
-            scope.launch {
-                viewModel.onEvent(event)
-            }
+	LaunchedEffect(Unit) {
+		viewModel.uiEffect.collect { effect ->
+			when (effect) {
+				is UiEffect.Navigate -> onNavigate(effect.destination.toStringRoute())
+				is UiEffect.ShowSnackbar -> onShowSnackbar(effect)
+			}
+		}
+	}
 
-            if (event is CalendarUiEvent.DestinationSelected) {
-                when (event.destination) {
-                    NavBottomDests.Home ->
-                        onNavigate(NavDest.Home.toStringRoute())
-
-                    NavBottomDests.Calendar ->
-                        onNavigate(NavDest.Calendar.toStringRoute())
-
-                    NavBottomDests.Settings ->
-                        onNavigate(NavDest.Settings.toStringRoute())
-                }
-            }
-        },
-    )
+	CategoryModalEventHandler(uiState, event)
+	CalendarScreen(
+		state = uiState,
+		onEvent = event,
+		modifier = modifier
+	)
 }

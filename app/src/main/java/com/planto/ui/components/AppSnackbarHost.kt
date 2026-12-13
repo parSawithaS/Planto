@@ -6,22 +6,25 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.planto.R
 import com.planto.ui.model.SnackbarType.TaskAdded
 import com.planto.ui.model.SnackbarType.TaskArchived
 import com.planto.ui.model.SnackbarType.TaskDeleted
 import com.planto.ui.model.SnackbarType.TaskUnarchived
-import com.planto.ui.screens.homeScreen.state.HomeUiEffect
+import com.planto.ui.screens.UiEffect
 import com.planto.utils.isNotNull
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 @SuppressLint("LocalContextGetResourceValueCall")
 @Composable
 fun appSnackbarHost(
-	snackbarEffect: HomeUiEffect.ShowSnackbar?,
-	onDismiss: () -> Unit
+	snackbarEffect: UiEffect.ShowSnackbar?
 ): SnackbarHostState {
 	val snackbarHostState = remember { SnackbarHostState() }
 	val context = LocalContext.current
@@ -29,7 +32,6 @@ fun appSnackbarHost(
 	LaunchedEffect(snackbarEffect) {
 		if (snackbarEffect.isNotNull()) {
 			val (snackbar, action) = snackbarEffect!!
-			launch {
 				when (snackbar) {
 					TaskDeleted -> snackbarHostState.showSnackbar(
 						context.getString(R.string.task_deleted), withDismissAction = true
@@ -52,7 +54,6 @@ fun appSnackbarHost(
 						}
 					}
 				}
-			}.invokeOnCompletion { onDismiss() }
 		}
 	}
 
