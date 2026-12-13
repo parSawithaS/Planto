@@ -28,4 +28,5 @@ sealed interface HomeUiEvent {
 	data class ArchivedSearchTextChanged(val text: String) : HomeUiEvent
 
 	data class NavigationRequest(val destination: NavDest? = null) : HomeUiEvent
+	data object PopBackStack : HomeUiEvent
 }

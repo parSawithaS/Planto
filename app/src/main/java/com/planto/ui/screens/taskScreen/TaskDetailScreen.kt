@@ -18,11 +18,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.planto.R
+import com.planto.ui.components.CustomTopBar
+import com.planto.ui.screens.UiEffect
 
 @Composable
 fun TaskDetailScreen(
 	taskId: Int?,
-	modifier: Modifier = Modifier
+	modifier: Modifier = Modifier,
+	popBackStack: () -> Unit
 ) {
 	Column(
 		modifier = modifier
@@ -30,6 +33,8 @@ fun TaskDetailScreen(
 			.padding(16.dp),
 		verticalArrangement = Arrangement.spacedBy(16.dp)
 	) {
+		CustomTopBar("", homeButton = true, homeAction = popBackStack)
+
 		Card(
 			modifier = Modifier.fillMaxWidth(),
 			shape = RoundedCornerShape(16.dp),

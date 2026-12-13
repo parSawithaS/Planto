@@ -85,9 +85,9 @@ private fun AppBottomBarItem(
 	}
 
 	val labelRes = when (destination) {
-		NavDest.Home -> R.string.nav_home
-		NavDest.Calendar -> R.string.nav_calendar
-		NavDest.Settings -> R.string.nav_settings
+		NavDest.Home -> R.string.home
+		NavDest.Calendar -> R.string.calendar
+		NavDest.Settings -> R.string.settings
 	}
 
 	Column(

@@ -12,6 +12,9 @@ sealed class UiEffect(val id: String) {
 		val action: (() -> Unit)? = null,
 		val snackbarId: String = generateId()
 	) : UiEffect(snackbarId)
+	data class PopBackStack(
+		val popId: String = generateId()
+	) : UiEffect(popId)
 
 	companion object {
 		private val generateId : () -> String = { UUID.randomUUID().toString() }

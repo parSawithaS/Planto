@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 fun CalendarRoute(
 	onNavigate: (String) -> Unit,
 	onShowSnackbar: (UiEffect.ShowSnackbar) -> Unit,
+	popBackStack: () -> Unit,
 	modifier: Modifier = Modifier,
 	onFabClickProvided: (((() -> Unit)) -> Unit)? = null,
 ) {
@@ -29,6 +30,7 @@ fun CalendarRoute(
 			when (effect) {
 				is UiEffect.Navigate -> onNavigate(effect.destination.toStringRoute())
 				is UiEffect.ShowSnackbar -> onShowSnackbar(effect)
+				is UiEffect.PopBackStack -> popBackStack()
 			}
 		}
 	}

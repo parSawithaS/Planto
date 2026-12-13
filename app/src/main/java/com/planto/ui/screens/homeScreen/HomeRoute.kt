@@ -17,6 +17,7 @@ fun HomeRoute(
 	onShowSnackbar: (UiEffect.ShowSnackbar) -> Unit,
 	modifier: Modifier = Modifier,
 	onFabClickProvided: (((() -> Unit)) -> Unit)? = null,
+	popBackStack: () -> Unit,
 ) {
 	val viewModel: HomeViewModel = koinViewModel()
 	val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -26,6 +27,7 @@ fun HomeRoute(
 			when (effect) {
 				is UiEffect.Navigate -> onNavigate(effect.destination.toStringRoute())
 				is UiEffect.ShowSnackbar -> onShowSnackbar(effect)
+				is UiEffect.PopBackStack -> popBackStack()
 			}
 		}
 	}

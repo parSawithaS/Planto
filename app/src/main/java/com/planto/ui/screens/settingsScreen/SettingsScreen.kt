@@ -18,7 +18,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +25,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.planto.R
+import com.planto.ui.components.CustomTopBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,26 +38,23 @@ fun SettingsScreen(
 			.padding(16.dp),
 		verticalArrangement = Arrangement.spacedBy(12.dp)
 	) {
+		CustomTopBar(stringResource(R.string.settings))
+
 		SettingsItem(
 			icon = Icons.Outlined.Palette,
-			title = stringResource(R.string.nav_settings),
+			title = stringResource(R.string.settings),
 			subtitle = "Planto Theme & Design"
 		)
 
 		SettingsItem(
-			icon = Icons.Outlined.Info,
-			title = "About Planto",
-			subtitle = "Version 1.0.0"
+			icon = Icons.Outlined.Info, title = "About Planto", subtitle = "Version 1.0.0"
 		)
 	}
 }
 
 @Composable
 private fun SettingsItem(
-	icon: ImageVector,
-	title: String,
-	subtitle: String,
-	modifier: Modifier = Modifier
+	icon: ImageVector, title: String, subtitle: String, modifier: Modifier = Modifier
 ) {
 	Card(
 		modifier = modifier.fillMaxWidth(),
@@ -80,8 +77,7 @@ private fun SettingsItem(
 			)
 			Column {
 				Text(
-					text = title,
-					style = MaterialTheme.typography.titleMedium
+					text = title, style = MaterialTheme.typography.titleMedium
 				)
 				Spacer(modifier = Modifier.height(2.dp))
 				Text(

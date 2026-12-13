@@ -17,6 +17,7 @@ import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -36,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.planto.R
 import com.planto.sample.HomeSampleData
 import com.planto.ui.components.CategoryFilterRow
+import com.planto.ui.components.CustomTopBar
 import com.planto.ui.components.TaskItem
 import com.planto.ui.components.TaskSectionHeader
 import com.planto.ui.screens.UiEffect
@@ -49,6 +51,7 @@ import org.koin.androidx.compose.koinViewModel
 fun ArchivedRoute(
 	onNavigate: (String) -> Unit,
 	onShowSnackbar: (UiEffect.ShowSnackbar) -> Unit,
+	popBackStack: () -> Unit,
 	modifier: Modifier = Modifier,
 ) {
 	val viewModel: HomeViewModel = koinViewModel()
@@ -59,6 +62,7 @@ fun ArchivedRoute(
 			when (effect) {
 				is UiEffect.Navigate -> onNavigate(effect.destination.toStringRoute())
 				is UiEffect.ShowSnackbar -> onShowSnackbar(effect)
+				is UiEffect.PopBackStack -> popBackStack()
 			}
 		}
 	}
@@ -69,7 +73,7 @@ fun ArchivedRoute(
 	ArchivedTasksScreen(
 		state = uiState,
 		onEvent = event,
-		onVisibilityChanged = viewModel::archivedScreenVisibilityChanged ,
+		onVisibilityChanged = viewModel::archivedScreenVisibilityChanged,
 		modifier = modifier
 	)
 }
@@ -80,20 +84,30 @@ fun ArchivedRoute(
 fun ArchivedTasksScreen(
 	state: HomeUiState,
 	onEvent: (HomeUiEvent) -> Unit,
-	onVisibilityChanged :(Boolean) -> Unit,
+	onVisibilityChanged: (Boolean) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
 	val focusManager = LocalFocusManager.current
 
 	LazyColumn(
-		modifier = modifier.fillMaxSize().onVisibilityChanged(
+		modifier = modifier
+			.fillMaxSize()
+			.onVisibilityChanged(
 				minFractionVisible = 0.5f, // optional: require 50% visible
-		minDurationMs = 200L,     // optional: debounce quick scroll-bys
-	) { isVisible ->
-			onVisibilityChanged(isVisible)
-	},
+				minDurationMs = 200L,     // optional: debounce quick scroll-bys
+			) { isVisible ->
+				onVisibilityChanged(isVisible)
+			},
 		contentPadding = PaddingValues(top = 12.dp, bottom = 88.dp, start = 12.dp, end = 12.dp)
 	) {
+		item {
+			CustomTopBar(
+				stringResource(R.string.archived_tasks),
+				homeButton = true,
+				homeAction = { onEvent(HomeUiEvent.PopBackStack) }
+			)
+		}
+
 		item {
 			SearchBar(
 				rememberSearchBarState(),
@@ -195,6 +209,14 @@ fun ArchivedTasksScreen(
 @Composable
 @Preview
 private fun Preview() {
-	ArchivedTasksScreen(
-		HomeSampleData.initialState(), {}, {})
+	Scaffold { ineerPadding ->
+
+		ArchivedTasksScreen(
+			HomeSampleData.initialState(),
+			{},
+			{},
+			modifier = Modifier.padding(ineerPadding)
+		)
+	}
+
 }

@@ -19,7 +19,9 @@ import com.planto.ui.model.task.TaskSectionType.Doing
 import com.planto.ui.model.task.TaskSectionUiModel
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.navigation.NavDest
+import com.planto.ui.navigation.NavDest.*
 import com.planto.ui.screens.UiEffect
+import com.planto.ui.screens.UiEffect.*
 import com.planto.ui.screens.homeScreen.state.HomeUiEvent.AddCategory
 import com.planto.ui.screens.homeScreen.state.HomeUiEvent.AddCategoryClicked
 import com.planto.ui.screens.homeScreen.state.HomeUiEvent.AddTask
@@ -160,7 +162,7 @@ class HomeViewModel(
 				}
 
 				is NavigationRequest -> {
-					event.destination?.let { _uiEffect.emit(UiEffect.Navigate(it)) }
+					event.destination?.let { _uiEffect.emit(Navigate(it)) }
 				}
 
 				is AddCategoryClicked -> _uiState.update {
@@ -174,14 +176,14 @@ class HomeViewModel(
 					)
 				}
 
-				ArchivedClicked -> _uiEffect.emit(UiEffect.Navigate(NavDest.ArchivedTasks))
+				ArchivedClicked -> _uiEffect.emit(Navigate(NavDest.ArchivedTasks))
 
 				is AddTaskClicked -> _uiState.update {
 					it.copy(addTaskVisibilityState = event.visibility)
 				}
 
 				is TaskClicked -> {
-					event.taskId?.let { _uiEffect.emit(UiEffect.Navigate(NavDest.Task(it))) }
+					event.taskId?.let { _uiEffect.emit(Navigate(Task(it))) }
 				}
 
 				is TaskDeleteClicked -> _uiState.update {
@@ -202,12 +204,14 @@ class HomeViewModel(
 						val snackbarType =
 							if (event.archived) SnackbarType.TaskArchived else SnackbarType.TaskUnarchived
 						val reverseArchivedState = !event.archived
-						_uiEffect.emit(UiEffect.ShowSnackbar(
-							snackbarType = snackbarType, action = {
-								viewModelScope.launch {
-									archiveTask(taskId, reverseArchivedState)
-								}
-							}))
+						_uiEffect.emit(
+							ShowSnackbar(
+								snackbarType = snackbarType, action = {
+									viewModelScope.launch {
+										archiveTask(taskId, reverseArchivedState)
+									}
+								})
+						)
 					}
 					dismissTaskOption()
 				}
@@ -227,7 +231,7 @@ class HomeViewModel(
 					val taskId = _uiState.value.selectedTaskId
 					if (taskId != null) {
 						deleteTask(taskId)
-						_uiEffect.emit(UiEffect.ShowSnackbar(SnackbarType.TaskDeleted))
+						_uiEffect.emit(ShowSnackbar(SnackbarType.TaskDeleted))
 					}
 					dismissTaskOption()
 				}
@@ -239,6 +243,8 @@ class HomeViewModel(
 				is ArchivedSearchTextChanged -> _uiState.update {
 					it.copy(archivedSearchText = event.text)
 				}
+
+				HomeUiEvent.PopBackStack -> _uiEffect.emit(PopBackStack())
 			}
 		}
 	}
