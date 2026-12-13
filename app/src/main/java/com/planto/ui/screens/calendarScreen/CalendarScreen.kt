@@ -36,6 +36,7 @@ import com.planto.ui.model.task.TaskSectionUiModel
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.navigation.NavDest
 import com.planto.ui.theme.PlantoTheme
+import com.planto.utils.date.DateDisplayFormat
 import com.planto.utils.date.SimpleDate
 import com.planto.utils.date.SimpleDate.Companion.toSimpleDate
 import io.github.alirezajavan.shamsipicker.model.ShamsiDate
@@ -103,7 +104,8 @@ fun CalendarScreen(
 								)
 							},
 							onClick = { onEvent(CalendarUiEvent.TaskClicked(task.id)) },
-							modifier = Modifier.padding(top = 4.dp).animateItem()
+							modifier = Modifier.padding(top = 4.dp).animateItem(),
+							showFullDateMeta = true
 						)
 					}
 
@@ -173,7 +175,10 @@ private fun DayInfoHeader(
 				modifier = Modifier.size(20.dp)
 			)
 			Text(
-				text = "${selectedDate.year}/${selectedDate.month}/${selectedDate.day}",
+				text = selectedDate.toDisplayString(DateDisplayFormat.COMPACT,
+					includeTime = false,
+					lowerRelatives = false
+				),
 				style = MaterialTheme.typography.titleMedium,
 				fontWeight = FontWeight.SemiBold
 			)

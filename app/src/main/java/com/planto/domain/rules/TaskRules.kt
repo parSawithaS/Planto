@@ -9,7 +9,7 @@ object TaskRules {
 	val urgentRule : (TaskEntity) -> TaskUrgency = {
 		when {
 			it.dueDate?.isDateNone() ?: true  -> TaskUrgency.None
-			it.dueDate.isNow() -> TaskUrgency.Urgent
+			it.dueDate.isNow(it.dueDate.hasTime()) -> TaskUrgency.Urgent
 			it.dueDate.isBefore() -> TaskUrgency.Overdue
 			it.dueDate.isAfter() -> TaskUrgency.Normal
 			else ->TaskUrgency.None
@@ -24,5 +24,6 @@ object TaskRules {
 	val dateMatchRule : (SimpleDate, TaskUiModel) -> Boolean = { date, task ->
 		(task.dueDate?.stripTimeDetails() == date.stripTimeDetails())
 			.or((task.completedDate?.stripTimeDetails() == date.stripTimeDetails()))
+
 	}
 }

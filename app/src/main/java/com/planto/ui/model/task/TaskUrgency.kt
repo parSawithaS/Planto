@@ -1,7 +1,7 @@
 package com.planto.ui.model.task
 
 enum class TaskUrgency {
-	Overdue,Urgent, Normal , None;
+	Overdue, Urgent, Normal , None;
 
 	fun isVisibleUrgency() = when(this) {
 		Overdue -> true

@@ -1,6 +1,5 @@
 package com.planto.utils.date
 
-import android.os.Parcelable
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.planto.R
@@ -9,9 +8,12 @@ import com.planto.utils.HOUR_TO_MILLISECONDS
 import com.planto.utils.MINUTE_TO_MILLISECONDS
 import com.planto.utils.MONTH_TO_MILLISECONDS
 import com.planto.utils.YEAR_TO_MILLISECONDS
+import com.planto.utils.date.DateDisplayFormat.ABSOLUTE
+import com.planto.utils.date.DateDisplayFormat.COMPACT
+import com.planto.utils.date.DateDisplayFormat.RELATIVE_AGO_FUTURE
+import com.planto.utils.date.DateDisplayFormat.SMART_RELATIVE
 import com.planto.utils.date.Days.Companion.toDays
 import io.github.alirezajavan.shamsipicker.model.ShamsiDate
-import kotlinx.parcelize.Parcelize
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -24,7 +26,6 @@ enum class DateDisplayFormat {
 }
 
 // A value equal or less than 0 for all fields means "without date"
-@Parcelize
 data class SimpleDate(
 	val day: Int = 0,
 	val month: Int = 0,
@@ -32,7 +33,7 @@ data class SimpleDate(
 	val min: Int = -1,
 	val hour: Int = -1,
 	val type: SimpleDateType = SimpleDateType.Jalali
-) : Parcelable, Comparable<Any> {
+) : Comparable<Any> {
 
 	fun isNow(includeTime: Boolean = false): Boolean =
 		this.year == now.year && this.month == now.month && this.day == now.day && if (includeTime) this.hour == now.hour && this.min == now.min else true
@@ -69,17 +70,19 @@ data class SimpleDate(
 
 	@Composable
 	fun toDisplayString(
-		format: DateDisplayFormat = DateDisplayFormat.SMART_RELATIVE, includeTime: Boolean = true
+		format: DateDisplayFormat = SMART_RELATIVE,
+		includeTime: Boolean = true,
+		lowerRelatives: Boolean = true
 	): String {
 		if (isDateNone()) return stringResource(R.string.without_date)
 
 		val date = toGregorianLocalDate()
 		val today = LocalDate.now()
 		val timeStr = if (includeTime && hasTime()) " • ${getTime()}" else ""
-		val dayMonth = "${this.day} ${this.getMonthName()}"
+		val dayMonth = "${this.getMonthName()} ${this.day}"
 
 		return when (format) {
-			DateDisplayFormat.SMART_RELATIVE -> {
+			SMART_RELATIVE -> {
 				when {
 					date == today -> "${stringResource(R.string.today)}$timeStr"
 					date == today.minusDays(1) -> "${stringResource(R.string.yesterday)}$timeStr"
@@ -89,18 +92,18 @@ data class SimpleDate(
 				}
 			}
 
-			DateDisplayFormat.COMPACT -> {
-				"$dayMonth${if (includeTime && hasTime()) " • ${getTime()}" else ""}"
+			COMPACT -> {
+				"${if (abs(year - now.year) > 0) "$year " else ""}$dayMonth${if (includeTime && hasTime()) " • ${getTime()}" else ""}"
 			}
 
-			DateDisplayFormat.ABSOLUTE -> {
+			ABSOLUTE -> {
 				val yr = if (this.year > 0) "${this.year}/" else ""
 				val mo = if (this.month > 0) "${this.month.toString().padStart(2, '0')}/" else ""
 				val dy = if (this.day > 0) this.day.toString().padStart(2, '0') else ""
 				"$yr$mo$dy${if (includeTime && hasTime()) "  ${getTime()}" else ""}".trim()
 			}
 
-			DateDisplayFormat.RELATIVE_AGO_FUTURE -> {
+			RELATIVE_AGO_FUTURE -> {
 				val daysDistance = abs(ChronoUnit.DAYS.between(date, today))
 				val earlierDate = minOf(date, today)
 				val laterDate = maxOf(date, today)
@@ -149,7 +152,7 @@ data class SimpleDate(
 					}
 				}.removeSurrounding(separator)
 			}
-		}
+		}.let { if (lowerRelatives && isInThisWeek() && (format != COMPACT && format != ABSOLUTE)) it.lowercase() else it }
 	}
 
 	fun distanceInDays(value: SimpleDate = now): Int =
@@ -313,6 +316,16 @@ data class SimpleDate(
 					it.get(Calendar.HOUR_OF_DAY)
 				).toJalali()
 			}
+	}
+
+	override fun hashCode(): Int {
+		var result = day
+		result = 31 * result + month
+		result = 31 * result + year
+		result = 31 * result + min
+		result = 31 * result + hour
+		result = 31 * result + type.hashCode()
+		return result
 	}
 
 }

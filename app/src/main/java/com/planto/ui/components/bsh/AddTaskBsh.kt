@@ -209,7 +209,8 @@ fun AddTaskBottomSheet(
 					title = taskName,
 					description = taskDescription,
 					dueDate = taskDate,
-					categoryId = taskCategoryId
+					categoryId = taskCategoryId,
+					createdDate = SimpleDate.now
 				)
 				if (TaskRules.isTaskValidToAdd(model))
 					addTask(model)

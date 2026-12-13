@@ -1,7 +1,12 @@
 package com.planto.ui.model.task
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import com.planto.R
+import com.planto.utils.date.DateDisplayFormat
 import com.planto.utils.date.SimpleDate
+import com.planto.utils.isNotNull
 
 /**
  * UI-only representation of a single task row.
@@ -21,4 +26,30 @@ data class TaskUiModel(
 	val isStarred: Boolean = false,
 	val isArchived: Boolean = false,
 	val urgency: TaskUrgency = TaskUrgency.None
-)
+) {
+	val anyValidDate = !(dueDate?.isDateNone() ?: true) || (!(completedDate?.isDateNone()
+		?: true) && isCompleted)
+	val anyValidMeta = anyValidDate || (categoryIcon.isNotNull() && !categoryName.isNullOrEmpty())
+
+
+	val completedDateLabel: @Composable (DateDisplayFormat, Boolean) -> String = { format, time ->
+		"${stringResource(R.string.completed)} ${
+			completedDate?.toDisplayString(
+				format, time, isCompleted
+			)
+		}"
+	}
+
+	val dueDateLabel: @Composable (DateDisplayFormat, Boolean) -> String = { format, time ->
+		"${if (isCompleted) stringResource(R.string.was_due_on) else stringResource(R.string.due_on)} " +
+				dueDate!!.toDisplayString(format, time, isCompleted)
+	}
+
+	val createdDateLabel: @Composable (DateDisplayFormat, Boolean) -> String = { format, time ->
+		"${stringResource(R.string.created)} ${
+			createdDate!!.toDisplayString(
+				format,time
+			).lowercase()
+		}"
+	}
+}
