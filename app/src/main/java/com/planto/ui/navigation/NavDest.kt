@@ -9,6 +9,7 @@ sealed class NavDest {
 	data object Calendar : NavDest()
 	data object Category : NavDest()
 	data class CategoryDetail(val categoryId: Int?) : NavDest()
+	data object Category : NavDest()
 	data object Settings : NavDest()
 	data object ArchivedTasks : NavDest()
 
@@ -19,6 +20,7 @@ sealed class NavDest {
 		Calendar -> "calendarScreen"
 		Category -> "categoryScreen"
 		is CategoryDetail -> "categoryDetailScreen/$categoryId"
+		Category -> "categoryScreen"
 		Settings -> "settingsScreen"
 		ArchivedTasks -> "archivedTasksScreen"
 	}
@@ -49,6 +51,7 @@ sealed class NavDest {
 				val categoryId = parts.getOrNull(1)?.toIntOrNull()
 				CategoryDetail(categoryId)
 			}
+			route.contains("categoryScreen") -> Category
 			route.contains("categoryScreen") -> Category
 			route.contains("settingsScreen") -> Settings
 			route.contains("archivedTasksScreen") -> ArchivedTasks

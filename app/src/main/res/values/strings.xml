@@ -96,6 +96,8 @@
     <string name="created">Created</string>
     <string name="due_on">Due on</string>
     <string name="was_due_on">Was due on</string>
+    <string name="categoryscreen">Category</string>
+    <string name="categories">Categories</string>
     <string name="this_field_is_necessary">*This field is necessary</string>
     <string name="description">Description</string>
     <string name="add_a_description">Add a description...</string>

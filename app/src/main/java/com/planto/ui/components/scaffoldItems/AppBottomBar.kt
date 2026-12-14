@@ -37,7 +37,7 @@ fun AppBottomBar(
 	onDestinationSelected: (NavDest) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
-	val bottomBarDests = listOf(NavDest.Home, NavDest.Calendar, NavDest.Settings)
+	val bottomBarDests = listOf(NavDest.Home, NavDest.Calendar, NavDest.Category, NavDest.Settings)
 	val bottomBarDests = listOf(NavDest.Home, NavDest.Calendar, NavDest.Category, NavDest.Settings)
 	val bottomBarDests = listOf(NavDest.AllTasks, NavDest.Calendar, NavDest.Settings)
 

@@ -27,6 +27,7 @@ class CategoryViewModel(
 ) : ViewModel() {
 
 	private val _uiState = MutableStateFlow(CategoryUiState())
+	val uiState: StateFlow<CategoryUiState> = _uiState.asStateFlow()
 	val uiState: StateFlow<CategoryUiState> = combine(
 		observeCategories(), observeTasks(), _uiState
 	) { categories, tasks, state ->

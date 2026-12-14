@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
+import com.planto.ui.components.CustomTopBar
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.theme.PlantoTheme
 
@@ -63,6 +64,8 @@ data class CategoryCardData(
 
 @Composable
 fun CategoryScreen(
+	state: CategoryUiState,
+	onEvent: (CategoryUiEvent) -> Unit,
 	modifier: Modifier = Modifier,
 	state: CategoryUiState = CategoryUiState(),
 	onEvent: (CategoryUiEvent) -> Unit = {},
@@ -87,8 +90,13 @@ fun CategoryScreen(
 	}
 
 	Column(
+		modifier = modifier
+			.fillMaxSize()
+			.padding(16.dp),
+		verticalArrangement = Arrangement.spacedBy(12.dp)
 		modifier = modifier.fillMaxSize(),
 	) {
+		CustomTopBar(stringResource(R.string.categories))
 		CategoryHeader(
 			totalTasks = state.totalTaskCount,
 			completedTasks = state.completedTaskCount,
@@ -128,6 +136,7 @@ private fun CategoryHeader(
 	}
 }
 
+@Preview(showBackground = true)
 @Composable
 fun CategoryGrid(
 	categories: List<CategoryCardData>,
@@ -290,6 +299,11 @@ fun CategoryGridItem(
 @Preview(showBackground = true, showSystemUi = true, name = "Light")
 @Composable
 private fun CategoryScreenPreview() {
+	PlantoTheme {
+		CategoryScreen(
+			state = CategoryUiState(),
+			onEvent = {}
+		)
 	PlantoTheme(darkTheme = false) {
 		Surface(color = MaterialTheme.colorScheme.background) {
 			CategoryScreen(
