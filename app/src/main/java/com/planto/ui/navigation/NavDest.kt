@@ -4,6 +4,7 @@ sealed class NavDest {
 	data object Home : NavDest()
 	data class Task(val taskId: Int?) : NavDest()
 	data object Calendar : NavDest()
+	data object Category : NavDest()
 	data object Settings : NavDest()
 	data object ArchivedTasks : NavDest()
 
@@ -11,6 +12,7 @@ sealed class NavDest {
 		Home -> "homeScreen"
 		is Task -> "taskScreen/$taskId"
 		Calendar -> "calendarScreen"
+		Category -> "categoryScreen"
 		Settings -> "settingsScreen"
 		ArchivedTasks -> "archivedTasksScreen"
 	}
@@ -18,6 +20,7 @@ sealed class NavDest {
 	fun hasBottomBar() = when (this) {
 		Home -> true
 		Calendar -> true
+		Category -> true
 		Settings -> true
 		else -> false
 	}
@@ -32,6 +35,7 @@ sealed class NavDest {
 				Task(taskId)
 			}
 			route.contains("calendarScreen") -> Calendar
+			route.contains("categoryScreen") -> Category
 			route.contains("settingsScreen") -> Settings
 			route.contains("archivedTasksScreen") -> ArchivedTasks
 			else -> Home

@@ -10,6 +10,7 @@ import com.planto.domain.usecase.SaveTaskUseCase
 import com.planto.domain.usecase.ToggleTaskCompletionUseCase
 import com.planto.domain.usecase.ToggleTaskStarUseCase
 import com.planto.ui.screens.calendarScreen.CalendarViewModel
+import com.planto.ui.screens.categoryScreen.CategoryViewModel
 import com.planto.ui.screens.homeScreen.state.HomeViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
@@ -23,6 +24,6 @@ val PlantoUiModules : () -> Module = {
 			)
 		}
 		viewModel { HomeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-
+		viewModel { CategoryViewModel() }
 	}
 }

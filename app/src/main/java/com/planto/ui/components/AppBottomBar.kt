@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -34,7 +35,7 @@ fun AppBottomBar(
 	onDestinationSelected: (NavDest) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
-	val bottomBarDests = listOf(NavDest.Home, NavDest.Calendar, NavDest.Settings)
+	val bottomBarDests = listOf(NavDest.Home, NavDest.Calendar, NavDest.Category, NavDest.Settings)
 
 	Surface(
 		modifier = modifier.fillMaxWidth(),
@@ -80,6 +81,7 @@ private fun AppBottomBarItem(
 	val icon: ImageVector = when (destination) {
 		NavDest.Home -> Icons.Filled.Home
 		NavDest.Calendar -> Icons.Outlined.CalendarMonth
+		NavDest.Category -> Icons.Outlined.Category
 		NavDest.Settings -> Icons.Outlined.Settings
 		else -> return
 	}
@@ -87,6 +89,7 @@ private fun AppBottomBarItem(
 	val labelRes = when (destination) {
 		NavDest.Home -> R.string.home
 		NavDest.Calendar -> R.string.calendar
+		NavDest.Category -> R.string.categoryscreen
 		NavDest.Settings -> R.string.settings
 	}
 

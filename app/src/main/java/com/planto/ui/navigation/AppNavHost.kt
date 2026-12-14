@@ -31,6 +31,7 @@ import com.planto.ui.components.AppBottomBar
 import com.planto.ui.components.appSnackbarHost
 import com.planto.ui.screens.UiEffect
 import com.planto.ui.screens.calendarScreen.CalendarRoute
+import com.planto.ui.screens.categoryScreen.CategoryRoute
 import com.planto.ui.screens.homeScreen.ArchivedRoute
 import com.planto.ui.screens.homeScreen.HomeRoute
 import com.planto.ui.screens.settingsScreen.SettingsScreen
@@ -122,6 +123,17 @@ fun AppNavHost() {
 					onFabClickProvided = { action ->
 						fabAction = action
 					})
+			}
+
+			composable(NavDest.Category.toStringRoute()) {
+				CategoryRoute(
+					onNavigate = navigateToRoute,
+					onShowSnackbar = { activeSnackbarEffect = it },
+					popBackStack = popBackStack,
+					onFabClickProvided = { action ->
+						fabAction = action
+					}
+				)
 			}
 
 			composable(NavDest.Settings.toStringRoute()) {

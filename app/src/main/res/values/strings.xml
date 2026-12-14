@@ -93,6 +93,8 @@
     <string name="created">Created</string>
     <string name="due_on">Due on</string>
     <string name="was_due_on">Was due on</string>
+    <string name="categoryscreen">Category</string>
+    <string name="categories">Categories</string>
     <plurals name="section_task_count">
         <item quantity="one">%d task</item>
         <item quantity="other">%d tasks</item>
