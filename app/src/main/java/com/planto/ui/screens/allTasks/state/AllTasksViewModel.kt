@@ -1,4 +1,4 @@
-package com.planto.ui.screens.homeScreen.state
+package com.planto.ui.screens.allTasks.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -22,25 +22,25 @@ import com.planto.ui.navigation.NavDest
 import com.planto.ui.navigation.NavDest.*
 import com.planto.ui.screens.UiEffect
 import com.planto.ui.screens.UiEffect.*
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.AddCategory
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.AddCategoryClicked
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.AddTask
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.AddTaskClicked
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.ArchivedCategorySelected
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.ArchivedClicked
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.ArchivedSearchTextChanged
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.CategorySelected
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.DeleteTask
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.NavigationRequest
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.SearchClicked
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.SearchTextChanged
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.SectionToggled
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.TaskArchiveClicked
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.TaskClicked
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.TaskCompletionToggled
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.TaskDeleteClicked
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.TaskOptionClicked
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent.TaskStarToggled
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.AddCategory
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.AddCategoryClicked
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.AddTask
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.AddTaskClicked
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.ArchivedCategorySelected
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.ArchivedClicked
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.ArchivedSearchTextChanged
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.CategorySelected
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.DeleteTask
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.NavigationRequest
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.SearchClicked
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.SearchTextChanged
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.SectionToggled
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.TaskArchiveClicked
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.TaskClicked
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.TaskCompletionToggled
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.TaskDeleteClicked
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.TaskOptionClicked
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent.TaskStarToggled
 import com.planto.utils.getSortOption
 import com.planto.utils.updateTasks
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -54,7 +54,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class HomeViewModel(
+class AllTasksViewModel(
 	observeTasks: ObserveTasksUseCase,
 	observeCategories: ObserveCategoriesUseCase,
 	private val saveTask: SaveTaskUseCase,
@@ -66,8 +66,8 @@ class HomeViewModel(
 	private val deleteTask: DeleteTaskUseCase
 ) : ViewModel() {
 
-	private val _uiState = MutableStateFlow(HomeUiState())
-	val uiState: StateFlow<HomeUiState> = combine(
+	private val _uiState = MutableStateFlow(AllTasksUiState())
+	val uiState: StateFlow<AllTasksUiState> = combine(
 		observeTasks(), observeCategories(), _uiState
 	) { tasks, categories, state ->
 		val doingSort = state.sections.getSortOption(Doing)
@@ -127,13 +127,13 @@ class HomeViewModel(
 			totalTaskCount = tasks.count { !it.isArchived },
 			completedTaskCount = tasks.count { it.isCompleted && !it.isArchived })
 	}.stateIn(
-		viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState()
+		viewModelScope, SharingStarted.WhileSubscribed(5000), AllTasksUiState()
 	)
 
 	private val _uiEffect = MutableSharedFlow<UiEffect>()
 	val uiEffect: SharedFlow<UiEffect> = _uiEffect.asSharedFlow()
 
-	fun onEvent(event: HomeUiEvent) {
+	fun onEvent(event: AllTasksUiEvent) {
 		viewModelScope.launch {
 			when (event) {
 				is CategorySelected -> _uiState.update {
@@ -244,7 +244,7 @@ class HomeViewModel(
 					it.copy(archivedSearchText = event.text)
 				}
 
-				HomeUiEvent.PopBackStack -> _uiEffect.emit(PopBackStack())
+				AllTasksUiEvent.PopBackStack -> _uiEffect.emit(PopBackStack())
 			}
 		}
 	}

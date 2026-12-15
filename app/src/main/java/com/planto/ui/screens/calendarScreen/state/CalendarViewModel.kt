@@ -1,4 +1,4 @@
-package com.planto.ui.screens.calendarScreen
+package com.planto.ui.screens.calendarScreen.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -15,13 +15,10 @@ import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.SnackbarType
 import com.planto.ui.model.task.TaskSectionType.Completed
 import com.planto.ui.model.task.TaskSectionType.Doing
-import com.planto.ui.model.task.TaskUiModel
-import com.planto.ui.navigation.NavDest
 import com.planto.ui.navigation.NavDest.*
 import com.planto.ui.screens.UiEffect
 import com.planto.ui.screens.UiEffect.*
-import com.planto.ui.screens.calendarScreen.CalendarUiEvent.*
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent
+import com.planto.ui.screens.calendarScreen.state.CalendarUiEvent.*
 import com.planto.utils.getSortOption
 import com.planto.utils.updateTasks
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -30,10 +27,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch

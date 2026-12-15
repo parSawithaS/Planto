@@ -74,4 +74,8 @@
         <item quantity="one">%d task</item>
         <item quantity="other">%d tasks</item>
     </plurals>
+    <string name="invalid_created_date_after_due">تاریخ نامعتبر: تاریخ ایجاد نمی‌تواند بعد از تاریخ سررسید باشد.</string>
+    <string name="invalid_created_date_after_completed">تاریخ نامعتبر: تاریخ ایجاد نمی‌تواند بعد از تاریخ تکمیل باشد.</string>
+    <string name="invalid_due_date_before_created">تاریخ نامعتبر: تاریخ سررسید نمی‌تواند قبل از تاریخ ایجاد باشد.</string>
+    <string name="invalid_completed_date_before_created">تاریخ نامعتبر: تاریخ تکمیل نمی‌تواند قبل از تاریخ ایجاد باشد.</string>
 </resources>

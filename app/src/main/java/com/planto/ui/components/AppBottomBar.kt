@@ -36,6 +36,7 @@ fun AppBottomBar(
 	modifier: Modifier = Modifier,
 ) {
 	val bottomBarDests = listOf(NavDest.Home, NavDest.Calendar, NavDest.Category, NavDest.Settings)
+	val bottomBarDests = listOf(NavDest.AllTasks, NavDest.Calendar, NavDest.Settings)
 
 	Surface(
 		modifier = modifier.fillMaxWidth(),
@@ -79,7 +80,7 @@ private fun AppBottomBarItem(
 	}
 
 	val icon: ImageVector = when (destination) {
-		NavDest.Home -> Icons.Filled.Home
+		NavDest.AllTasks -> Icons.Filled.Home
 		NavDest.Calendar -> Icons.Outlined.CalendarMonth
 		NavDest.Category -> Icons.Outlined.Category
 		NavDest.Settings -> Icons.Outlined.Settings
@@ -87,7 +88,7 @@ private fun AppBottomBarItem(
 	}
 
 	val labelRes = when (destination) {
-		NavDest.Home -> R.string.home
+		NavDest.AllTasks -> R.string.home
 		NavDest.Calendar -> R.string.calendar
 		NavDest.Category -> R.string.categoryscreen
 		NavDest.Settings -> R.string.settings

@@ -36,7 +36,7 @@ data class SimpleDate(
 ) : Comparable<Any> {
 
 	fun isNow(includeTime: Boolean = false): Boolean =
-		this.year == now.year && this.month == now.month && this.day == now.day && if (includeTime) this.hour == now.hour && this.min == now.min else true
+		this.year == now.year && this.month == now.month && this.day == now.day && (!includeTime || this.hour == now.hour && this.min == now.min)
 
 	fun toMillisecond(): Long {
 		var time = 0L
@@ -72,7 +72,7 @@ data class SimpleDate(
 	fun toDisplayString(
 		format: DateDisplayFormat = SMART_RELATIVE,
 		includeTime: Boolean = true,
-		lowerRelatives: Boolean = true
+		lowerRelatives: Boolean = false
 	): String {
 		if (isDateNone()) return stringResource(R.string.without_date)
 
@@ -251,8 +251,7 @@ data class SimpleDate(
 	}
 
 	override fun equals(other: Any?): Boolean {
-		if (other !is SimpleDate) return false
-		return this.year == other.year && this.month == other.month && this.day == other.day && this.min == other.min && this.hour == other.hour
+		return other is SimpleDate && this.year == other.year && this.month == other.month && this.day == other.day && this.min == other.min && this.hour == other.hour
 	}
 
 	override fun toString(): String =

@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.planto.R
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent
 
 @Composable
 fun AddFab(onClick: () -> Unit) {

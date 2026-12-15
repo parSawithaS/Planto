@@ -97,7 +97,7 @@ private fun CategoryChip(
 			}
 			Text(
 				text = if (category.nameRes.isNotNull()) stringResource(category.nameRes!!) else category.name,
-				style = MaterialTheme.typography.bodySmall,
+				style = MaterialTheme.typography.bodyMedium,
 				color = contentColor,
 			)
 		}

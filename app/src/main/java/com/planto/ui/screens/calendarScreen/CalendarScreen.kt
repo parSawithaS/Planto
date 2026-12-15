@@ -19,7 +19,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,7 +33,8 @@ import com.planto.ui.components.TaskItem
 import com.planto.ui.components.TaskSectionHeader
 import com.planto.ui.model.task.TaskSectionUiModel
 import com.planto.ui.model.task.TaskUiModel
-import com.planto.ui.navigation.NavDest
+import com.planto.ui.screens.calendarScreen.state.CalendarUiEvent
+import com.planto.ui.screens.calendarScreen.state.CalendarUiState
 import com.planto.ui.theme.PlantoTheme
 import com.planto.utils.date.DateDisplayFormat
 import com.planto.utils.date.SimpleDate
@@ -276,9 +276,17 @@ fun CalendarScreenPreview() {
 			state = CalendarUiState(
 				selectedDate = SimpleDate.now, tasks = listOf(
 					TaskUiModel(
-						id = 1, title = "Task 1", isCompleted = false, isStarred = true, dueDate = SimpleDate.now
+						id = 1,
+						title = "Task 1",
+						isCompleted = false,
+						isStarred = true,
+						dueDate = SimpleDate.now
 					), TaskUiModel(
-						id = 2, title = "Task 2", isCompleted = true, isStarred = false, dueDate = SimpleDate.now
+						id = 2,
+						title = "Task 2",
+						isCompleted = true,
+						isStarred = false,
+						dueDate = SimpleDate.now
 					)
 				)
 			), onEvent = {})

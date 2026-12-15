@@ -34,6 +34,11 @@ fun buildTypography(fontFamily: FontFamily) = Typography(
         fontSize = 20.sp,
         fontWeight = FontWeight.Medium
     ),
+    titleSmall = TextStyle(
+        fontFamily = fontFamily,
+        fontSize = 18.sp,
+        fontWeight = FontWeight.Medium
+    ),
     bodyLarge = TextStyle(
         fontFamily = fontFamily,
         fontSize = 16.sp,
