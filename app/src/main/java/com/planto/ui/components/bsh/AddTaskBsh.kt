@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -32,7 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
 import com.planto.domain.rules.TaskRules
-import com.planto.sample.HomeSampleData
+import com.planto.sample.AllTasksSampleData
 import com.planto.ui.components.dialog.DatePickerDialog
 import com.planto.ui.components.dialog.TimePickerDialog
 import com.planto.ui.model.CategoryUiModel
@@ -71,7 +73,9 @@ fun AddTaskBottomSheet(
 		showTimePickerDialog = false
 	}
 
-	Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp)) {
+	Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp).verticalScroll(
+		rememberScrollState()
+	)) {
 		Text(stringResource(R.string.new_task), style = MaterialTheme.typography.titleLarge)
 
 		Spacer(modifier = Modifier.height(16.dp))
@@ -82,12 +86,12 @@ fun AddTaskBottomSheet(
 				taskName = it
 				errorState = taskName.isEmpty() },
 			modifier = Modifier.fillMaxWidth(),
-			textStyle = MaterialTheme.typography.bodyMedium,
+			textStyle = MaterialTheme.typography.bodyLarge,
 			label = { Text(stringResource(R.string.new_task_name)) },
 			isError = errorState,
 			supportingText ={
 				if (errorState)
-					Text("*This field is necessary")
+					Text(stringResource(R.string.this_field_is_necessary))
 			}
 			)
 
@@ -95,7 +99,7 @@ fun AddTaskBottomSheet(
 			value = taskDescription,
 			onValueChange = { taskDescription = it },
 			modifier = Modifier.fillMaxWidth(),
-			textStyle = MaterialTheme.typography.bodyMedium,
+			textStyle = MaterialTheme.typography.bodyLarge,
 			label = { Text(stringResource(R.string.task_description_label)) })
 
 		Spacer(modifier = Modifier.height(20.dp))
@@ -228,6 +232,6 @@ fun AddTaskBottomSheet(
 @Preview(showBackground = true)
 private fun Preview() {
 	PlantoTheme {
-		AddTaskBottomSheet(HomeSampleData.initialState().categories, 1, null,{}, {})
+		AddTaskBottomSheet(AllTasksSampleData.initialState().categories, 1, null,{}, {})
 	}
 }

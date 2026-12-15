@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.planto.ui.screens.homeScreen.components
+package com.planto.ui.screens.allTasks
 
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -9,39 +9,38 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.window.Dialog
 import com.planto.ui.components.bsh.TextOptionBottomSheet
 import com.planto.ui.components.dialog.DeleteDialog
-import com.planto.ui.model.SnackbarType
 import com.planto.ui.model.task.TextOptionUiModel
 import com.planto.ui.screens.categoryListScreen.AddCategoryBottomSheet
 import com.planto.ui.screens.taskListScreen.AddTaskBottomSheet
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent
-import com.planto.ui.screens.homeScreen.state.HomeUiState
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent
+import com.planto.ui.screens.allTasks.state.AllTasksUiState
 
 @Composable
-fun HomeModalEventHandler(
-	state: HomeUiState, onEvent: (HomeUiEvent) -> Unit
+fun AllTasksModalEventHandler(
+	state: AllTasksUiState, onEvent: (AllTasksUiEvent) -> Unit
 ) {
 	if (state.addTaskVisibilityState) ModalBottomSheet(
-		{ onEvent(HomeUiEvent.AddTaskClicked(false)) }, sheetState = rememberModalBottomSheetState(
+		{ onEvent(AllTasksUiEvent.AddTaskClicked(false)) }, sheetState = rememberModalBottomSheetState(
 			skipPartiallyExpanded = true
 		)
 	) {
 		AddTaskBottomSheet(
 			state.categories,
 			state.selectedCategoryId,
-			addCategoryClicked = { onEvent(HomeUiEvent.AddCategoryClicked(true)) },
-			addTask = { onEvent(HomeUiEvent.AddTask(it)) })
+			addCategoryClicked = { onEvent(AllTasksUiEvent.AddCategoryClicked(true)) },
+			addTask = { onEvent(AllTasksUiEvent.AddTask(it)) })
 	}
 	if (state.addCategoryVisibilityState) ModalBottomSheet(
-		{ onEvent(HomeUiEvent.AddCategoryClicked(false)) },
+		{ onEvent(AllTasksUiEvent.AddCategoryClicked(false)) },
 		sheetState = rememberModalBottomSheetState(
 			skipPartiallyExpanded = true
 		)
 	) {
-		AddCategoryBottomSheet { onEvent(HomeUiEvent.AddCategory(it)) }
+		AddCategoryBottomSheet { onEvent(AllTasksUiEvent.AddCategory(it)) }
 	}
 
 	if (state.taskOptionVisibilityState) ModalBottomSheet(
-		{ onEvent(HomeUiEvent.TaskOptionClicked(false, null)) },
+		{ onEvent(AllTasksUiEvent.TaskOptionClicked(false, null)) },
 		sheetState = rememberModalBottomSheetState(
 			skipPartiallyExpanded = true
 		)
@@ -50,15 +49,15 @@ fun HomeModalEventHandler(
 			if (state.archivedTasksVisibilityState) TextOptionUiModel.getArchivedTaskOptionsList() else TextOptionUiModel.getTaskOptionsList()
 		) {
 			when (it.id) {
-				1 -> onEvent(HomeUiEvent.TaskDeleteClicked(true))
-				2 -> onEvent(HomeUiEvent.TaskArchiveClicked(!state.archivedTasksVisibilityState))
+				1 -> onEvent(AllTasksUiEvent.TaskDeleteClicked(true))
+				2 -> onEvent(AllTasksUiEvent.TaskArchiveClicked(!state.archivedTasksVisibilityState))
 			}
 		}
 	}
 
-	if (state.taskDeleteVisibilityState) Dialog({ onEvent(HomeUiEvent.TaskDeleteClicked(false)) }) {
-		DeleteDialog({ onEvent(HomeUiEvent.TaskDeleteClicked(false)) }) {
-			onEvent(HomeUiEvent.DeleteTask)
+	if (state.taskDeleteVisibilityState) Dialog({ onEvent(AllTasksUiEvent.TaskDeleteClicked(false)) }) {
+		DeleteDialog({ onEvent(AllTasksUiEvent.TaskDeleteClicked(false)) }) {
+			onEvent(AllTasksUiEvent.DeleteTask)
 		}
 	}
 }

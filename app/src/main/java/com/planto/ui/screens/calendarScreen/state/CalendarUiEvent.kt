@@ -1,10 +1,9 @@
-package com.planto.ui.screens.calendarScreen
+package com.planto.ui.screens.calendarScreen.state
 
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.navigation.NavDest
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent
 import com.planto.utils.date.SimpleDate
 
 /** Every user intent the calendar screen can emit. */

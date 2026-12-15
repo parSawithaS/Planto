@@ -10,7 +10,7 @@ import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskSectionUiModel
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.model.task.TaskUrgency
-import com.planto.ui.screens.homeScreen.state.HomeUiState
+import com.planto.ui.screens.allTasks.state.AllTasksUiState
 import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.navigation.NavDest
 import com.planto.utils.date.SimpleDate
@@ -19,7 +19,7 @@ import com.planto.utils.date.SimpleDate
  * Placeholder content used to render the screen until real data is wired in.
  * Delete this file once the data/domain layers are connected.
  */
-object HomeSampleData {
+object AllTasksSampleData {
 
 	private val all = CategoryUiModel(
 		id = CategoryUiModel.ALL_ID,
@@ -87,7 +87,7 @@ object HomeSampleData {
 	val categories = listOf(all, work, study, personal, health)
 	val tasks = doingTasks.plus(completedTasks)
 
-	fun initialState(): HomeUiState = HomeUiState(
+	fun initialState(): AllTasksUiState = AllTasksUiState(
 		tasks = tasks,
 		categories = categories,
 		selectedCategoryId = CategoryUiModel.ALL_ID,

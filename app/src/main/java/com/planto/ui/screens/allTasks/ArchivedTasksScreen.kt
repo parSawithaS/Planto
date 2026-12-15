@@ -1,4 +1,4 @@
-package com.planto.ui.screens.homeScreen
+package com.planto.ui.screens.allTasks
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
@@ -35,16 +35,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.planto.R
-import com.planto.sample.HomeSampleData
+import com.planto.sample.AllTasksSampleData
 import com.planto.ui.components.CategoryFilterRow
 import com.planto.ui.components.CustomTopBar
 import com.planto.ui.components.TaskItem
 import com.planto.ui.components.TaskSectionHeader
 import com.planto.ui.screens.UiEffect
-import com.planto.ui.screens.homeScreen.components.HomeModalEventHandler
-import com.planto.ui.screens.homeScreen.state.HomeUiEvent
-import com.planto.ui.screens.homeScreen.state.HomeUiState
-import com.planto.ui.screens.homeScreen.state.HomeViewModel
+import com.planto.ui.screens.allTasks.state.AllTasksUiEvent
+import com.planto.ui.screens.allTasks.state.AllTasksUiState
+import com.planto.ui.screens.allTasks.state.AllTasksViewModel
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -54,7 +53,7 @@ fun ArchivedRoute(
 	popBackStack: () -> Unit,
 	modifier: Modifier = Modifier,
 ) {
-	val viewModel: HomeViewModel = koinViewModel()
+	val viewModel: AllTasksViewModel = koinViewModel()
 	val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
 	LaunchedEffect(Unit) {
@@ -67,9 +66,9 @@ fun ArchivedRoute(
 		}
 	}
 
-	val event: (HomeUiEvent) -> Unit = { viewModel.onEvent(it) }
+	val event: (AllTasksUiEvent) -> Unit = { viewModel.onEvent(it) }
 
-	HomeModalEventHandler(uiState, event)
+	AllTasksModalEventHandler(uiState, event)
 	ArchivedTasksScreen(
 		state = uiState,
 		onEvent = event,
@@ -82,8 +81,8 @@ fun ArchivedRoute(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArchivedTasksScreen(
-	state: HomeUiState,
-	onEvent: (HomeUiEvent) -> Unit,
+	state: AllTasksUiState,
+	onEvent: (AllTasksUiEvent) -> Unit,
 	onVisibilityChanged: (Boolean) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
@@ -104,7 +103,7 @@ fun ArchivedTasksScreen(
 			CustomTopBar(
 				stringResource(R.string.archived_tasks),
 				homeButton = true,
-				homeAction = { onEvent(HomeUiEvent.PopBackStack) }
+				homeAction = { onEvent(AllTasksUiEvent.PopBackStack) }
 			)
 		}
 
@@ -114,7 +113,7 @@ fun ArchivedTasksScreen(
 				{
 					TextField(
 						state.archivedSearchText,
-						{ onEvent(HomeUiEvent.ArchivedSearchTextChanged(it)) },
+						{ onEvent(AllTasksUiEvent.ArchivedSearchTextChanged(it)) },
 						leadingIcon = {
 							Icon(Icons.Outlined.Search, null, Modifier.size(20.dp))
 						},
@@ -123,7 +122,7 @@ fun ArchivedTasksScreen(
 								Icons.Outlined.Clear, null, Modifier
 									.size(20.dp)
 									.clickable {
-										onEvent(HomeUiEvent.ArchivedSearchTextChanged(""))
+										onEvent(AllTasksUiEvent.ArchivedSearchTextChanged(""))
 										focusManager.clearFocus(true)
 									})
 						},
@@ -156,7 +155,7 @@ fun ArchivedTasksScreen(
 				categories = state.categories,
 				includeAddCategoryChip = false,
 				selectedCategoryId = state.archivedSelectedCategoryId,
-				onCategorySelected = { onEvent(HomeUiEvent.ArchivedCategorySelected(it)) },
+				onCategorySelected = { onEvent(AllTasksUiEvent.ArchivedCategorySelected(it)) },
 				onAddCategoryClicked = {})
 		}
 
@@ -171,7 +170,7 @@ fun ArchivedTasksScreen(
 				TaskSectionHeader(
 					section = section,
 					tasksSize = section.tasks.size,
-					onToggle = { onEvent(HomeUiEvent.SectionToggled(section.type)) },
+					onToggle = { onEvent(AllTasksUiEvent.SectionToggled(section.type)) },
 					modifier = Modifier.animateItem(),
 				)
 			}
@@ -184,17 +183,17 @@ fun ArchivedTasksScreen(
 					TaskItem(
 						task = task,
 						onCompletionToggle = {
-							onEvent(HomeUiEvent.TaskCompletionToggled(task.id))
+							onEvent(AllTasksUiEvent.TaskCompletionToggled(task.id))
 						},
-						onStarToggle = { onEvent(HomeUiEvent.TaskStarToggled(task.id)) },
+						onStarToggle = { onEvent(AllTasksUiEvent.TaskStarToggled(task.id)) },
 						onOptionClicked = {
 							onEvent(
-								HomeUiEvent.TaskOptionClicked(
+								AllTasksUiEvent.TaskOptionClicked(
 									true, task.id
 								)
 							)
 						},
-						onClick = { onEvent(HomeUiEvent.TaskClicked(task.id)) },
+						onClick = { onEvent(AllTasksUiEvent.TaskClicked(task.id)) },
 						modifier = Modifier
 							.padding(vertical = 3.dp)
 							.animateItem()
@@ -212,7 +211,7 @@ private fun Preview() {
 	Scaffold { ineerPadding ->
 
 		ArchivedTasksScreen(
-			HomeSampleData.initialState(),
+			AllTasksSampleData.initialState(),
 			{},
 			{},
 			modifier = Modifier.padding(ineerPadding)

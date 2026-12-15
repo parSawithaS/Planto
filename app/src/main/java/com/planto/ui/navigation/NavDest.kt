@@ -1,14 +1,14 @@
 package com.planto.ui.navigation
 
 sealed class NavDest {
-	data object Home : NavDest()
+	data object AllTasks : NavDest()
 	data class Task(val taskId: Int?) : NavDest()
 	data object Calendar : NavDest()
 	data object Settings : NavDest()
 	data object ArchivedTasks : NavDest()
 
 	fun toStringRoute(): String = when (this) {
-		Home -> "homeScreen"
+		AllTasks -> "allTasksScreen"
 		is Task -> "taskScreen/$taskId"
 		Calendar -> "calendarScreen"
 		Settings -> "settingsScreen"
@@ -16,7 +16,7 @@ sealed class NavDest {
 	}
 
 	fun hasBottomBar() = when (this) {
-		Home -> true
+		AllTasks -> true
 		Calendar -> true
 		Settings -> true
 		else -> false
@@ -24,8 +24,8 @@ sealed class NavDest {
 
 	companion object {
 		fun fromStringRoute(route: String?): NavDest = when {
-			route.isNullOrEmpty() -> Home
-			route.contains("homeScreen") -> Home
+			route.isNullOrEmpty() -> AllTasks
+			route.contains("allTasksScreen") -> AllTasks
 			route.contains("taskScreen") -> {
 				val parts = route.split("/")
 				val taskId = parts.getOrNull(1)?.toIntOrNull()
@@ -34,7 +34,7 @@ sealed class NavDest {
 			route.contains("calendarScreen") -> Calendar
 			route.contains("settingsScreen") -> Settings
 			route.contains("archivedTasksScreen") -> ArchivedTasks
-			else -> Home
+			else -> AllTasks
 		}
 	}
 }

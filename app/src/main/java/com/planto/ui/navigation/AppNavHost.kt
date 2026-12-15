@@ -31,10 +31,10 @@ import com.planto.ui.components.AppBottomBar
 import com.planto.ui.components.appSnackbarHost
 import com.planto.ui.screens.UiEffect
 import com.planto.ui.screens.calendarScreen.CalendarRoute
-import com.planto.ui.screens.homeScreen.ArchivedRoute
-import com.planto.ui.screens.homeScreen.HomeRoute
+import com.planto.ui.screens.allTasks.ArchivedRoute
+import com.planto.ui.screens.allTasks.AllTasksRoute
 import com.planto.ui.screens.settingsScreen.SettingsScreen
-import com.planto.ui.screens.taskScreen.TaskDetailScreen
+import com.planto.ui.screens.taskScreen.TaskDetailRoute
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,14 +99,14 @@ fun AppNavHost() {
 	}) { innerPadding ->
 		NavHost(
 			navController = navController,
-			startDestination = NavDest.Home.toStringRoute(),
+			startDestination = NavDest.AllTasks.toStringRoute(),
 			modifier = Modifier.padding(innerPadding),
 			enterTransition = { navigationEnterTransition() },
 			exitTransition = { navigationExitTransition() },
 			popEnterTransition = { navigationPopEnterTransition() },
 			popExitTransition = { navigationPopExitTransition() }) {
-			composable(NavDest.Home.toStringRoute()) {
-				HomeRoute(
+			composable(NavDest.AllTasks.toStringRoute()) {
+				AllTasksRoute(
 					onNavigate = navigateToRoute,
 					onShowSnackbar = { activeSnackbarEffect = it },
 					onFabClickProvided = { action -> fabAction = action },
@@ -143,7 +143,11 @@ fun AppNavHost() {
 					defaultValue = -1
 				})) { backStackEntry ->
 				val taskIdArg = backStackEntry.arguments?.getInt("taskId")?.takeIf { it != -1 }
-				TaskDetailScreen(taskId = taskIdArg, popBackStack = popBackStack)
+				TaskDetailRoute(
+					taskId = taskIdArg,
+					onShowSnackbar = { activeSnackbarEffect = it },
+					popBackStack = popBackStack
+				)
 			}
 		}
 	}

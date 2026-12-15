@@ -82,6 +82,10 @@
     <string name="completed">Completed</string>
     <string name="archive_task">Archive task</string>
     <string name="task_deleted">Task deleted!</string>
+    <string name="invalid_created_date_after_due">Invalid date: created date cannot be after due date.</string>
+    <string name="invalid_created_date_after_completed">Invalid date: created date cannot be after completed date.</string>
+    <string name="invalid_due_date_before_created">Invalid date: due date cannot be before created date.</string>
+    <string name="invalid_completed_date_before_created">Invalid date: completed date cannot be before created date.</string>
     <string name="search_task">Search task...</string>
     <string name="unarchive_task">Unarchive task</string>
     <string name="task_added">Task added!</string>
@@ -93,6 +97,13 @@
     <string name="created">Created</string>
     <string name="due_on">Due on</string>
     <string name="was_due_on">Was due on</string>
+    <string name="this_field_is_necessary">*This field is necessary</string>
+    <string name="description">Description</string>
+    <string name="add_a_description">Add a description...</string>
+    <string name="overdue">Overdue</string>
+    <string name="urgent">Urgent</string>
+    <string name="normal">Normal</string>
+    <string name="no_subtasks_yet_break_this_task_down_into_smaller_steps">No subtasks yet. Break this task down into smaller steps.</string>
     <plurals name="section_task_count">
         <item quantity="one">%d task</item>
         <item quantity="other">%d tasks</item>
