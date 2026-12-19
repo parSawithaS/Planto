@@ -21,6 +21,7 @@ sealed class NavDest {
 		Category -> "categoryScreen"
 		is CategoryDetail -> "categoryDetailScreen/$categoryId"
 		Category -> "categoryScreen"
+		is CategoryDetail -> "categoryDetailScreen/$categoryId"
 		Settings -> "settingsScreen"
 		ArchivedTasks -> "archivedTasksScreen"
 	}

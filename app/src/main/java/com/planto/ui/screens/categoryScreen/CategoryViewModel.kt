@@ -27,7 +27,19 @@ class CategoryViewModel(
 ) : ViewModel() {
 
 	private val _uiState = MutableStateFlow(CategoryUiState())
-	val uiState: StateFlow<CategoryUiState> = _uiState.asStateFlow()
+	val uiState: StateFlow<CategoryUiState> = combine(
+		observeCategories(), observeTasks(), _uiState
+	) { categories, tasks, state ->
+		val activeTasks = tasks.filter { !it.isArchived }
+		state.copy(
+			categories = categories,
+			tasks = activeTasks,
+			totalTaskCount = activeTasks.size,
+			completedTaskCount = activeTasks.count { it.isCompleted },
+		)
+	}.stateIn(
+		viewModelScope, SharingStarted.WhileSubscribed(5000), CategoryUiState()
+	)
 	val uiState: StateFlow<CategoryUiState> = combine(
 		observeCategories(), observeTasks(), _uiState
 	) { categories, tasks, state ->
