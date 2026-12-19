@@ -24,6 +24,6 @@ val PlantoUiModules : () -> Module = {
 			)
 		}
 		viewModel { HomeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-		viewModel { CategoryViewModel() }
+		viewModel { CategoryViewModel(get(), get(), get(), get()) }
 	}
 }

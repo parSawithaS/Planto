@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.planto.ui.screens.UiEffect
+import com.planto.ui.screens.categoryScreen.components.CategoryModalEventHandler
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -21,7 +22,7 @@ fun CategoryRoute(
 	val event: (CategoryUiEvent) -> Unit = { viewModel.onEvent(it) }
 
 	LaunchedEffect(event) {
-		onFabClickProvided?.invoke {}
+		onFabClickProvided?.invoke { event(CategoryUiEvent.AddCategoryClicked(true)) }
 	}
 
 	LaunchedEffect(Unit) {
@@ -34,6 +35,7 @@ fun CategoryRoute(
 		}
 	}
 
+	CategoryModalEventHandler(uiState, event)
 	CategoryScreen(
 		state = uiState,
 		onEvent = event,
