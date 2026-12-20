@@ -31,7 +31,7 @@ import com.planto.ui.components.AppBottomBar
 import com.planto.ui.components.appSnackbarHost
 import com.planto.ui.screens.UiEffect
 import com.planto.ui.screens.calendarScreen.CalendarRoute
-import com.planto.ui.screens.categoryScreen.CategoryDetailScreen
+import com.planto.ui.screens.categoryScreen.categoryDetailScreen.CategoryDetailRoute
 import com.planto.ui.screens.categoryScreen.CategoryRoute
 import com.planto.ui.screens.homeScreen.ArchivedRoute
 import com.planto.ui.screens.homeScreen.HomeRoute
@@ -166,7 +166,11 @@ fun AppNavHost() {
 					defaultValue = -1
 				})) { backStackEntry ->
 				val categoryIdArg = backStackEntry.arguments?.getInt("categoryId")?.takeIf { it != -1 }
-				CategoryDetailScreen(categoryId = categoryIdArg, popBackStack = popBackStack)
+				CategoryDetailRoute(
+					categoryId = categoryIdArg,
+					onNavigate = navigateToRoute,
+					popBackStack = popBackStack
+				)
 			}
 		}
 	}
