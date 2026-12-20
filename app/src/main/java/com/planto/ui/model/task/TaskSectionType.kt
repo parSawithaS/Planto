@@ -1,11 +1,27 @@
 package com.planto.ui.model.task
 
-/** The two task groups rendered on the home screen. */
 enum class TaskSectionType {
-	Doing, Completed;
+	Doing,
+	Completed,
+	Upcoming,
+	RecentlyCompleted,
+	Overdue,
+	Today,
+	Past,
+	NoDate;
 
-	fun defaultSortOption() = when(this) {
-		Doing -> SortOption.UrgencyASC
-		Completed -> SortOption.CompletedDateNewest
+	fun defaultSortOption(): SortOption = when (this) {
+		RecentlyCompleted, Completed -> SortOption.CreateDateNewest
+		Upcoming, Doing, Overdue, Today, Past -> SortOption.UrgencyASC
+		NoDate -> SortOption.CreateDateNewest
+	}
+
+	fun dateFilter(): TaskDateFilter = when (this) {
+		Upcoming -> TaskDateFilter.Upcoming
+		Overdue -> TaskDateFilter.Overdue
+		Today -> TaskDateFilter.Today
+		Past -> TaskDateFilter.Past
+		NoDate -> TaskDateFilter.NoDate
+		else -> TaskDateFilter.AllDates
 	}
 }

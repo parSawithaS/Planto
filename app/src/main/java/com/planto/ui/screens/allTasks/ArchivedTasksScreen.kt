@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Clear
@@ -36,11 +35,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.planto.R
 import com.planto.sample.AllTasksSampleData
-import com.planto.ui.components.CategoryFilterRow
-import com.planto.ui.components.CustomTopBar
-import com.planto.ui.components.TaskItem
-import com.planto.ui.components.TaskSectionHeader
+import com.planto.ui.components.scaffoldItems.CustomTopBar
+import com.planto.ui.components.task.ConcretedTaskSection
+import com.planto.ui.components.task.EmptyTaskState
+import com.planto.ui.model.task.TaskSectionType
+import com.planto.ui.navigation.NavDest
 import com.planto.ui.screens.UiEffect
+import com.planto.ui.screens.allTasks.filter.CategoryFilterRow
 import com.planto.ui.screens.allTasks.state.AllTasksUiEvent
 import com.planto.ui.screens.allTasks.state.AllTasksUiState
 import com.planto.ui.screens.allTasks.state.AllTasksViewModel
@@ -48,7 +49,7 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun ArchivedRoute(
-	onNavigate: (String) -> Unit,
+	onNavigate: (NavDest) -> Unit,
 	onShowSnackbar: (UiEffect.ShowSnackbar) -> Unit,
 	popBackStack: () -> Unit,
 	modifier: Modifier = Modifier,
@@ -59,7 +60,7 @@ fun ArchivedRoute(
 	LaunchedEffect(Unit) {
 		viewModel.uiEffect.collect { effect ->
 			when (effect) {
-				is UiEffect.Navigate -> onNavigate(effect.destination.toStringRoute())
+				is UiEffect.Navigate -> onNavigate(effect.destination)
 				is UiEffect.ShowSnackbar -> onShowSnackbar(effect)
 				is UiEffect.PopBackStack -> popBackStack()
 			}
@@ -81,19 +82,20 @@ fun ArchivedRoute(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArchivedTasksScreen(
-	state: AllTasksUiState,
+	state: AllTasksUiState, // TODO("Wrong")
 	onEvent: (AllTasksUiEvent) -> Unit,
 	onVisibilityChanged: (Boolean) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
 	val focusManager = LocalFocusManager.current
+	val totalArchivedTasks = state.archivedSections.sumOf { it.tasks.size }
 
 	LazyColumn(
 		modifier = modifier
 			.fillMaxSize()
 			.onVisibilityChanged(
-				minFractionVisible = 0.5f, // optional: require 50% visible
-				minDurationMs = 200L,     // optional: debounce quick scroll-bys
+				minFractionVisible = 0.5f,
+				minDurationMs = 200L,
 			) { isVisible ->
 				onVisibilityChanged(isVisible)
 			},
@@ -154,62 +156,64 @@ fun ArchivedTasksScreen(
 				modifier = Modifier.padding(bottom = 12.dp),
 				categories = state.categories,
 				includeAddCategoryChip = false,
-				selectedCategoryId = state.archivedSelectedCategoryId,
+				selectedCategoryId = state.filters.archivedSelectedCategoryId,
 				onCategorySelected = { onEvent(AllTasksUiEvent.ArchivedCategorySelected(it)) },
 				onAddCategoryClicked = {})
 		}
 
-		state.archivedSections.forEachIndexed { index, section ->
-			if (index > 0) {
-				item(key = "gap_${section.type}") {
-					Spacer(modifier = Modifier.height(24.dp))
-				}
+		if (totalArchivedTasks < 1) {
+			item(key = "no_archived_tasks") {
+				EmptyTaskState(modifier = Modifier.animateItem())
 			}
-
-			item(key = "section_${section.type}") {
-				TaskSectionHeader(
-					section = section,
-					tasksSize = section.tasks.size,
-					onToggle = { onEvent(AllTasksUiEvent.SectionToggled(section.type)) },
-					modifier = Modifier.animateItem(),
-				)
-			}
-
-			item { Spacer(Modifier.height(4.dp)) }
-
-			if (section.isExpanded) {
-				items(
-					items = section.tasks, key = { "task_${it.id}" }) { task ->
-					TaskItem(
-						task = task,
-						onCompletionToggle = {
-							onEvent(AllTasksUiEvent.TaskCompletionToggled(task.id))
-						},
-						onStarToggle = { onEvent(AllTasksUiEvent.TaskStarToggled(task.id)) },
-						onOptionClicked = {
-							onEvent(
-								AllTasksUiEvent.TaskOptionClicked(
-									true, task.id
+		} else {
+			val selectedCategory =
+				state.categories.find { it.id == state.filters.archivedSelectedCategoryId }
+			state.archivedSections.forEach { section ->
+				if (section.tasks.isNotEmpty()) {
+					item(key = "archived_section_${section.type}") {
+						val title = when (section.type) {
+							TaskSectionType.Doing -> stringResource(R.string.section_doing)
+							TaskSectionType.Completed -> stringResource(R.string.completed)
+							else -> section.title
+						}
+						ConcretedTaskSection(
+							section = section.copy(title = title),
+							onToggle = { onEvent(AllTasksUiEvent.SectionToggled(it.type)) },
+							onHeaderOptionClicked = {},
+							onCompletionToggle = { id ->
+								onEvent(
+									AllTasksUiEvent.TaskCompletionToggled(
+										id
+									)
 								)
-							)
-						},
-						onClick = { onEvent(AllTasksUiEvent.TaskClicked(task.id)) },
-						modifier = Modifier
-							.padding(vertical = 3.dp)
-							.animateItem()
-					)
+							},
+							onStarToggle = { id -> onEvent(AllTasksUiEvent.TaskStarToggled(id)) },
+							onOptionClicked = { id ->
+								onEvent(
+									AllTasksUiEvent.TaskOptionClicked(
+										true,
+										id
+									)
+								)
+							},
+							onTaskClick = { id -> onEvent(AllTasksUiEvent.TaskClicked(id)) },
+							sectionModifier = Modifier.animateItem(),
+							taskModifier = Modifier.animateItem(),
+							showFullDateMeta = true,
+							selectedCategory = selectedCategory
+						)
+					}
+					item { Spacer(Modifier.height(8.dp)) }
 				}
 			}
 		}
 	}
 }
 
-
 @Composable
 @Preview
 private fun Preview() {
 	Scaffold { ineerPadding ->
-
 		ArchivedTasksScreen(
 			AllTasksSampleData.initialState(),
 			{},
@@ -217,5 +221,4 @@ private fun Preview() {
 			modifier = Modifier.padding(ineerPadding)
 		)
 	}
-
 }

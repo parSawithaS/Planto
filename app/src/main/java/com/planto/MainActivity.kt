@@ -1,28 +1,36 @@
 package com.planto
 
+import android.app.LocaleManager
+import android.os.Build
 import android.os.Bundle
+import android.os.LocaleList
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.lifecycle.lifecycleScope
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import com.planto.ui.screens.AppRoot
-import com.planto.utils.date.SimpleDate
-import com.planto.utils.debugLog
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.time.delay
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 
-@OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : AppCompatActivity() {
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		enableEdgeToEdge()
+
 		setContent {
 			AppRoot()
+		}
+	}
+
+	private fun forceChangeLanguage(tag: String) {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+			// Android 13+ — use system LocaleManager
+			val localeManager = getSystemService(LocaleManager::class.java)
+			localeManager.applicationLocales = LocaleList.forLanguageTags(tag)
+		} else {
+			// Android 5.0–12 — use AppCompat backport
+			val localeList = LocaleListCompat.forLanguageTags(tag)
+			AppCompatDelegate.setApplicationLocales(localeList)
 		}
 	}
 }

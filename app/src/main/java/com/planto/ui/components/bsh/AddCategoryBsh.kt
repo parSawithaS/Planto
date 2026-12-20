@@ -135,7 +135,7 @@ private fun IconPickerBottomSheet(onSelect: (ImageVector) -> Unit) {
 	) {
 		item(span = { GridItemSpan(6) }) {
 			Column {
-				Text("Pick an icon", style = MaterialTheme.typography.titleLarge)
+				Text(stringResource(R.string.pick_an_icon), style = MaterialTheme.typography.titleLarge)
 				Spacer(Modifier.height(8.dp))
 
 				SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {

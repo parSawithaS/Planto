@@ -1,6 +1,8 @@
 package com.planto.ui.components.dialog
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
+import com.planto.ui.theme.PlantoTheme
 import com.planto.utils.date.SimpleDate
 import com.planto.utils.date.SimpleDate.Companion.toShamsiDate
 import com.planto.utils.date.SimpleDate.Companion.toSimpleDate
@@ -47,4 +49,15 @@ fun TimePickerDialog(
 			calendarType = CalendarType.Shamsi
 		),
 	)
+}
+
+@Preview
+@Composable
+private fun DatePickerDialogPreview() {
+	PlantoTheme {
+		DatePickerDialog(
+			onChooseDate = {},
+			onDismiss = {}
+		)
+	}
 }

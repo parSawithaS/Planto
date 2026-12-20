@@ -5,14 +5,18 @@ import androidx.compose.ui.res.stringResource
 import com.planto.R
 import com.planto.utils.DAY_TO_MILLISECONDS
 import com.planto.utils.HOUR_TO_MILLISECONDS
+import com.planto.utils.LocalLocale
 import com.planto.utils.MINUTE_TO_MILLISECONDS
 import com.planto.utils.MONTH_TO_MILLISECONDS
 import com.planto.utils.YEAR_TO_MILLISECONDS
 import com.planto.utils.date.DateDisplayFormat.ABSOLUTE
 import com.planto.utils.date.DateDisplayFormat.COMPACT
+import com.planto.utils.date.DateDisplayFormat.NORMAL
+import com.planto.utils.date.DateDisplayFormat.NORMAL_RELATIVE
 import com.planto.utils.date.DateDisplayFormat.RELATIVE_AGO_FUTURE
 import com.planto.utils.date.DateDisplayFormat.SMART_RELATIVE
 import com.planto.utils.date.Days.Companion.toDays
+import com.planto.utils.isNull
 import io.github.alirezajavan.shamsipicker.model.ShamsiDate
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -22,7 +26,7 @@ import java.util.Calendar
 import kotlin.math.abs
 
 enum class DateDisplayFormat {
-	SMART_RELATIVE, COMPACT, ABSOLUTE, RELATIVE_AGO_FUTURE
+	SMART_RELATIVE, COMPACT, NORMAL, NORMAL_RELATIVE, ABSOLUTE, RELATIVE_AGO_FUTURE
 }
 
 // A value equal or less than 0 for all fields means "without date"
@@ -75,11 +79,13 @@ data class SimpleDate(
 		lowerRelatives: Boolean = false
 	): String {
 		if (isDateNone()) return stringResource(R.string.without_date)
+		val isRtl = LocalLocale.current.language == "fa"
 
 		val date = toGregorianLocalDate()
 		val today = LocalDate.now()
 		val timeStr = if (includeTime && hasTime()) " • ${getTime()}" else ""
-		val dayMonth = "${this.getMonthName()} ${this.day}"
+		val dayMonth =
+			if (isRtl) "${this.day} ${this.getMonthName()}" else "${this.getMonthName()} ${this.day}"
 
 		return when (format) {
 			SMART_RELATIVE -> {
@@ -94,6 +100,17 @@ data class SimpleDate(
 
 			COMPACT -> {
 				"${if (abs(year - now.year) > 0) "$year " else ""}$dayMonth${if (includeTime && hasTime()) " • ${getTime()}" else ""}"
+			}
+
+			NORMAL, NORMAL_RELATIVE -> {
+				val dayName = if (format == NORMAL_RELATIVE) when (date) {
+					today -> "${stringResource(R.string.today)}$timeStr"
+					today.minusDays(1) -> "${stringResource(R.string.yesterday)}$timeStr"
+					today.plusDays(1) -> "${stringResource(R.string.tomorrow)}$timeStr"
+					else -> day.toDays().toDayName()
+				} else day.toDays().toDayName()
+
+				"$dayName, ${if (abs(year - now.year) > 0) "$year " else ""}$dayMonth${if (includeTime && hasTime()) " • ${getTime()}" else ""}"
 			}
 
 			ABSOLUTE -> {
@@ -152,6 +169,7 @@ data class SimpleDate(
 					}
 				}.removeSurrounding(separator)
 			}
+
 		}.let { if (lowerRelatives && isInThisWeek() && (format != COMPACT && format != ABSOLUTE)) it.lowercase() else it }
 	}
 
@@ -192,11 +210,15 @@ data class SimpleDate(
 		)
 	}
 
-	fun isBefore(other: SimpleDate = now): Boolean =
-		this.toMillisecond() < other.toMillisecond() && !isDateNone()
+	fun isBefore(other: SimpleDate = now): Boolean {
+		if (isDateNone() || other.isDateNone()) return false
+		return toGregorianLocalDate().isBefore(other.toGregorianLocalDate())
+	}
 
-	fun isAfter(other: SimpleDate = now): Boolean =
-		this.toMillisecond() > other.toMillisecond() || isDateNone()
+	fun isAfter(other: SimpleDate = now): Boolean {
+		if (isDateNone() || other.isDateNone()) return false
+		return toGregorianLocalDate().isAfter(other.toGregorianLocalDate())
+	}
 
 	@Composable
 	fun getMonthName() = if (this.type.isJalali()) when (month) {
@@ -258,6 +280,8 @@ data class SimpleDate(
 		"${this.year}/${this.month}/${this.day}  ${this.hour}:${this.min}"
 
 	companion object {
+		fun SimpleDate?.isDateNone(): Boolean = this.isNull() || (this?.day == 0 && month == 0 && year == 0)
+
 		fun fromMillisecond(millisecond: Long): SimpleDate {
 			val calendar = Calendar.getInstance().apply { timeInMillis = millisecond }
 			return SimpleDate(

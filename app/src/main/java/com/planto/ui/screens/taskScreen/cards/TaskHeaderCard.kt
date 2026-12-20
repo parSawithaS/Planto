@@ -44,7 +44,7 @@ import com.planto.ui.animation.rememberAnimatedColor
 import com.planto.ui.animation.rememberCompletedAlpha
 import com.planto.ui.animation.taskBadgeEnterTransition
 import com.planto.ui.animation.taskBadgeExitTransition
-import com.planto.ui.components.TaskCheckBox
+import com.planto.ui.components.task.TaskCheckBox
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.model.task.TaskUrgency
@@ -91,6 +91,7 @@ fun TaskHeaderCard(
 					onToggle = onToggleComplete
 				)
 
+
 				Box(
 					modifier = Modifier
 						.weight(1f)
@@ -114,9 +115,11 @@ fun TaskHeaderCard(
 						decorationBox = { innerTextField ->
 							if (titleText.isEmpty()) {
 								Text(
-									text = "Task title",
+									text = stringResource(R.string.task_title),
 									style = titleStyle.copy(
-										color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+										color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+											alpha = 0.5f
+										)
 									)
 								)
 							}
@@ -137,7 +140,8 @@ fun TaskHeaderCard(
 					?: task.categoryName?.takeIf { it.isNotBlank() }
 					?: if (task.categoryId == CategoryUiModel.ALL_ID) stringResource(R.string.all)
 					else stringResource(R.string.category)
-				val categoryIcon = selectedCategory?.icon ?: task.categoryIcon ?: Icons.Outlined.Category
+				val categoryIcon =
+					selectedCategory?.icon ?: task.categoryIcon ?: Icons.Outlined.Category
 
 				AssistChip(
 					onClick = onCategoryClick,
@@ -175,7 +179,7 @@ fun TaskHeaderCard(
 						color = MaterialTheme.colorScheme.secondaryContainer
 					) {
 						Text(
-							text = "Archived",
+							text = stringResource(R.string.archived),
 							style = MaterialTheme.typography.labelMedium,
 							color = MaterialTheme.colorScheme.onSecondaryContainer,
 							modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -192,7 +196,10 @@ fun TaskHeaderCard(
 					style = MaterialTheme.typography.labelLarge,
 					color = MaterialTheme.colorScheme.onSurfaceVariant
 				)
-				var descriptionText by remember(task.id, undoVersion) { mutableStateOf(task.description) }
+				var descriptionText by remember(
+					task.id,
+					undoVersion
+				) { mutableStateOf(task.description) }
 				val descStyle = MaterialTheme.typography.titleSmall.copy(
 					color = MaterialTheme.colorScheme.onSurface
 				)
@@ -248,16 +255,19 @@ private fun UrgencyBadge(
 				MaterialTheme.colorScheme.onErrorContainer,
 				stringResource(R.string.overdue)
 			)
+
 			TaskUrgency.Urgent -> Triple(
 				MaterialTheme.colorScheme.tertiaryContainer,
 				MaterialTheme.colorScheme.onTertiaryContainer,
 				stringResource(R.string.urgent)
 			)
+
 			TaskUrgency.Normal -> Triple(
 				MaterialTheme.colorScheme.primaryContainer,
 				MaterialTheme.colorScheme.onPrimaryContainer,
 				stringResource(R.string.normal)
 			)
+
 			TaskUrgency.None -> Triple(Color.Transparent, Color.Transparent, "")
 		}
 	}
@@ -285,21 +295,21 @@ private fun UrgencyBadge(
 @Composable
 private fun TaskHeaderCardPreview() {
 	PlantoTheme {
-			TaskHeaderCard(
-				task = TaskUiModel(
-					id = 1,
-					title = "Finish the Android app UI",
-					description = "Update TaskDetailScreen with undo, date pickers, and animations.",
-					categoryName = "Work",
-					categoryIcon = Icons.Outlined.Work,
-					urgency = TaskUrgency.Urgent
-				),
-				selectedCategory = null,
-				undoVersion = 0,
-				onToggleComplete = {},
-				onTitleChange = {},
-				onDescriptionChange = {},
-				onCategoryClick = {}
-			)
+		TaskHeaderCard(
+			task = TaskUiModel(
+				id = 1,
+				title = "Finish the Android app UI",
+				description = "Update TaskDetailScreen with undo, date pickers, and animations.",
+				categoryName = "Work",
+				categoryIcon = Icons.Outlined.Work,
+				urgency = TaskUrgency.Urgent
+			),
+			selectedCategory = null,
+			undoVersion = 0,
+			onToggleComplete = {},
+			onTitleChange = {},
+			onDescriptionChange = {},
+			onCategoryClick = {}
+		)
 	}
 }

@@ -15,8 +15,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.planto.R
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.model.task.TaskUrgency
 import com.planto.ui.screens.taskScreen.cards.TaskDatesCard
@@ -62,7 +64,7 @@ fun TaskDetailScreen(
 			)
 			Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
 				Text(
-					text = "Task not found",
+					text = stringResource(R.string.task_not_found),
 					style = MaterialTheme.typography.bodyLarge,
 					color = MaterialTheme.colorScheme.onSurfaceVariant
 				)
@@ -102,7 +104,6 @@ fun TaskDetailScreen(
 
 		TaskDatesCard(
 			task = task,
-			dateError = state.dateError,
 			onDateClick = { onEvent(TaskDetailUiEvent.DateClicked(it)) },
 			onClearDate = { onEvent(TaskDetailUiEvent.ClearDate(it)) }
 		)

@@ -11,7 +11,10 @@ import com.planto.R
  * Real data/business logic is intentionally left out of this module.
  */
 data class CategoryUiModel(
-	val id: Int?, val name: String = "", val icon: ImageVector? = null,  @StringRes val nameRes: Int? = null
+	val id: Int?,
+	val name: String = "",
+	val icon: ImageVector? = null,
+	@StringRes val nameRes: Int? = null
 ) {
 	companion object {
 		/** Synthetic id used by the "All" filter chip. */
@@ -19,8 +22,8 @@ data class CategoryUiModel(
 
 		val allCategoryUiModel = CategoryUiModel(
 			id = ALL_ID,
-			nameRes = R.string.all,
-			icon = Icons.Outlined.GridView,
+			nameRes = R.string.all_categories,
+			icon = null,
 		)
 	}
 }

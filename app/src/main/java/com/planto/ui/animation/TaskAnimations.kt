@@ -8,11 +8,13 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.graphics.Color
@@ -66,4 +68,28 @@ fun taskBadgeExitTransition(): ExitTransition = fadeOut(
 	animationSpec = tween(durationMillis = 180)
 ) + shrinkHorizontally(
 	animationSpec = tween(durationMillis = 180)
+)
+
+@Composable
+fun rememberSectionArrowRotation(isExpanded: Boolean): State<Float> = animateFloatAsState(
+	targetValue = if (isExpanded) 180f else 0f,
+	animationSpec = spring(
+		dampingRatio = Spring.DampingRatioNoBouncy,
+		stiffness = Spring.StiffnessLow
+	),
+	label = "SectionArrowRotationAnimation"
+)
+
+fun taskSectionExpandEnter(): EnterTransition = expandVertically(
+	animationSpec = spring(
+		dampingRatio = Spring.DampingRatioNoBouncy,
+		stiffness = Spring.StiffnessLow
+	)
+)
+
+fun taskSectionCollapseExit(): ExitTransition = shrinkVertically(
+	animationSpec = spring(
+		dampingRatio = Spring.DampingRatioNoBouncy,
+		stiffness = Spring.StiffnessLow
+	)
 )

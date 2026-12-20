@@ -11,9 +11,7 @@ import com.planto.domain.usecase.SaveCategoryUseCase
 import com.planto.domain.usecase.SaveTaskUseCase
 import com.planto.domain.usecase.ToggleTaskCompletionUseCase
 import com.planto.domain.usecase.ToggleTaskStarUseCase
-import com.planto.R
 import com.planto.ui.model.task.TaskUiModel
-import com.planto.ui.model.task.TaskUrgency
 import com.planto.ui.screens.UiEffect
 import com.planto.utils.date.SimpleDate
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -98,7 +96,6 @@ class TaskDetailViewModel(
 					initialTaskFlow.value = null
 					draftTaskFlow.value = null
 					undoStackFlow.value = emptyList()
-					localState.update { it.copy(dateError = null) }
 				}
 			}
 			TaskDetailUiEvent.BackClicked -> {
@@ -114,7 +111,7 @@ class TaskDetailViewModel(
 					val previous = stack.last()
 					undoStackFlow.value = stack.dropLast(1)
 					draftTaskFlow.value = previous
-					localState.update { it.copy(undoVersion = it.undoVersion + 1, dateError = null) }
+					localState.update { it.copy(undoVersion = it.undoVersion + 1) }
 				}
 			}
 			TaskDetailUiEvent.SaveClicked -> {
@@ -123,7 +120,6 @@ class TaskDetailViewModel(
 					saveTaskUseCase(taskToSave)
 					initialTaskFlow.value = taskToSave
 					undoStackFlow.value = emptyList()
-					localState.update { it.copy(dateError = null) }
 				}
 			}
 			TaskDetailUiEvent.SaveAndExit -> {
@@ -167,8 +163,7 @@ class TaskDetailViewModel(
 					it.copy(
 						activeDatePickerField = event.field,
 						activeTimePickerField = null,
-						pendingPickedDate = null,
-						dateError = null
+						pendingPickedDate = null
 					)
 				}
 			}
@@ -239,13 +234,6 @@ class TaskDetailViewModel(
 	}
 
 	private fun applyDateChange(field: DateFieldType, newDate: SimpleDate?) {
-		val current = draftTaskFlow.value ?: return
-		val errorRes = validateDateChange(current, field, newDate)
-		if (errorRes != null) {
-			localState.update { it.copy(dateError = DateFieldError(field, errorRes)) }
-			return
-		}
-		localState.update { it.copy(dateError = null) }
 		editDraft { task ->
 			when (field) {
 				DateFieldType.CREATED -> task.copy(createdDate = newDate)
@@ -263,39 +251,6 @@ class TaskDetailViewModel(
 			}
 		}
 	}
-
-	private fun validateDateChange(
-		current: TaskUiModel,
-		field: DateFieldType,
-		newDate: SimpleDate?
-	): Int? {
-		if (newDate == null || newDate.isDateNone()) return null
-		return when (field) {
-			DateFieldType.CREATED -> when {
-				current.dueDate.isSet() && newDate.isAfter(current.dueDate!!) ->
-					R.string.invalid_created_date_after_due
-				current.completedDate.isSet() && newDate.isAfter(current.completedDate!!) ->
-					R.string.invalid_created_date_after_completed
-				else -> null
-			}
-			DateFieldType.DUE -> {
-				if (current.createdDate.isSet() && newDate.isBefore(current.createdDate!!)) {
-					R.string.invalid_due_date_before_created
-				} else {
-					null
-				}
-			}
-			DateFieldType.COMPLETED -> {
-				if (current.createdDate.isSet() && newDate.isBefore(current.createdDate!!)) {
-					R.string.invalid_completed_date_before_created
-				} else {
-					null
-				}
-			}
-		}
-	}
-
-	private fun SimpleDate?.isSet(): Boolean = this != null && !this.isDateNone()
 
 	private fun editDraft(transform: (TaskUiModel) -> TaskUiModel) {
 		val current = draftTaskFlow.value ?: return

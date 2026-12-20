@@ -23,9 +23,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
-import com.planto.ui.components.CustomTopBar
+import com.planto.ui.components.scaffoldItems.CustomTopBar
+import com.planto.ui.theme.PlantoTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,5 +89,13 @@ private fun SettingsItem(
 				)
 			}
 		}
+	}
+}
+
+@Preview
+@Composable
+private fun SettingsScreenPreview() {
+	PlantoTheme {
+		SettingsScreen()
 	}
 }
