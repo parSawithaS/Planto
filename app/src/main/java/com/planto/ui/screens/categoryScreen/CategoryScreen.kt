@@ -1,6 +1,5 @@
 package com.planto.ui.screens.categoryScreen
 
-import android.R.attr.category
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
@@ -30,11 +29,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Category
-import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -64,14 +59,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -80,15 +74,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
+import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.components.CustomTopBar
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.theme.PlantoTheme
 
 private val CardCornerRadius = 24.dp
-
-private val DefaultPalettes =
-	CategoryPaletteGenerator.createRandomPalettes(6)
-
 
 @Immutable
 data class CategoryCardData(
@@ -169,40 +160,31 @@ fun CategoryScreen(
 	state: CategoryUiState = CategoryUiState(),
 	onEvent: (CategoryUiEvent) -> Unit = {},
 ) {
-
-	val categories = if (state.categories.isNotEmpty()) {
-		state.categories.mapIndexed { index, model ->
-			val resolvedTitle = model.nameRes?.let { stringResource(it) } ?: model.name
-			val (taskCount, completedCount) = if (model.id == com.planto.ui.model.CategoryUiModel.ALL_ID) {
-				state.totalTaskCount to state.completedTaskCount
-			} else {
-				val catTasks = state.tasks.filter { it.categoryId == model.id }
-				catTasks.size to catTasks.count { it.isCompleted }
-			}
-			CategoryCardData(
-				id = model.id ?: -(index + 1),
-				title = resolvedTitle,
-				taskCount = taskCount,
-				completedCount = completedCount,
-				icon = model.icon ?: Icons.Rounded.Category,
-				palette = CategoryPaletteGenerator.getPaletteForCategory(
-					(model.id ?: -(index + 1)).toString()
-				)
-			)
+	val categories = state.categories.mapIndexed { index, model ->
+		val resolvedTitle = model.nameRes?.let { stringResource(it) } ?: model.name
+		val (taskCount, completedCount) = if (model.id == CategoryUiModel.ALL_ID) {
+			state.totalTaskCount to state.completedTaskCount
+		} else {
+			val catTasks = state.tasks.filter { it.categoryId == model.id }
+			catTasks.size to catTasks.count { it.isCompleted }
 		}
-	} else {
-		remember { DefaultCategories }
+		val categoryId = model.id ?: -(index + 1)
+		CategoryCardData(
+			id = categoryId,
+			title = resolvedTitle,
+			taskCount = taskCount,
+			completedCount = completedCount,
+			icon = model.icon ?: Icons.Rounded.Category,
+			palette = CategoryPaletteGenerator.getPaletteForCategory(categoryId.toString()),
+		)
 	}
-
-	val totalTasks = if (state.categories.isNotEmpty()) state.totalTaskCount else remember(categories) { categories.sumOf { it.taskCount } }
-	val completedTasks = if (state.categories.isNotEmpty()) state.completedTaskCount else remember(categories) { categories.sumOf { it.completedCount } }
 
 	Column(
 		modifier = modifier.fillMaxSize(),
 	) {
 		CategoryHeader(
-			totalTasks = totalTasks,
-			completedTasks = completedTasks,
+			totalTasks = state.totalTaskCount,
+			completedTasks = state.completedTaskCount,
 			modifier = Modifier
 				.fillMaxWidth()
 				.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 12.dp),
@@ -252,7 +234,7 @@ fun CategoryGrid(
 			start = 16.dp,
 			end = 16.dp,
 			top = 8.dp,
-			bottom = 96.dp, // Clear bottom floating action button
+			bottom = 96.dp,
 		),
 		horizontalArrangement = Arrangement.spacedBy(14.dp),
 		verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -627,7 +609,16 @@ fun CategoryGridItem(
 private fun CategoryScreenPreview() {
 	PlantoTheme(darkTheme = false) {
 		Surface(color = MaterialTheme.colorScheme.background) {
-			CategoryScreen()
+			CategoryScreen(
+				state = CategoryUiState(
+					categories = listOf(
+						CategoryUiModel(id = 1, name = "Work", icon = Icons.Rounded.Work),
+						CategoryUiModel(id = 2, name = "Personal", icon = Icons.Rounded.Home),
+					),
+					totalTaskCount = 5,
+					completedTaskCount = 2,
+				)
+			)
 		}
 	}
 }
@@ -642,7 +633,16 @@ private fun CategoryScreenPreview() {
 private fun CategoryScreenDarkPreview() {
 	PlantoTheme(darkTheme = true) {
 		Surface(color = MaterialTheme.colorScheme.background) {
-			CategoryScreen()
+			CategoryScreen(
+				state = CategoryUiState(
+					categories = listOf(
+						CategoryUiModel(id = 1, name = "Work", icon = Icons.Rounded.Work),
+						CategoryUiModel(id = 2, name = "Personal", icon = Icons.Rounded.Home),
+					),
+					totalTaskCount = 5,
+					completedTaskCount = 2,
+				)
+			)
 		}
 	PlantoTheme {
 		CategoryScreen(
