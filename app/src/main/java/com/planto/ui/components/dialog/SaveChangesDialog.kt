@@ -12,9 +12,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.planto.R
 import com.planto.ui.theme.PlantoTheme
 
 @Composable
@@ -34,13 +36,13 @@ fun SaveChangesDialog(
 		onDismissRequest = onDismiss,
 		title = {
 			Text(
-				text = "Save changes?",
+				text = stringResource(R.string.save_changes),
 				style = MaterialTheme.typography.titleLarge,
 				fontWeight = FontWeight.SemiBold
 			)
 		},
 		text = {
-			Text(text = "You have unsaved changes. Do you want to save them before leaving?")
+			Text(text = stringResource(R.string.you_have_unsaved_changes_do_you_want_to_save_them_before_leaving))
 		},
 		confirmButton = {
 			Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -53,7 +55,7 @@ fun SaveChangesDialog(
 					modifier = Modifier.weight(1f)
 				) {
 					Text(
-						text = "Discard",
+						text = stringResource(R.string.discard),
 						style = MaterialTheme.typography.bodyLarge,
 						color = MaterialTheme.colorScheme.onSurface
 					)
@@ -70,7 +72,7 @@ fun SaveChangesDialog(
 					modifier = Modifier.weight(1f)
 				) {
 					Text(
-						text = "Save",
+						text = stringResource(R.string.save),
 						style = MaterialTheme.typography.bodyLarge
 					)
 				}

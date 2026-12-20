@@ -24,12 +24,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import com.planto.R
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,7 +40,6 @@ import com.planto.ui.animation.taskBadgeExitTransition
 import com.planto.ui.components.CustomIconButton
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.model.task.TaskUrgency
-import com.planto.ui.screens.taskScreen.state.DateFieldError
 import com.planto.ui.screens.taskScreen.state.DateFieldType
 import com.planto.ui.theme.PlantoTheme
 import com.planto.utils.date.DateDisplayFormat
@@ -49,7 +48,6 @@ import com.planto.utils.date.SimpleDate
 @Composable
 fun TaskDatesCard(
 	task: TaskUiModel,
-	dateError: DateFieldError? = null,
 	onDateClick: (DateFieldType) -> Unit,
 	onClearDate: (DateFieldType) -> Unit,
 	modifier: Modifier = Modifier
@@ -79,27 +77,23 @@ fun TaskDatesCard(
 			verticalArrangement = Arrangement.spacedBy(10.dp)
 		) {
 			Text(
-				text = "Dates",
+				text = stringResource(R.string.dates),
 				style = MaterialTheme.typography.titleMedium,
 				fontWeight = FontWeight.SemiBold
 			)
 
 			DateInfoRow(
 				icon = Icons.Outlined.Schedule,
-				label = "Created",
+				label = stringResource(R.string.created),
 				value = if (hasCreatedDate) {
 					task.createdDate.toDisplayString(
 						DateDisplayFormat.SMART_RELATIVE,
 						includeTime = true
 					)
 				} else {
-					"Not recorded"
+					stringResource(R.string.not_recorded)
 				},
 				hasValue = hasCreatedDate,
-				rowAlpha = if (dateError?.field == DateFieldType.CREATED) 1f else 0.65f,
-				errorMessage = if (dateError?.field == DateFieldType.CREATED) stringResource(
-					dateError.messageRes
-				) else null,
 				onClick = { onDateClick(DateFieldType.CREATED) },
 				onClear = { onClearDate(DateFieldType.CREATED) }
 			)
@@ -108,7 +102,7 @@ fun TaskDatesCard(
 
 			DateInfoRow(
 				icon = Icons.Outlined.CalendarToday,
-				label = "Due date",
+				label = stringResource(R.string.due_date),
 				value = if (hasDueDate) {
 					task.dueDate.toDisplayString(
 						DateDisplayFormat.SMART_RELATIVE,
@@ -116,12 +110,11 @@ fun TaskDatesCard(
 						lowerRelatives = task.isCompleted
 					)
 				} else {
-					"No due date"
+					stringResource(R.string.no_due_date)
 				},
 				valueColor = dueDateColor,
 				textDecoration = if (task.isCompleted && hasDueDate) TextDecoration.LineThrough else TextDecoration.None,
 				hasValue = hasDueDate,
-				errorMessage = if (dateError?.field == DateFieldType.DUE) stringResource(dateError.messageRes) else null,
 				onClick = { onDateClick(DateFieldType.DUE) },
 				onClear = { onClearDate(DateFieldType.DUE) }
 			)
@@ -130,7 +123,7 @@ fun TaskDatesCard(
 
 			DateInfoRow(
 				icon = Icons.Outlined.EventAvailable,
-				label = "Completed",
+				label = stringResource(R.string.completed),
 				value = if (hasCompletedDate) {
 					task.completedDate.toDisplayString(
 						DateDisplayFormat.SMART_RELATIVE,
@@ -138,14 +131,11 @@ fun TaskDatesCard(
 						lowerRelatives = true
 					)
 				} else if (task.isCompleted) {
-					"Completed"
+					stringResource(R.string.completed)
 				} else {
-					"Not completed yet"
+					stringResource(R.string.not_completed_yet)
 				},
 				hasValue = hasCompletedDate,
-				errorMessage = if (dateError?.field == DateFieldType.COMPLETED) stringResource(
-					dateError.messageRes
-				) else null,
 				onClick = { onDateClick(DateFieldType.COMPLETED) },
 				onClear = { onClearDate(DateFieldType.COMPLETED) }
 			)
@@ -161,100 +151,63 @@ private fun DateInfoRow(
 	hasValue: Boolean,
 	valueColor: Color = MaterialTheme.colorScheme.onSurface,
 	textDecoration: TextDecoration = TextDecoration.None,
-	rowAlpha: Float = 1f,
-	errorMessage: String? = null,
 	onClick: () -> Unit,
 	onClear: () -> Unit
 ) {
-	val isError = errorMessage != null
-	val effectiveIconBg = if (isError) {
-		MaterialTheme.colorScheme.errorContainer
-	} else {
-		MaterialTheme.colorScheme.surfaceContainerHigh
-	}
-	val effectiveIconTint = if (isError) {
-		MaterialTheme.colorScheme.error
-	} else {
-		MaterialTheme.colorScheme.onSurfaceVariant
-	}
-	val effectiveLabelColor = if (isError) {
-		MaterialTheme.colorScheme.error
-	} else {
-		MaterialTheme.colorScheme.onSurfaceVariant
-	}
-	val effectiveValueColor = if (isError) {
-		MaterialTheme.colorScheme.error
-	} else {
-		valueColor
-	}
-
-	Column(modifier = Modifier.fillMaxWidth()) {
+	Row(
+		modifier = Modifier
+			.fillMaxWidth()
+			.clip(RoundedCornerShape(12.dp))
+			.clickable(onClick = onClick)
+			.padding(vertical = 4.dp),
+		verticalAlignment = Alignment.CenterVertically,
+		horizontalArrangement = Arrangement.SpaceBetween
+	) {
 		Row(
-			modifier = Modifier
-				.fillMaxWidth()
-				.clip(RoundedCornerShape(12.dp))
-				.clickable(onClick = onClick)
-				.padding(vertical = 4.dp)
-				.alpha(rowAlpha),
 			verticalAlignment = Alignment.CenterVertically,
-			horizontalArrangement = Arrangement.SpaceBetween
+			horizontalArrangement = Arrangement.spacedBy(6.dp)
 		) {
-			Row(
-				verticalAlignment = Alignment.CenterVertically,
-				horizontalArrangement = Arrangement.spacedBy(6.dp)
-			) {
+			Icon(
+				imageVector = icon,
+				contentDescription = null,
+				tint = MaterialTheme.colorScheme.onSurfaceVariant,
+				modifier = Modifier.size(20.dp)
+			)
 
-				Icon(
-					imageVector = icon,
-					contentDescription = null,
-					tint = effectiveIconTint,
-					modifier = Modifier.size(20.dp)
-				)
-
-				Text(
-					text = label,
-					style = MaterialTheme.typography.bodyLarge,
-					color = effectiveLabelColor
-				)
-			}
-
-			Row(
-				verticalAlignment = Alignment.CenterVertically,
-				horizontalArrangement = Arrangement.spacedBy(4.dp)
-			) {
-				Text(
-					text = value,
-					style = MaterialTheme.typography.bodyLarge,
-					color = effectiveValueColor,
-					textDecoration = textDecoration,
-					maxLines = 1,
-					overflow = TextOverflow.Ellipsis
-				)
-
-				AnimatedVisibility(
-					visible = hasValue,
-					enter = taskBadgeEnterTransition(),
-					exit = taskBadgeExitTransition()
-				) {
-					CustomIconButton(
-						imageVector = Icons.Outlined.Close,
-						contentDescription = null,
-						clickableArea = 4.dp,
-						tint = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-						modifier = Modifier.size(24.dp),
-						onClick = onClear
-					)
-				}
-			}
+			Text(
+				text = label,
+				style = MaterialTheme.typography.bodyLarge,
+				color = MaterialTheme.colorScheme.onSurfaceVariant
+			)
 		}
 
-		AnimatedVisibility(visible = isError) {
+		Row(
+			verticalAlignment = Alignment.CenterVertically,
+			horizontalArrangement = Arrangement.spacedBy(4.dp)
+		) {
 			Text(
-				text = errorMessage.orEmpty(),
-				style = MaterialTheme.typography.bodySmall,
-				color = MaterialTheme.colorScheme.error,
-				modifier = Modifier.padding(start = 48.dp, top = 4.dp)
+				text = value,
+				style = MaterialTheme.typography.bodyLarge,
+				color = valueColor,
+				textDecoration = textDecoration,
+				maxLines = 1,
+				overflow = TextOverflow.Ellipsis
 			)
+
+			AnimatedVisibility(
+				visible = hasValue,
+				enter = taskBadgeEnterTransition(),
+				exit = taskBadgeExitTransition()
+			) {
+				CustomIconButton(
+					imageVector = Icons.Outlined.Close,
+					contentDescription = null,
+					clickableArea = 4.dp,
+					tint = MaterialTheme.colorScheme.onSurfaceVariant,
+					modifier = Modifier.size(24.dp),
+					onClick = onClear
+				)
+			}
 		}
 	}
 }

@@ -71,7 +71,7 @@ fun TaskSubtasksCard(
 						tint = MaterialTheme.colorScheme.primary
 					)
 					Text(
-						text = "Subtasks",
+						text = stringResource(R.string.subtasks),
 						style = MaterialTheme.typography.titleMedium,
 						fontWeight = FontWeight.SemiBold
 					)
@@ -84,7 +84,7 @@ fun TaskSubtasksCard(
 						modifier = Modifier.size(18.dp)
 					)
 					Spacer(modifier = Modifier.width(4.dp))
-					Text("Add")
+					Text(stringResource(R.string.add))
 				}
 			}
 
@@ -117,15 +117,15 @@ fun TaskScheduleOptionsCard(
 			verticalArrangement = Arrangement.spacedBy(14.dp)
 		) {
 			Text(
-				text = "Options",
+				text = stringResource(R.string.options_label),
 				style = MaterialTheme.typography.titleMedium,
 				fontWeight = FontWeight.SemiBold
 			)
 
 			OptionRow(
 				icon = Icons.Outlined.NotificationsNone,
-				title = "Reminders",
-				subtitle = "No reminder set",
+				title = stringResource(R.string.reminders),
+				subtitle = stringResource(R.string.no_reminder_set),
 				onClick = onAddReminderClick
 			)
 
@@ -133,8 +133,8 @@ fun TaskScheduleOptionsCard(
 
 			OptionRow(
 				icon = Icons.Outlined.Repeat,
-				title = "Repeat",
-				subtitle = "Does not repeat",
+				title = stringResource(R.string.repeat),
+				subtitle = stringResource(R.string.does_not_repeat),
 				onClick = onRepeatClick
 			)
 		}

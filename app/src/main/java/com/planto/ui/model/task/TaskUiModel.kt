@@ -32,24 +32,26 @@ data class TaskUiModel(
 	val anyValidMeta = anyValidDate || (categoryIcon.isNotNull() && !categoryName.isNullOrEmpty())
 
 
-	val completedDateLabel: @Composable (DateDisplayFormat, Boolean) -> String = { format, time ->
-		"${stringResource(R.string.completed)} ${
+	@Composable
+	fun completedDateLabel(format: DateDisplayFormat,includeTime: Boolean) : String =
+		//"${stringResource(R.string.completed)} ${
 			completedDate?.toDisplayString(
-				format, time, isCompleted
-			)
-		}"
-	}
+				format, includeTime, isCompleted
+			) ?: ""
+		//}"
 
-	val dueDateLabel: @Composable (DateDisplayFormat, Boolean) -> String = { format, time ->
-		"${if (isCompleted) stringResource(R.string.was_due_on) else stringResource(R.string.due_on)} " +
-				dueDate!!.toDisplayString(format, time, isCompleted)
-	}
+	@Composable
+	fun dueDateLabel(format: DateDisplayFormat,includeTime: Boolean) : String =
+		//"${if (isCompleted) stringResource(R.string.was_due_on) else stringResource(R.string.due_on)} " +
+				dueDate!!.toDisplayString(format, includeTime, isCompleted)
 
-	val createdDateLabel: @Composable (DateDisplayFormat, Boolean) -> String = { format, time ->
+
+	@Composable
+	fun createdDateLabel(format: DateDisplayFormat, includeTime: Boolean) : String =
 		"${stringResource(R.string.created)} ${
 			createdDate!!.toDisplayString(
-				format,time
+				format,includeTime
 			).lowercase()
 		}"
-	}
+
 }

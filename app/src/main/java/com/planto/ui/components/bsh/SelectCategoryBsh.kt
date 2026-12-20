@@ -13,8 +13,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
 import com.planto.sample.AllTasksSampleData
-import com.planto.ui.components.CategoryFilterRow
 import com.planto.ui.model.CategoryUiModel
+import com.planto.ui.screens.allTasks.filter.CategoryFilterRow
 import com.planto.ui.theme.PlantoTheme
 
 @Composable

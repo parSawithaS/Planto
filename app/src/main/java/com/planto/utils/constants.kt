@@ -10,6 +10,7 @@ const val YEAR_TO_MILLISECONDS = 3.1535965440038185E10.toLong()
 // Logs =>
 const val DEBUG_LOG_TAG = "PlantoDebugLog"
 const val ERROR_LOG_TAG = "PlantoErrorLog"
+const val WARNING_LOG_TAG = "PlantoWarningLog"
 
 // Local database =>
 const val DATABASE_TAG = "PlantoDataBaseAlpha"

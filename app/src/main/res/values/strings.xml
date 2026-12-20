@@ -3,7 +3,7 @@
     <string name="app_name">Planto</string>
 
     <!-- Home screen -->
-    <string name="tasks_summary">%1$d tasks • %2$d completed</string>
+    <string name="tasks_summary">%1$d tasks in total</string>
     <string name="search">Search</string>
     <string name="more_options">More options</string>
     <string name="add_category">Add category</string>
@@ -109,4 +109,67 @@
         <item quantity="other">%d tasks</item>
     </plurals>
 
+    <!-- Home & All Tasks extensions -->
+    <string name="active_tasks_summary">%1$d active • %2$d completed</string>
+    <string name="overview">Overview</string>
+    <string name="upcoming">Upcoming</string>
+    <string name="no_date">No date</string>
+    <string name="progress">Progress</string>
+    <string name="focus_tasks">Focus Tasks</string>
+    <string name="recently_completed">Recently Completed</string>
+    <string name="see_all">See all</string>
+    <string name="view_all_tasks">View all tasks</string>
+    <string name="active">Active</string>
+    <string name="all_dates">All dates</string>
+    <string name="all_tasks">All Tasks</string>
+    <string name="filter">Filter</string>
+    <string name="sort">Sort</string>
+    <string name="sort_by">Sort by</string>
+    <string name="due_date">Due date</string>
+    <string name="priority">Priority</string>
+    <string name="creation_date">Creation date</string>
+    <string name="completed_today">Completed today</string>
+    <string name="completed_yesterday">Completed yesterday</string>
+    <string name="reschedule">Reschedule</string>
+    <string name="_1_overdue_task">1 overdue task</string>
+    <string name="overdue_tasks">%1$d overdue tasks</string>
+    <string name="tap_to_review">Tap to review</string>
+    <string name="upcoming_tasks">Upcoming Tasks</string>
+    <string name="no_tasks_title_without_filters">No tasks to show here</string>
+    <string name="no_tasks_title_with_filters">No tasks in this section</string>
+    <string name="no_tasks_subtitle_with_filters_add_true">Try changing filters, or tap below or use the + button to add one</string>
+    <string name="no_tasks_subtitle_with_filters_add_false">Try changing filters to see more tasks</string>
+    <string name="no_tasks_subtitle_without_filters_add_true">Tap below or use the + button to add one</string>
+    <string name="tasks">Tasks</string>
+    <string name="no_active_tasks">No active tasks right now</string>
+    <string name="all_categories">All categories</string>
+    <string name="filter_tasks_by_category">Filter tasks by category</string>
+    <string name="no_active_tasks_in_this_category">No active tasks in this category</string>
+    <string name="clear_filters">Clear filters</string>
+    <string name="tasks_completed_today_count">%1$d of %2$d completed today</string>
+    <string name="past">Past</string>
+    <string name="no_completed_tasks_title">No completed tasks yet</string>
+    <string name="no_completed_tasks_subtitle">Complete your first task to see it here</string>
+    <string name="review">Review</string>
+    <string name="tasks_count">%1$d tasks</string>
+    <string name="none">None</string>
+    <string name="task_not_found">Task not found</string>
+    <string name="dates">Dates</string>
+    <string name="not_recorded">Not recorded</string>
+    <string name="no_due_date">No due date</string>
+    <string name="not_completed_yet">Not completed yet</string>
+    <string name="task_title">Task title</string>
+    <string name="archived">Archived</string>
+    <string name="subtasks">Subtasks</string>
+    <string name="add">Add</string>
+    <string name="options_label">Options</string>
+    <string name="reminders">Reminders</string>
+    <string name="no_reminder_set">No reminder set</string>
+    <string name="repeat">Repeat</string>
+    <string name="does_not_repeat">Does not repeat</string>
+    <string name="save_changes">Save changes?</string>
+    <string name="you_have_unsaved_changes_do_you_want_to_save_them_before_leaving">You have unsaved changes. Do you want to save them before leaving?</string>
+    <string name="save">Save</string>
+    <string name="discard">Discard</string>
+    <string name="pick_an_icon">Pick an icon</string>
 </resources>

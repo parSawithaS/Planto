@@ -3,17 +3,17 @@ package com.planto.ui.screens.calendarScreen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.planto.ui.screens.UiEffect
-import org.koin.androidx.compose.koinViewModel
-
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.planto.ui.navigation.NavDest
+import com.planto.ui.screens.UiEffect
 import com.planto.ui.screens.calendarScreen.state.CalendarUiEvent
 import com.planto.ui.screens.calendarScreen.state.CalendarViewModel
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun CalendarRoute(
-	onNavigate: (String) -> Unit,
+	onNavigate: (NavDest) -> Unit,
 	onShowSnackbar: (UiEffect.ShowSnackbar) -> Unit,
 	popBackStack: () -> Unit,
 	modifier: Modifier = Modifier,
@@ -30,7 +30,7 @@ fun CalendarRoute(
 	LaunchedEffect(Unit) {
 		viewModel.uiEffect.collect { effect ->
 			when (effect) {
-				is UiEffect.Navigate -> onNavigate(effect.destination.toStringRoute())
+				is UiEffect.Navigate -> onNavigate(effect.destination)
 				is UiEffect.ShowSnackbar -> onShowSnackbar(effect)
 				is UiEffect.PopBackStack -> popBackStack()
 			}

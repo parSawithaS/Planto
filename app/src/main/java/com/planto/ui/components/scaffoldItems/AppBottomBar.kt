@@ -1,4 +1,4 @@
-package com.planto.ui.components
+package com.planto.ui.components.scaffoldItems
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,9 +24,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
 import com.planto.ui.navigation.NavDest
+import com.planto.ui.theme.PlantoTheme
 
 @Composable
 fun AppBottomBar(
@@ -34,7 +36,7 @@ fun AppBottomBar(
 	onDestinationSelected: (NavDest) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
-	val bottomBarDests = listOf(NavDest.AllTasks, NavDest.Calendar, NavDest.Settings)
+	val bottomBarDests = listOf(NavDest.Home, NavDest.Calendar, NavDest.Settings)
 
 	Surface(
 		modifier = modifier.fillMaxWidth(),
@@ -78,16 +80,17 @@ private fun AppBottomBarItem(
 	}
 
 	val icon: ImageVector = when (destination) {
-		NavDest.AllTasks -> Icons.Filled.Home
+		NavDest.Home -> Icons.Filled.Home
 		NavDest.Calendar -> Icons.Outlined.CalendarMonth
 		NavDest.Settings -> Icons.Outlined.Settings
 		else -> return
 	}
 
 	val labelRes = when (destination) {
-		NavDest.AllTasks -> R.string.home
+		NavDest.Home -> R.string.home
 		NavDest.Calendar -> R.string.calendar
 		NavDest.Settings -> R.string.settings
+		else -> R.string.home
 	}
 
 	Column(
@@ -107,6 +110,17 @@ private fun AppBottomBarItem(
 			text = stringResource(labelRes),
 			style = MaterialTheme.typography.labelSmall,
 			color = contentColor,
+		)
+	}
+}
+
+@Preview
+@Composable
+private fun AppBottomBarPreview() {
+	PlantoTheme {
+		AppBottomBar(
+			selectedDestination = NavDest.Home,
+			onDestinationSelected = {}
 		)
 	}
 }

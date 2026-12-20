@@ -13,17 +13,7 @@ import com.planto.ui.model.task.TaskUiModel
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
-fun List<TaskSectionUiModel>.getSortOption(type: TaskSectionType) : SortOption = firstOrNull { it.type == type }?.sortOption ?: type.defaultSortOption()
+fun List<TaskSectionUiModel>.getSortOption(type: TaskSectionType) : SortOption = type.defaultSortOption()
 
 fun <T>T.isNull() :Boolean = this == null
 fun <T>T.isNotNull() :Boolean = this != null
-
-fun List<TaskSectionUiModel>.updateTasks(
-	doing: List<TaskUiModel>,
-	completed: List<TaskUiModel>
-) = map { section ->
-	when (section.type) {
-		Doing -> section.copy(tasks = doing)
-		Completed -> section.copy(tasks = completed)
-	}
-}

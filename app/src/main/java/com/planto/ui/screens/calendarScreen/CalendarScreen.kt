@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarToday
@@ -29,8 +28,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
 import com.planto.ui.components.SectionSpacing
-import com.planto.ui.components.TaskItem
-import com.planto.ui.components.TaskSectionHeader
+import com.planto.ui.components.task.ConcretedTaskSection
+import com.planto.ui.components.task.EmptyTaskState
+import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.model.task.TaskSectionUiModel
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.screens.calendarScreen.state.CalendarUiEvent
@@ -50,69 +50,70 @@ fun CalendarScreen(
 	onEvent: (CalendarUiEvent) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
+	val totalTasks = state.sections.sumOf { it.tasks.size }
+
 	LazyColumn(
 		modifier = modifier
 			.fillMaxSize()
 			.padding(12.dp)
 	) {
+		item(key = "calendar_content") {
+			CalendarContent(
+				onDateChange = {
+					onEvent(CalendarUiEvent.DateSelected(it.toSimpleDate()))
+				}, modifier = Modifier.animateItem()
+			)
+		}
 
-			item(key = "calendar_content") {
-				CalendarContent(
-					onDateChange = {
-						onEvent(CalendarUiEvent.DateSelected(it.toSimpleDate()))
-					}, modifier = Modifier.animateItem())
-			}
+		item { Spacer(Modifier.height(SectionSpacing)) }
 
-			item { Spacer(Modifier.height(SectionSpacing)) }
+		item(key = "day_info_card") {
+			DayInfoHeader(
+				selectedDate = state.selectedDate,
+				sections = state.sections,
+				onEvent = onEvent,
+				modifier = Modifier
+					.padding(horizontal = 8.dp)
+					.animateItem()
+			)
+		}
 
-			item(key = "day_info_card") {
-				DayInfoHeader(
-					selectedDate = state.selectedDate,
-					sections = state.sections,
-					onEvent = onEvent,
-					modifier = Modifier.padding(horizontal = 8.dp).animateItem()
+		item { Spacer(Modifier.height(SectionSpacing)) }
+
+		if (totalTasks < 1) {
+			item(key = "no_tasks") {
+				EmptyTaskState(
+					onAddTaskClick = { onEvent(CalendarUiEvent.AddTaskClicked(true)) },
+					modifier = Modifier.animateItem()
 				)
 			}
-
+		} else {
 			state.sections.forEach { section ->
-				item { Spacer(Modifier.height(SectionSpacing)) }
-
-				item(key = "section_${section.type}") {
-					TaskSectionHeader(
-						section = section,
-						tasksSize = section.tasks.size,
-						onToggle = { onEvent(CalendarUiEvent.SectionToggled(section.type)) },
-						modifier = Modifier.animateItem(),
-					)
-				}
-
-				if (section.isExpanded) {
-					items(
-						items = section.tasks, key = { "task_${it.id}" },
-					) { task ->
-						TaskItem(
-							task = task,
-							onCompletionToggle = {
-								onEvent(CalendarUiEvent.TaskCompletionToggled(task.id))
-							},
-							onStarToggle = { onEvent(CalendarUiEvent.TaskStarToggled(task.id)) },
-							onOptionClicked = {
-								onEvent(
-									CalendarUiEvent.TaskOptionClicked(
-										true, task.id
-									)
-								)
-							},
-							onClick = { onEvent(CalendarUiEvent.TaskClicked(task.id)) },
-							modifier = Modifier.padding(top = 4.dp).animateItem(),
+				if (section.tasks.isNotEmpty()) {
+					item(key = "section_${section.type}") {
+						val sectionTitle = when (section.type) {
+							TaskSectionType.Doing -> stringResource(R.string.active)
+							TaskSectionType.Completed -> stringResource(R.string.completed)
+							else -> section.title
+						}
+						ConcretedTaskSection(
+							section = section.copy(title = sectionTitle),
+							onToggle = { onEvent(CalendarUiEvent.SectionToggled(it.type)) },
+							onHeaderOptionClicked = {},
+							onCompletionToggle = { id -> onEvent(CalendarUiEvent.TaskCompletionToggled(id)) },
+							onStarToggle = { id -> onEvent(CalendarUiEvent.TaskStarToggled(id)) },
+							onOptionClicked = { id -> onEvent(CalendarUiEvent.TaskOptionClicked(true, id)) },
+							onTaskClick = { id -> onEvent(CalendarUiEvent.TaskClicked(id)) },
+							sectionModifier = Modifier.animateItem(),
+							taskModifier = Modifier.animateItem(),
 							showFullDateMeta = true
 						)
 					}
-
+					item { Spacer(Modifier.height(8.dp)) }
 				}
 			}
-
 		}
+	}
 }
 
 @Composable
@@ -143,7 +144,6 @@ private fun CalendarContent(
 	}
 }
 
-
 @Composable
 private fun DayInfoHeader(
 	selectedDate: SimpleDate,
@@ -151,13 +151,7 @@ private fun DayInfoHeader(
 	onEvent: (CalendarUiEvent) -> Unit,
 	modifier: Modifier = Modifier
 ) {
-	val tasksSize = sections.let {
-		var size = 0
-		sections.forEach {
-			size += it.tasks.size
-		}
-		size
-	}
+	val tasksSize = sections.sumOf { it.tasks.size }
 
 	Row(
 		modifier = modifier.fillMaxWidth(),
@@ -175,7 +169,8 @@ private fun DayInfoHeader(
 				modifier = Modifier.size(20.dp)
 			)
 			Text(
-				text = selectedDate.toDisplayString(DateDisplayFormat.COMPACT,
+				text = selectedDate.toDisplayString(
+					DateDisplayFormat.COMPACT,
 					includeTime = false,
 					lowerRelatives = false
 				),
@@ -192,81 +187,7 @@ private fun DayInfoHeader(
 			color = MaterialTheme.colorScheme.onSurfaceVariant
 		)
 	}
-
-
-//	Card(
-//		modifier = modifier
-//			.fillMaxWidth()
-//			.padding(horizontal = 12.dp), shape = RoundedCornerShape(
-//			topStart = 24.dp, topEnd = 24.dp
-//		), colors = CardDefaults.cardColors(
-//			containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-//		)
-//	) {
-//		Column(
-//			modifier = Modifier
-//				.fillMaxSize()
-//				.padding(16.dp)
-//		) {
-//
-//			Spacer(Modifier.height(12.dp))
-//
-//			LazyColumn(
-//				modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)
-//			) {
-//				sections.forEachIndexed { index, section ->
-//					if (index > 0) {
-//						item(key = "gap_${section.type}") {
-//							Spacer(modifier = Modifier.height(SectionSpacing))
-//						}
-//					}
-//
-//					item(key = "section_${section.type}") {
-//						TaskSectionHeader(
-//							section = section,
-//							tasksSize = section.tasks.size,
-//							onToggle = { onEvent(CalendarUiEvent.SectionToggled(section.type)) },
-//							modifier = Modifier
-//								.animateItem(),
-//						)
-//					}
-//
-//					item { Spacer(Modifier.height(4.dp)) }
-//
-//					if (section.isExpanded) {
-//						items(
-//							items = section.tasks, key = { "task_${it.id}" },
-//						) { task ->
-//							TaskItem(
-//								task = task,
-//								onCompletionToggle = {
-//									onEvent(CalendarUiEvent.TaskCompletionToggled(task.id))
-//								},
-//								onStarToggle = { onEvent(CalendarUiEvent.TaskStarToggled(task.id)) },
-//								onOptionClicked = {
-//									onEvent(
-//										CalendarUiEvent.TaskOptionClicked(
-//											true, task.id
-//										)
-//									)
-//								},
-//								onClick = { onEvent(CalendarUiEvent.TaskClicked(task.id)) },
-//								modifier = Modifier
-//									.padding(
-//										vertical = ItemsVerticalPadding
-//									)
-//									.animateItem()
-//							)
-//						}
-//
-//					}
-//				}
-//			}
-//
-//		}
-//	}
 }
-
 
 @Preview(showBackground = true, showSystemUi = true, uiMode = UI_MODE_NIGHT_YES)
 @Composable

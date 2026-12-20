@@ -6,6 +6,7 @@ import android.annotation.SuppressLint
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,16 +17,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Clear
+import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBar
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -41,23 +46,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
-import com.planto.ui.components.CategoryFilterRow
-import com.planto.ui.components.ItemsVerticalPadding
 import com.planto.ui.components.ScreenHorizontalPadding
-import com.planto.ui.components.SectionSpacing
-import com.planto.ui.components.TaskItem
-import com.planto.ui.components.TaskSectionHeader
+import com.planto.ui.components.scaffoldItems.AddFab
+import com.planto.ui.components.task.EmptyTaskState
+import com.planto.ui.model.CategoryUiModel
+import com.planto.ui.model.task.TaskDateFilter
+import com.planto.ui.model.task.TaskSectionType
+import com.planto.ui.screens.allTasks.filter.CategoryFilterRow
+import com.planto.ui.screens.allTasks.filter.TaskDateFilterSelector
+import com.planto.ui.screens.allTasks.filter.TaskStatusSelector
 import com.planto.ui.screens.allTasks.state.AllTasksUiEvent
 import com.planto.ui.screens.allTasks.state.AllTasksUiState
+import com.planto.ui.theme.PlantoTheme
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
-
-// ------ AllTasks Screen Composable ------
 
 @SuppressLint("LocalContextGetResourceValueCall")
 @Composable
@@ -66,102 +77,304 @@ fun AllTasksScreen(
 	onEvent: (AllTasksUiEvent) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
-	LazyColumn(
-		modifier = modifier.fillMaxSize(),
-		contentPadding = PaddingValues(
-			top = 12.dp, bottom = 88.dp
-		)
-	) {
-		item(key = "header") {
-			AllTasksHeader(
-				totalTaskCount = state.totalTaskCount,
-				completedTaskCount = state.completedTaskCount,
-				searchVisibility = state.searchVisibilityState,
-				searchText = state.searchText,
-				onSearchClick = { onEvent(AllTasksUiEvent.SearchClicked(it)) },
-				onSearchTextChanged = { onEvent(AllTasksUiEvent.SearchTextChanged(it)) },
-				onArchiveClick = { onEvent(AllTasksUiEvent.ArchivedClicked) },
-				modifier = Modifier.padding(horizontal = ScreenHorizontalPadding),
-			)
-		}
-
-		item { Spacer(Modifier.height(20.dp)) }
-
-		item(key = "categories") {
-			CategoryFilterRow(
-				Modifier.padding(start = ScreenHorizontalPadding),
-				state.categories,
-				state.selectedCategoryId,
-				true,
-				{
-					onEvent(AllTasksUiEvent.CategorySelected(it))
-				},
-				{ onEvent(AllTasksUiEvent.AddCategoryClicked(true)) })
-		}
-
-		item { Spacer(Modifier.height(24.dp)) }
-
-		state.sections.forEachIndexed { index, section ->
-			if (index > 0) {
-				item(key = "gap_${section.type}") {
-					Spacer(modifier = Modifier.height(SectionSpacing))
-				}
-			}
-
-			item(key = "section_${section.type}") {
-				TaskSectionHeader(
-					section = section,
-					tasksSize = section.tasks.size,
-					onToggle = { onEvent(AllTasksUiEvent.SectionToggled(section.type)) },
-					modifier = Modifier
-						.padding(horizontal = ScreenHorizontalPadding)
-						.animateItem(),
+	Box(modifier = modifier.fillMaxSize()) {
+		LazyColumn(
+			modifier = Modifier.fillMaxSize(),
+			contentPadding = PaddingValues(top = 12.dp, bottom = 88.dp)
+		) {
+			// 9.1 Header
+			item(key = "header") {
+				AllTasksHeader(
+					totalTaskCount = state.totalTaskCount,
+					searchVisibility = state.searchVisibilityState,
+					searchText = state.filters.searchText,
+					onBackClick = { onEvent(AllTasksUiEvent.PopBackStack) },
+					onSearchClick = { onEvent(AllTasksUiEvent.SearchClicked(it)) },
+					onSearchTextChanged = { onEvent(AllTasksUiEvent.SearchTextChanged(it)) },
+					onSortClick = { onEvent(AllTasksUiEvent.SortOptionClicked(true)) },
+					modifier = Modifier.padding(horizontal = ScreenHorizontalPadding)
 				)
 			}
 
-			item { Spacer(Modifier.height(4.dp)) }
+			item { Spacer(Modifier.height(16.dp)) }
 
-			if (section.isExpanded) {
-				items(
-					items = section.tasks, key = { "task_${it.id}" },
-				) { task ->
-					TaskItem(
-						task = task,
-						onCompletionToggle = {
-							onEvent(AllTasksUiEvent.TaskCompletionToggled(task.id))
-						},
-						onStarToggle = { onEvent(AllTasksUiEvent.TaskStarToggled(task.id)) },
-						onOptionClicked = {
-							onEvent(
-								AllTasksUiEvent.TaskOptionClicked(
-									true, task.id
-								)
-							)
-						},
-						onClick = { onEvent(AllTasksUiEvent.TaskClicked(task.id)) },
+			// 9.2 A. Status Segmented Control
+			item(key = "status_selector") {
+				TaskStatusSelector(
+					selectedStatus = state.filters.selectedStatus,
+					onStatusSelected = { onEvent(AllTasksUiEvent.StatusSelected(it)) },
+					activeCount = state.activeTaskCount,
+					completedCount = state.completedTaskCount,
+					modifier = Modifier.padding(horizontal = ScreenHorizontalPadding)
+				)
+			}
+
+			item { Spacer(Modifier.height(12.dp)) }
+
+			// 9.2 B. Due Date FilterChips
+			item(key = "date_filters") {
+				TaskDateFilterSelector(
+					selectedStatus = state.filters.selectedStatus,
+					selectedFilter = state.filters.selectedDateFilter,
+					onFilterSelected = { onEvent(AllTasksUiEvent.DateFilterSelected(it)) },
+					modifier = Modifier.padding(start = ScreenHorizontalPadding)
+				)
+			}
+
+			item { Spacer(Modifier.height(12.dp)) }
+
+			// 9.2 C. Category Selector
+			item(key = "category_filters") {
+				CategoryFilterRow(
+					modifier = Modifier.padding(start = ScreenHorizontalPadding),
+					categories = state.categories,
+					selectedCategoryId = state.filters.selectedCategoryId,
+					includeAddCategoryChip = true,
+					onCategorySelected = { onEvent(AllTasksUiEvent.CategorySelected(it)) },
+					onAddCategoryClicked = { onEvent(AllTasksUiEvent.AddCategoryClicked(true)) }
+				)
+			}
+
+			item { Spacer(Modifier.height(16.dp)) }
+
+			val isCategoryFiltered =
+				state.filters.selectedCategoryId != null && state.filters.selectedCategoryId != CategoryUiModel.ALL_ID
+			val isDateFiltered = state.filters.selectedDateFilter != TaskDateFilter.AllDates
+			val isSearchFiltered =
+				state.filters.searchText.isNotBlank() && state.searchVisibilityState
+			val isAnyFilterSet = isCategoryFiltered || isDateFiltered || isSearchFiltered
+
+			if (isAnyFilterSet) {
+				item(key = "clear_filters_top_button") {
+					Row(
 						modifier = Modifier
-							.padding(
-								horizontal = ScreenHorizontalPadding,
-								vertical = ItemsVerticalPadding
+							.fillMaxWidth()
+							.padding(horizontal = ScreenHorizontalPadding),
+						horizontalArrangement = Arrangement.Start
+					) {
+						Text(
+							text = stringResource(R.string.clear_filters),
+							style = MaterialTheme.typography.bodyMedium,
+							color = MaterialTheme.colorScheme.primary,
+							textDecoration = TextDecoration.Underline,
+							fontWeight = FontWeight.Medium,
+							modifier = Modifier
+								.clickable { onEvent(AllTasksUiEvent.ClearFiltersClicked) }
+								.padding(4.dp)
+						)
+					}
+					Spacer(Modifier.height(8.dp))
+				}
+			} else {
+				item { Spacer(Modifier.height(4.dp)) }
+			}
+
+			val selectedCategory =
+				state.categories.find { it.id == state.filters.selectedCategoryId }
+
+			// 9.4 Task List
+			if (state.filters.selectedDateFilter == TaskDateFilter.AllDates) {
+				// Chronological Grouped Sections
+				var anyTaskInGroups = false
+				state.groupedActiveSections.forEach { section ->
+					if (section.tasks.isNotEmpty()) {
+						anyTaskInGroups = true
+						item(key = "group_header_${section.type}") {
+							val titleRes = when (section.type) {
+								TaskSectionType.Overdue -> R.string.overdue
+								TaskSectionType.Today -> R.string.today
+								TaskSectionType.Upcoming -> R.string.upcoming
+								TaskSectionType.Past -> R.string.past
+								TaskSectionType.NoDate -> R.string.no_date
+								else -> null
+							}
+							val sectionTitle =
+								if (titleRes != null) stringResource(titleRes) else section.title
+							val df = when (section.type) {
+								TaskSectionType.Overdue -> TaskDateFilter.Overdue
+								TaskSectionType.Today -> TaskDateFilter.Today
+								TaskSectionType.Upcoming -> TaskDateFilter.Upcoming
+								TaskSectionType.Past -> TaskDateFilter.Past
+								TaskSectionType.NoDate -> TaskDateFilter.NoDate
+								else -> TaskDateFilter.AllDates
+							}
+							com.planto.ui.components.task.ConcretedTaskSection(
+								section = section.copy(title = sectionTitle),
+								onToggle = { onEvent(AllTasksUiEvent.DateSectionToggled(df)) },
+								onHeaderOptionClicked = {},
+								onCompletionToggle = { id ->
+									onEvent(
+										AllTasksUiEvent.TaskCompletionToggled(
+											id
+										)
+									)
+								},
+								onStarToggle = { id -> onEvent(AllTasksUiEvent.TaskStarToggled(id)) },
+								onOptionClicked = { id ->
+									onEvent(
+										AllTasksUiEvent.TaskOptionClicked(
+											true,
+											id
+										)
+									)
+								},
+								onTaskClick = { id -> onEvent(AllTasksUiEvent.TaskClicked(id)) },
+								sectionModifier = Modifier
+									.padding(horizontal = ScreenHorizontalPadding)
+									.animateItem(),
+								taskModifier = Modifier.animateItem(),
+								selectedCategory = selectedCategory
 							)
-							.animateItem()
-					)
+						}
+
+						item { Spacer(Modifier.height(8.dp)) }
+					}
 				}
 
+				if (!anyTaskInGroups) {
+					item(key = "all_grouped_empty") {
+						if (isAnyFilterSet) {
+							EmptyTaskState(
+								title = stringResource(R.string.no_tasks_title_with_filters),
+								subtitle = stringResource(R.string.no_tasks_subtitle_with_filters_add_false),
+								onClearFiltersClick = { onEvent(AllTasksUiEvent.ClearFiltersClicked) },
+								onAddTaskClick = null,
+								modifier = Modifier
+									.padding(horizontal = ScreenHorizontalPadding)
+									.animateItem()
+							)
+						} else if (state.filters.selectedStatus == TaskSectionType.Completed) {
+							EmptyTaskState(
+								title = stringResource(R.string.no_completed_tasks_title),
+								subtitle = stringResource(R.string.no_completed_tasks_subtitle),
+								onClearFiltersClick = null,
+								onAddTaskClick = null,
+								modifier = Modifier
+									.padding(horizontal = ScreenHorizontalPadding)
+									.animateItem()
+							)
+						} else {
+							EmptyTaskState(
+								title = stringResource(R.string.no_tasks_title_without_filters),
+								subtitle = stringResource(R.string.no_tasks_subtitle_without_filters_add_true),
+								onAddTaskClick = { onEvent(AllTasksUiEvent.AddTaskClicked(true)) },
+								onClearFiltersClick = null,
+								modifier = Modifier
+									.padding(horizontal = ScreenHorizontalPadding)
+									.animateItem()
+							)
+						}
+					}
+				}
+			} else {
+				// Flat Filtered Task List
+				if (state.filteredTasks.isEmpty()) {
+					item(key = "filtered_empty") {
+						if (isAnyFilterSet) {
+							EmptyTaskState(
+								title = stringResource(R.string.no_tasks_title_with_filters),
+								subtitle = stringResource(R.string.no_tasks_subtitle_with_filters_add_false),
+								onClearFiltersClick = { onEvent(AllTasksUiEvent.ClearFiltersClicked) },
+								onAddTaskClick = null,
+								modifier = Modifier
+									.padding(horizontal = ScreenHorizontalPadding)
+									.animateItem()
+							)
+						} else if (state.filters.selectedStatus == TaskSectionType.Completed) {
+							EmptyTaskState(
+								title = stringResource(R.string.no_completed_tasks_title),
+								subtitle = stringResource(R.string.no_completed_tasks_subtitle),
+								onClearFiltersClick = null,
+								onAddTaskClick = null,
+								modifier = Modifier
+									.padding(horizontal = ScreenHorizontalPadding)
+									.animateItem()
+							)
+						} else {
+							EmptyTaskState(
+								title = stringResource(R.string.no_tasks_title_without_filters),
+								subtitle = stringResource(R.string.no_tasks_subtitle_without_filters_add_true),
+								onAddTaskClick = { onEvent(AllTasksUiEvent.AddTaskClicked(true)) },
+								onClearFiltersClick = null,
+								modifier = Modifier
+									.padding(horizontal = ScreenHorizontalPadding)
+									.animateItem()
+							)
+						}
+					}
+				} else {
+					item(key = "filtered_section") {
+						val sectionType = when (state.filters.selectedDateFilter) {
+							TaskDateFilter.Overdue -> TaskSectionType.Overdue
+							TaskDateFilter.Today -> TaskSectionType.Today
+							TaskDateFilter.Upcoming -> TaskSectionType.Upcoming
+							TaskDateFilter.Past -> TaskSectionType.Past
+							TaskDateFilter.NoDate -> TaskSectionType.NoDate
+							else -> state.filters.selectedStatus
+						}
+						val sectionTitle =
+							if (state.filters.selectedDateFilter != TaskDateFilter.AllDates) {
+								stringResource(state.filters.selectedDateFilter.getLabelRes())
+							} else when (state.filters.selectedStatus) {
+								TaskSectionType.Doing -> stringResource(R.string.active)
+								TaskSectionType.Completed -> stringResource(R.string.completed)
+								else -> stringResource(R.string.all_tasks)
+							}
+						val filteredSection = com.planto.ui.model.task.TaskSectionUiModel(
+							tasks = state.filteredTasks,
+							type = sectionType,
+							title = sectionTitle
+						)
+						com.planto.ui.components.task.ConcretedTaskSection(
+							section = filteredSection,
+							onToggle = {},
+							onHeaderOptionClicked = {},
+							onCompletionToggle = { id ->
+								onEvent(
+									AllTasksUiEvent.TaskCompletionToggled(
+										id
+									)
+								)
+							},
+							onStarToggle = { id -> onEvent(AllTasksUiEvent.TaskStarToggled(id)) },
+							onOptionClicked = { id ->
+								onEvent(
+									AllTasksUiEvent.TaskOptionClicked(
+										true,
+										id
+									)
+								)
+							},
+							onTaskClick = { id -> onEvent(AllTasksUiEvent.TaskClicked(id)) },
+							sectionModifier = Modifier
+								.padding(horizontal = ScreenHorizontalPadding)
+								.animateItem(),
+							taskModifier = Modifier.animateItem(),
+							selectedCategory = selectedCategory
+						)
+					}
+				}
 			}
 		}
+
+		AddFab(
+			onClick = { onEvent(AllTasksUiEvent.AddTaskClicked(true)) },
+			modifier = Modifier
+				.align(Alignment.BottomEnd)
+				.padding(bottom = 24.dp, end = 20.dp)
+		)
 	}
 }
 
 @Composable
 fun AllTasksHeader(
 	totalTaskCount: Int,
-	completedTaskCount: Int,
 	searchVisibility: Boolean,
 	searchText: String,
+	onBackClick: () -> Unit,
 	onSearchClick: (Boolean) -> Unit,
 	onSearchTextChanged: (String) -> Unit,
-	onArchiveClick: (Boolean) -> Unit,
+	onSortClick: () -> Unit,
 	modifier: Modifier = Modifier,
 ) {
 	val searchFocusRequester = remember { FocusRequester() }
@@ -190,50 +403,62 @@ fun AllTasksHeader(
 		horizontalArrangement = Arrangement.SpaceBetween
 	) {
 		AnimatedVisibility(!searchVisibility) {
-			Column(modifier = Modifier.weight(1f)) {
-				Text(
-					text = stringResource(R.string.app_name),
-					style = MaterialTheme.typography.headlineMedium,
-					color = MaterialTheme.colorScheme.onBackground,
-				)
-
-				Spacer(Modifier.height(6.dp))
-
-				Text(
-					text = stringResource(
-						R.string.tasks_summary,
-						totalTaskCount,
-						completedTaskCount,
-					),
-					style = MaterialTheme.typography.bodyMedium,
-					color = MaterialTheme.colorScheme.onSurfaceVariant,
-				)
+			Row(
+				verticalAlignment = Alignment.CenterVertically,
+				modifier = Modifier.weight(1f)
+			) {
+				IconButton(onClick = onBackClick) {
+					Icon(
+						imageVector = Icons.AutoMirrored.Default.ArrowBack,
+						contentDescription = null,
+						tint = MaterialTheme.colorScheme.onSurface
+					)
+				}
+				Column(modifier = Modifier.padding(start = 4.dp)) {
+					Text(
+						text = stringResource(R.string.all_tasks),
+						style = MaterialTheme.typography.titleLarge,
+						color = MaterialTheme.colorScheme.onBackground,
+						fontWeight = FontWeight.SemiBold
+					)
+					Spacer(Modifier.height(2.dp))
+					Text(
+						text = stringResource(
+							R.string.tasks_summary,
+							totalTaskCount
+						),
+						style = MaterialTheme.typography.bodySmall,
+						color = MaterialTheme.colorScheme.onSurfaceVariant,
+					)
+				}
 			}
 		}
+
 		AnimatedVisibility(searchVisibility, modifier = Modifier.weight(1f)) {
 			SearchBar(
 				rememberSearchBarState(),
 				{
 					TextField(
 						searchText, { onSearchTextChanged(it) }, leadingIcon = {
-						Icon(Icons.Outlined.Search, null, Modifier.size(20.dp))
-					}, trailingIcon = {
-						Icon(
-							Icons.Outlined.Clear,
-							null,
-							Modifier
-								.size(20.dp)
-								.clickable { onSearchClick(false) })
-					}, modifier = Modifier
+							Icon(Icons.Outlined.Search, null, Modifier.size(20.dp))
+						}, trailingIcon = {
+							Icon(
+								Icons.Outlined.Clear,
+								null,
+								Modifier
+									.size(20.dp)
+									.clickable { onSearchClick(false) })
+						}, modifier = Modifier
 							.focusRequester(searchFocusRequester)
 							.onFocusChanged {
 								searchFocus = it.isFocused
 							}, label = {
-						Text(stringResource(R.string.search_task))
-					})
+							Text(stringResource(R.string.search_task))
+						})
 				},
 			)
 		}
+
 		AnimatedVisibility(!searchVisibility) {
 			Row(verticalAlignment = Alignment.CenterVertically) {
 				IconButton(onClick = { onSearchClick(true) }) {
@@ -243,14 +468,93 @@ fun AllTasksHeader(
 						tint = MaterialTheme.colorScheme.onSurface,
 					)
 				}
-				IconButton(onClick = { onArchiveClick(true) }) {
+				IconButton(onClick = onSortClick) {
 					Icon(
-						imageVector = Icons.Outlined.Archive,
-						contentDescription = null,
+						imageVector = Icons.Outlined.FilterList,
+						contentDescription = stringResource(R.string.sort),
 						tint = MaterialTheme.colorScheme.onSurface,
 					)
 				}
 			}
 		}
+	}
+}
+
+@Composable
+fun GroupSectionHeader(
+	dateFilter: TaskDateFilter,
+	tasksSize: Int,
+	isExpanded: Boolean,
+	onToggle: () -> Unit,
+	modifier: Modifier = Modifier
+) {
+	val titleRes = when (dateFilter) {
+		TaskDateFilter.AllDates -> R.string.all_dates
+		TaskDateFilter.Overdue -> R.string.overdue
+		TaskDateFilter.Today -> R.string.today
+		TaskDateFilter.Upcoming -> R.string.upcoming
+		TaskDateFilter.Past -> R.string.past
+		TaskDateFilter.NoDate -> R.string.no_date
+	}
+
+	val isOverdue = dateFilter == TaskDateFilter.Overdue
+	val containerColor =
+		if (isOverdue) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh
+	val textColor =
+		if (isOverdue) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface
+
+	Surface(
+		onClick = onToggle,
+		modifier = modifier.fillMaxWidth(),
+		shape = RoundedCornerShape(16.dp),
+		color = containerColor,
+	) {
+		Row(
+			modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+			verticalAlignment = Alignment.CenterVertically,
+			horizontalArrangement = Arrangement.SpaceBetween
+		) {
+			Text(
+				text = stringResource(titleRes),
+				style = MaterialTheme.typography.titleMedium,
+				color = textColor,
+				fontWeight = FontWeight.SemiBold
+			)
+
+			Row(verticalAlignment = Alignment.CenterVertically) {
+				Text(
+					text = pluralStringResource(
+						R.plurals.section_task_count,
+						tasksSize,
+						tasksSize,
+					),
+					style = MaterialTheme.typography.bodyMedium,
+					color = textColor.copy(alpha = 0.8f),
+				)
+
+				Spacer(Modifier.height(4.dp))
+
+				Icon(
+					imageVector = if (isExpanded) {
+						Icons.Outlined.KeyboardArrowUp
+					} else {
+						Icons.Outlined.KeyboardArrowDown
+					},
+					contentDescription = null,
+					tint = textColor
+				)
+			}
+		}
+	}
+}
+
+@Preview
+@Composable
+private fun AllTasksScreenPreview() {
+	PlantoTheme {
+		AllTasksScreen(
+			state = AllTasksUiState(),
+			onEvent = {}
+		)
 	}
 }

@@ -1,4 +1,4 @@
-package com.planto.ui.components
+package com.planto.ui.components.scaffoldItems
 
 import android.annotation.SuppressLint
 import androidx.compose.material3.SnackbarDuration
@@ -6,10 +6,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.planto.R
 import com.planto.ui.model.SnackbarType.TaskAdded
@@ -18,8 +15,6 @@ import com.planto.ui.model.SnackbarType.TaskDeleted
 import com.planto.ui.model.SnackbarType.TaskUnarchived
 import com.planto.ui.screens.UiEffect
 import com.planto.utils.isNotNull
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 
 @SuppressLint("LocalContextGetResourceValueCall")
 @Composable

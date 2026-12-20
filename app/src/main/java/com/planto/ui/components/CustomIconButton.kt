@@ -16,6 +16,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
+import com.planto.ui.theme.PlantoTheme
 import com.planto.ui.screens.allTasks.state.AllTasksUiEvent
 
 @Composable
@@ -37,4 +39,15 @@ fun CustomIconButton(
 			.padding(clickableArea),
 		tint = tint
 	)
+}
+
+@Preview
+@Composable
+private fun CustomIconButtonPreview() {
+	PlantoTheme {
+		CustomIconButton(
+			imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+			onClick = {}
+		)
+	}
 }

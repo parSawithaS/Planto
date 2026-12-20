@@ -1,7 +1,8 @@
 package com.planto.di
 
-import com.planto.ui.screens.calendarScreen.state.CalendarViewModel
 import com.planto.ui.screens.allTasks.state.AllTasksViewModel
+import com.planto.ui.screens.calendarScreen.state.CalendarViewModel
+import com.planto.ui.screens.homeScreen.state.HomeViewModel
 import com.planto.ui.screens.taskScreen.state.TaskDetailViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
@@ -9,6 +10,7 @@ import org.koin.dsl.module
 
 val PlantoUiModules : () -> Module = {
 	module {
+		viewModel { HomeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 		viewModel {
 			CalendarViewModel(
 				get(), get(), get(), get(), get(), get(), get(), get(), get()

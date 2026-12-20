@@ -1,4 +1,4 @@
-package com.planto.ui.components
+package com.planto.ui.components.task
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -18,18 +18,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.planto.ui.animation.rememberAnimatedColor
 import com.planto.ui.animation.rememberCheckBoxScale
 import com.planto.ui.animation.taskCheckEnterTransition
 import com.planto.ui.animation.taskCheckExitTransition
-import com.planto.ui.theme.PlantoTheme
 
 @Composable
 fun TaskCheckBox(
-	size: Dp = 22.dp,
+	size: Dp = 20.dp,
 	shape: RoundedCornerShape = RoundedCornerShape(100),
 	toggle: Boolean,
 	onToggle: () -> Unit
@@ -63,13 +61,5 @@ fun TaskCheckBox(
 				MaterialTheme.colorScheme.onSurfaceVariant
 			)
 		}
-	}
-}
-
-@Preview
-@Composable
-private fun TaskCheckBoxPreview() {
-	PlantoTheme {
-		TaskCheckBox(toggle = true, onToggle = {})
 	}
 }

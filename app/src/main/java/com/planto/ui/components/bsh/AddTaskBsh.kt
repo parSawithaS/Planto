@@ -39,10 +39,9 @@ import com.planto.ui.components.dialog.DatePickerDialog
 import com.planto.ui.components.dialog.TimePickerDialog
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskUiModel
-import com.planto.ui.components.CategoryFilterRow
+import com.planto.ui.screens.allTasks.filter.CategoryFilterRow
 import com.planto.ui.theme.PlantoTheme
 import com.planto.utils.date.SimpleDate
-import com.planto.utils.debugLog
 import com.planto.utils.isNotNull
 
 @Composable
@@ -56,7 +55,11 @@ fun AddTaskBottomSheet(
 	var taskName by remember { mutableStateOf("") }
 	var taskDescription by remember { mutableStateOf("") }
 	var taskDate by remember { mutableStateOf(date) }
-	var taskCategoryId by remember(selectedCategoryId) { mutableStateOf<Int?>(selectedCategoryId ?: CategoryUiModel.ALL_ID) }
+	var taskCategoryId by remember(selectedCategoryId) {
+		mutableStateOf<Int?>(
+			selectedCategoryId ?: CategoryUiModel.ALL_ID
+		)
+	}
 	var showDatePickerDialog by remember { mutableStateOf(false) }
 	var showTimePickerDialog by remember { mutableStateOf(false) }
 	var errorState by remember { mutableStateOf(false) }
@@ -73,9 +76,13 @@ fun AddTaskBottomSheet(
 		showTimePickerDialog = false
 	}
 
-	Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp).verticalScroll(
-		rememberScrollState()
-	)) {
+	Column(
+		modifier = Modifier
+			.padding(start = 16.dp, end = 16.dp)
+			.verticalScroll(
+				rememberScrollState()
+			)
+	) {
 		Text(stringResource(R.string.new_task), style = MaterialTheme.typography.titleLarge)
 
 		Spacer(modifier = Modifier.height(16.dp))
@@ -84,16 +91,17 @@ fun AddTaskBottomSheet(
 			value = taskName,
 			onValueChange = {
 				taskName = it
-				errorState = taskName.isEmpty() },
+				errorState = taskName.isEmpty()
+			},
 			modifier = Modifier.fillMaxWidth(),
 			textStyle = MaterialTheme.typography.bodyLarge,
 			label = { Text(stringResource(R.string.new_task_name)) },
 			isError = errorState,
-			supportingText ={
+			supportingText = {
 				if (errorState)
 					Text(stringResource(R.string.this_field_is_necessary))
 			}
-			)
+		)
 
 		OutlinedTextField(
 			value = taskDescription,
@@ -200,9 +208,11 @@ fun AddTaskBottomSheet(
 
 		Text(stringResource(R.string.category))
 		Spacer(modifier = Modifier.height(8.dp))
-		CategoryFilterRow(categories = categories, selectedCategoryId = taskCategoryId,
+		CategoryFilterRow(
+			categories = categories, selectedCategoryId = taskCategoryId,
 			onCategorySelected = { taskCategoryId = it },
-			onAddCategoryClicked = addCategoryClicked)
+			onAddCategoryClicked = addCategoryClicked
+		)
 
 		Spacer(modifier = Modifier.height(16.dp))
 
@@ -232,6 +242,6 @@ fun AddTaskBottomSheet(
 @Preview(showBackground = true)
 private fun Preview() {
 	PlantoTheme {
-		AddTaskBottomSheet(AllTasksSampleData.initialState().categories, 1, null,{}, {})
+		AddTaskBottomSheet(AllTasksSampleData.initialState().categories, 1, null, {}, {})
 	}
 }
