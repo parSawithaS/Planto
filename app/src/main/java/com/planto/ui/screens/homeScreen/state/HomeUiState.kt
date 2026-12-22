@@ -1,16 +1,22 @@
 package com.planto.ui.screens.homeScreen.state
 
 import com.planto.ui.model.CategoryUiModel
+import com.planto.ui.model.task.TaskDateFilter
 import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.model.task.TaskSectionUiModel
 
 data class HomeUiState(
 	val categories: List<CategoryUiModel> = emptyList(),
-	val selectedFilterId: Int = 1,
+	val selectedDateFilter: TaskDateFilter = TaskDateFilter.AllDates,
+	val selectedCategoryId: Int? = CategoryUiModel.ALL_ID,
 
-	val overdueCount: Int = 0,
-	val allCount: Int = 0,
+	val taskCountsMap: Map<TaskDateFilter, Int> = emptyMap(),
+	val activeVisibleCount: Int = 0,
 	val todaySection: TaskSectionUiModel = TaskSectionUiModel(emptyList(), TaskSectionType.Today),
+	val overdueSection: TaskSectionUiModel = TaskSectionUiModel(
+		emptyList(),
+		TaskSectionType.Overdue
+	),
 	val recentlyCompletedSection: TaskSectionUiModel = TaskSectionUiModel(
 		emptyList(),
 		TaskSectionType.RecentlyCompleted

@@ -3,22 +3,24 @@ package com.planto.ui.screens.allTasks.filter
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -28,6 +30,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -87,48 +91,62 @@ private fun CategoryChip(
 	modifier: Modifier = Modifier,
 ) {
 	val containerColor by animateColorAsState(
-		targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+		targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
 		animationSpec = tween(200),
 		label = "catBg"
 	)
 	val contentColor by animateColorAsState(
-		targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+		targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
 		animationSpec = tween(200),
 		label = "catFg"
 	)
+	val markerColor by animateColorAsState(
+		targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
+		animationSpec = tween(200),
+		label = "catMarker"
+	)
 
 	val icon = category.icon
-		?: if (category.id == CategoryUiModel.ALL_ID) Icons.AutoMirrored.Outlined.Label else null
+		?: if (category.id == CategoryUiModel.ALL_ID) Icons.Outlined.Tag else null
 
 	Surface(
 		onClick = onClick,
-		shape = RoundedCornerShape(10.dp),
+		shape = RoundedCornerShape(50),
 		color = containerColor,
 		contentColor = contentColor,
-		border = BorderStroke(
-			1.dp,
-			if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
-			else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-		),
+		tonalElevation = if (isSelected) 2.dp else 0.dp,
+		border = null,
 		modifier = modifier
 	) {
 		Row(
-			modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+			modifier = Modifier.padding(
+				start = if (icon != null) 10.dp else 12.dp,
+				end = 14.dp,
+				top = 7.dp,
+				bottom = 7.dp
+			),
 			verticalAlignment = Alignment.CenterVertically
 		) {
 			if (icon != null) {
 				Icon(
 					imageVector = icon,
 					contentDescription = null,
-					modifier = Modifier.size(15.dp),
-					tint = contentColor
+					modifier = Modifier.size(16.dp),
 				)
-				Spacer(Modifier.width(6.dp))
+			} else {
+				Box(
+					modifier = Modifier
+						.size(8.dp)
+						.clip(CircleShape)
+						.background(contentColor.copy(alpha = if (isSelected) 1f else 0.7f))
+				)
 			}
+			Spacer(Modifier.width(7.dp))
 			Text(
 				text = if (category.nameRes != null) stringResource(category.nameRes) else category.name,
 				style = MaterialTheme.typography.labelLarge,
-				fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+				fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+				maxLines = 1
 			)
 		}
 	}
@@ -141,17 +159,13 @@ private fun AddCategoryChip(
 ) {
 	Surface(
 		onClick = onClick,
-		shape = RoundedCornerShape(10.dp),
-		color = MaterialTheme.colorScheme.surfaceContainerHigh,
-		contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-		border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-		modifier = modifier.height(34.dp)
+		shape = CircleShape,
+		color = Color.Transparent,
+		contentColor = MaterialTheme.colorScheme.primary,
+		border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+		modifier = modifier.size(34.dp)
 	) {
-		Row(
-			modifier = Modifier.padding(horizontal = 10.dp),
-			verticalAlignment = Alignment.CenterVertically,
-			horizontalArrangement = Arrangement.Center
-		) {
+		Box(contentAlignment = Alignment.Center) {
 			Icon(
 				imageVector = Icons.Outlined.Add,
 				contentDescription = stringResource(R.string.add_category),
@@ -166,8 +180,12 @@ private fun AddCategoryChip(
 private fun CategoryFilterRowPreview() {
 	PlantoTheme {
 		CategoryFilterRow(
-			categories = listOf(CategoryUiModel.allCategoryUiModel, CategoryUiModel(1, "Work")),
-			selectedCategoryId = 0,
+			categories = listOf(
+				CategoryUiModel.allCategoryUiModel,
+				CategoryUiModel(1, "Work"),
+				CategoryUiModel(2, "Personal")
+			),
+			selectedCategoryId = 1,
 			onCategorySelected = {},
 			onAddCategoryClicked = {}
 		)

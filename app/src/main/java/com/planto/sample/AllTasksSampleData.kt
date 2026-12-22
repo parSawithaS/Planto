@@ -10,7 +10,10 @@ import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.model.task.TaskUrgency
 import com.planto.ui.screens.allTasks.state.AllTasksUiState
-import com.planto.utils.date.SimpleDate
+import com.planto.utils.simpleDate.PlantoDate
+import com.planto.utils.simpleDate.helpers.now
+import com.planto.utils.simpleDate.helpers.tomorrow
+import com.planto.utils.simpleDate.helpers.yesterday
 
 /**
  * Placeholder content used to render the screen until real data is wired in.
@@ -40,7 +43,7 @@ object AllTasksSampleData {
 			description = "Finish the Android app UI",
 			categoryName = work.name,
 			categoryIcon = work.icon,
-			dueDate = SimpleDate.yesterday,
+			dueDate = PlantoDate.NormalDate(yesterday),
 			isStarred = true,
 			urgency = TaskUrgency.Overdue
 
@@ -51,7 +54,7 @@ object AllTasksSampleData {
 			description = "Study Compose internals",
 			categoryName = study.name,
 			categoryIcon = study.icon,
-			dueDate = SimpleDate.tomorrow,
+			dueDate = PlantoDate.NormalDate(tomorrow),
 			isStarred = true,
 			urgency = TaskUrgency.Urgent
 
@@ -65,7 +68,7 @@ object AllTasksSampleData {
 			description = "",
 			categoryName = personal.name,
 			categoryIcon = personal.icon,
-			dueDate = SimpleDate.now,
+			dueDate = PlantoDate.NormalDate(now),
 			isCompleted = true,
 			urgency = TaskUrgency.Urgent
 
@@ -87,17 +90,5 @@ object AllTasksSampleData {
 	fun initialState(): AllTasksUiState = AllTasksUiState(
 		tasks = tasks,
 		categories = categories,
-//		selectedCategoryId = CategoryUiModel.ALL_ID,
-//		sections = listOf(
-//			TaskSectionUiModel(type = TaskSectionType.Doing, sortOption = TaskSectionType.Doing.defaultSortOption() ,
-//				isExpanded = true,
-//				tasks = doingTasks),
-//			TaskSectionUiModel(
-//				type = TaskSectionType.Completed,
-//				isExpanded = true,
-//				sortOption = TaskSectionType.Completed.defaultSortOption(),
-//				tasks = completedTasks
-//			),
-//		)
 	)
 }

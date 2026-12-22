@@ -2,8 +2,8 @@ package com.planto.ui.screens.homeScreen.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.planto.domain.config.FilterSortTasksConfig
-import com.planto.domain.rules.TaskRules
+import com.planto.domain.config.FilterTasksConfig
+import com.planto.domain.operation.EnumerateTasksOperation
 import com.planto.domain.usecase.ArchiveTaskUseCase
 import com.planto.domain.usecase.DeleteTaskUseCase
 import com.planto.domain.usecase.FilterSortTasksUseCase
@@ -13,9 +13,9 @@ import com.planto.domain.usecase.SaveCategoryUseCase
 import com.planto.domain.usecase.SaveTaskUseCase
 import com.planto.domain.usecase.ToggleTaskCompletionUseCase
 import com.planto.domain.usecase.ToggleTaskStarUseCase
+import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.SnackbarType
-import com.planto.ui.model.task.TaskSectionType.Doing
-import com.planto.ui.model.task.TaskSectionType.NoDate
+import com.planto.ui.model.task.TaskDateFilter
 import com.planto.ui.model.task.TaskSectionType.RecentlyCompleted
 import com.planto.ui.model.task.TaskSectionType.Today
 import com.planto.ui.model.task.TaskSectionType.Upcoming
@@ -42,6 +42,7 @@ class HomeViewModel(
 	private val saveTask: SaveTaskUseCase,
 	private val saveCategory: SaveCategoryUseCase,
 	private val filterAndSortTasks: FilterSortTasksUseCase,
+	private val enumerateTasks: EnumerateTasksOperation,
 	private val archiveTask: ArchiveTaskUseCase,
 	private val toggleTaskCompletion: ToggleTaskCompletionUseCase,
 	private val toggleTaskStar: ToggleTaskStarUseCase,
@@ -54,30 +55,85 @@ class HomeViewModel(
 		observeTasks(), observeCategories(), _uiState
 	) { tasks, categories, state ->
 		val nonArchivedTasks = tasks.filter { !it.isArchived }
-		val filterSortConfig = FilterSortTasksConfig(
-			tasks = nonArchivedTasks,
-			sectionType = Doing,
-			searchText = if (state.searchVisibilityState) state.searchText else "",
-			maxCount = 5
+		val searchText = if (state.searchVisibilityState) state.searchText else ""
+		val baseFilterConfig = FilterTasksConfig(
+			completedStatus = false,
+			searchText = searchText,
+			selectedCategoryId = state.selectedCategoryId,
+			dateFilter = state.selectedDateFilter,
+			maxCount = HOME_SECTION_MAX_COUNT
 		)
 
+		val todayTasks = filterAndSortTasks(
+			nonArchivedTasks,
+			baseFilterConfig.copy(dateFilter = TaskDateFilter.Today)
+		)
+		val upcomingTasks = filterAndSortTasks(
+			nonArchivedTasks,
+			baseFilterConfig.copy(dateFilter = TaskDateFilter.Upcoming)
+		)
+		val recentlyCompleted = filterAndSortTasks(
+			nonArchivedTasks,
+			baseFilterConfig.copy(
+				completedStatus = true,
+				dateFilter = TaskDateFilter.RecentlyCompleted
+			)
+		)
+		val noDateTasks = filterAndSortTasks(
+			nonArchivedTasks,
+			baseFilterConfig.copy(dateFilter = TaskDateFilter.NoDate)
+		)
+		val overdueTasks = filterAndSortTasks(
+			nonArchivedTasks,
+			baseFilterConfig.copy(dateFilter = TaskDateFilter.Overdue)
+		)
 
-		val todayTasks = filterAndSortTasks(filterSortConfig.copy(sectionType = Today))
-		val upcomingTasks = filterAndSortTasks(filterSortConfig.copy(sectionType = Upcoming))
-		val recentlyCompleted =
-			filterAndSortTasks(filterSortConfig.copy(sectionType = RecentlyCompleted))
-		val noDate = filterAndSortTasks(filterSortConfig.copy(sectionType = NoDate))
+		// The numbers shown in task summary grid are only for active tasks (except "RecentlyCompleted")
+		val allCount = enumerateTasks.countTasks(
+			nonArchivedTasks,
+			FilterTasksConfig(completedStatus = false, dateFilter = TaskDateFilter.AllDates)
+		)
+		val noDateCount = enumerateTasks.countTasks(
+			nonArchivedTasks,
+			FilterTasksConfig(completedStatus = false, dateFilter = TaskDateFilter.NoDate)
+		)
+		val todayCount = enumerateTasks.countTasks(
+			nonArchivedTasks,
+			FilterTasksConfig(completedStatus = false, dateFilter = TaskDateFilter.Today)
+		)
+		val upcomingCount = enumerateTasks.countTasks(
+			nonArchivedTasks,
+			FilterTasksConfig(completedStatus = false, dateFilter = TaskDateFilter.Upcoming)
+		)
+		val overdueCount = enumerateTasks.countTasks(
+			nonArchivedTasks,
+			FilterTasksConfig(completedStatus = false, dateFilter = TaskDateFilter.Overdue)
+		)
+		val completedCount = enumerateTasks.countTasks(
+			nonArchivedTasks,
+			FilterTasksConfig(completedStatus = true, dateFilter = TaskDateFilter.RecentlyCompleted)
+		)
 
-		val overdueCount = nonArchivedTasks.count { !it.isCompleted && TaskRules.isOverdue(it) }
+		val activeVisibleCount = enumerateTasks.countTasks(nonArchivedTasks, baseFilterConfig)
+
+		val countMap = mapOf(
+			TaskDateFilter.AllDates to allCount,
+			TaskDateFilter.Today to todayCount,
+			TaskDateFilter.Upcoming to upcomingCount,
+			TaskDateFilter.Overdue to overdueCount,
+			TaskDateFilter.RecentlyCompleted to completedCount,
+			TaskDateFilter.NoDate to noDateCount
+		)
 
 		state.copy(
 			categories = categories,
-			overdueCount = overdueCount,
-			allCount = nonArchivedTasks.size,
+			taskCountsMap = countMap,
+			activeVisibleCount = activeVisibleCount,
 			todaySection = state.todaySection.copy(tasks = todayTasks),
+			overdueSection = state.overdueSection.copy(tasks = overdueTasks),
 			recentlyCompletedSection = state.recentlyCompletedSection.copy(tasks = recentlyCompleted),
 			upcomingSection = state.upcomingSection.copy(tasks = upcomingTasks),
-			noDateSection = state.noDateSection.copy(tasks = noDate)
+			noDateSection = state.noDateSection.copy(tasks = noDateTasks)
 		)
 	}.stateIn(
 		viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState()
@@ -178,7 +234,10 @@ class HomeViewModel(
 
 				HomeUiEvent.ClearFiltersClicked -> _uiState.update {
 					it.copy(
-						selectedFilterId = 1, searchText = "", searchVisibilityState = false
+						selectedDateFilter = TaskDateFilter.AllDates,
+						searchText = "",
+						searchVisibilityState = false,
+						selectedCategoryId = CategoryUiModel.ALL_ID
 					)
 				}
 
@@ -188,12 +247,18 @@ class HomeViewModel(
 						Today -> it.copy(todaySection = section)
 						Upcoming -> it.copy(upcomingSection = section)
 						RecentlyCompleted -> it.copy(recentlyCompletedSection = section)
+						com.planto.ui.model.task.TaskSectionType.Overdue -> it.copy(overdueSection = section)
+						com.planto.ui.model.task.TaskSectionType.NoDate -> it.copy(noDateSection = section)
 						else -> it
 					}
 				}
 
-				is HomeUiEvent.FilterSelected -> _uiState.update {
-					it.copy(selectedFilterId = event.id)
+				is HomeUiEvent.DateFilterSelected -> _uiState.update {
+					it.copy(selectedDateFilter = event.filter)
+				}
+
+				is HomeUiEvent.CategorySelected -> _uiState.update {
+					it.copy(selectedCategoryId = event.categoryId)
 				}
 			}
 		}
@@ -206,5 +271,9 @@ class HomeViewModel(
 			taskOptionVisibilityState = false,
 			selectedTaskId = null
 		)
+	}
+
+	private companion object {
+		const val HOME_SECTION_MAX_COUNT = 5
 	}
 }

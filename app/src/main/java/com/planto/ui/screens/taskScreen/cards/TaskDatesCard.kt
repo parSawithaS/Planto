@@ -29,11 +29,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import com.planto.R
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.planto.R
 import com.planto.ui.animation.rememberAnimatedColor
 import com.planto.ui.animation.taskBadgeEnterTransition
 import com.planto.ui.animation.taskBadgeExitTransition
@@ -42,8 +42,12 @@ import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.model.task.TaskUrgency
 import com.planto.ui.screens.taskScreen.state.DateFieldType
 import com.planto.ui.theme.PlantoTheme
-import com.planto.utils.date.DateDisplayFormat
-import com.planto.utils.date.SimpleDate
+import com.planto.utils.simpleDate.PlantoDate
+import com.planto.utils.simpleDate.helpers.tomorrow
+import com.planto.utils.simpleDate.helpers.yesterday
+import com.planto.utils.simpleDate.isDateNone
+import com.planto.utils.simpleDate.model.DateDisplayFormat
+import com.planto.utils.simpleDate.toDisplayString
 
 @Composable
 fun TaskDatesCard(
@@ -220,8 +224,8 @@ private fun TaskDatesCardPreview() {
 			task = TaskUiModel(
 				id = 1,
 				title = "Sample Task",
-				createdDate = SimpleDate.yesterday,
-				dueDate = SimpleDate.tomorrow,
+				createdDate = PlantoDate.NormalDate(yesterday),
+				dueDate = PlantoDate.NormalDate(tomorrow),
 				isCompleted = false
 			),
 			onDateClick = {},

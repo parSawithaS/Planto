@@ -1,6 +1,5 @@
-package com.planto.ui.screens.allTasks
+package com.planto.ui.screens.archivedTasks
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -23,89 +22,40 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.planto.R
-import com.planto.sample.AllTasksSampleData
 import com.planto.ui.components.scaffoldItems.CustomTopBar
 import com.planto.ui.components.task.ConcretedTaskSection
 import com.planto.ui.components.task.EmptyTaskState
 import com.planto.ui.model.task.TaskSectionType
-import com.planto.ui.navigation.NavDest
-import com.planto.ui.screens.UiEffect
 import com.planto.ui.screens.allTasks.filter.CategoryFilterRow
-import com.planto.ui.screens.allTasks.state.AllTasksUiEvent
-import com.planto.ui.screens.allTasks.state.AllTasksUiState
-import com.planto.ui.screens.allTasks.state.AllTasksViewModel
-import org.koin.androidx.compose.koinViewModel
+import com.planto.ui.screens.archivedTasks.state.ArchivedTasksUiEvent
+import com.planto.ui.screens.archivedTasks.state.ArchivedTasksUiState
 
-@Composable
-fun ArchivedRoute(
-	onNavigate: (NavDest) -> Unit,
-	onShowSnackbar: (UiEffect.ShowSnackbar) -> Unit,
-	popBackStack: () -> Unit,
-	modifier: Modifier = Modifier,
-) {
-	val viewModel: AllTasksViewModel = koinViewModel()
-	val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-	LaunchedEffect(Unit) {
-		viewModel.uiEffect.collect { effect ->
-			when (effect) {
-				is UiEffect.Navigate -> onNavigate(effect.destination)
-				is UiEffect.ShowSnackbar -> onShowSnackbar(effect)
-				is UiEffect.PopBackStack -> popBackStack()
-			}
-		}
-	}
-
-	val event: (AllTasksUiEvent) -> Unit = { viewModel.onEvent(it) }
-
-	AllTasksModalEventHandler(uiState, event)
-	ArchivedTasksScreen(
-		state = uiState,
-		onEvent = event,
-		onVisibilityChanged = viewModel::archivedScreenVisibilityChanged,
-		modifier = modifier
-	)
-}
-
-@SuppressLint("LocalContextGetResourceValueCall")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArchivedTasksScreen(
-	state: AllTasksUiState, // TODO("Wrong")
-	onEvent: (AllTasksUiEvent) -> Unit,
-	onVisibilityChanged: (Boolean) -> Unit,
+	state: ArchivedTasksUiState,
+	onEvent: (ArchivedTasksUiEvent) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
 	val focusManager = LocalFocusManager.current
 	val totalArchivedTasks = state.archivedSections.sumOf { it.tasks.size }
 
 	LazyColumn(
-		modifier = modifier
-			.fillMaxSize()
-			.onVisibilityChanged(
-				minFractionVisible = 0.5f,
-				minDurationMs = 200L,
-			) { isVisible ->
-				onVisibilityChanged(isVisible)
-			},
+		modifier = modifier.fillMaxSize(),
 		contentPadding = PaddingValues(top = 12.dp, bottom = 88.dp, start = 12.dp, end = 12.dp)
 	) {
 		item {
 			CustomTopBar(
 				stringResource(R.string.archived_tasks),
 				homeButton = true,
-				homeAction = { onEvent(AllTasksUiEvent.PopBackStack) }
+				homeAction = { onEvent(ArchivedTasksUiEvent.PopBackStack) }
 			)
 		}
 
@@ -114,8 +64,8 @@ fun ArchivedTasksScreen(
 				rememberSearchBarState(),
 				{
 					TextField(
-						state.archivedSearchText,
-						{ onEvent(AllTasksUiEvent.ArchivedSearchTextChanged(it)) },
+						state.searchText,
+						{ onEvent(ArchivedTasksUiEvent.SearchTextChanged(it)) },
 						leadingIcon = {
 							Icon(Icons.Outlined.Search, null, Modifier.size(20.dp))
 						},
@@ -124,7 +74,7 @@ fun ArchivedTasksScreen(
 								Icons.Outlined.Clear, null, Modifier
 									.size(20.dp)
 									.clickable {
-										onEvent(AllTasksUiEvent.ArchivedSearchTextChanged(""))
+										onEvent(ArchivedTasksUiEvent.SearchTextChanged(""))
 										focusManager.clearFocus(true)
 									})
 						},
@@ -156,9 +106,10 @@ fun ArchivedTasksScreen(
 				modifier = Modifier.padding(bottom = 12.dp),
 				categories = state.categories,
 				includeAddCategoryChip = false,
-				selectedCategoryId = state.filters.archivedSelectedCategoryId,
-				onCategorySelected = { onEvent(AllTasksUiEvent.ArchivedCategorySelected(it)) },
-				onAddCategoryClicked = {})
+				selectedCategoryId = state.selectedCategoryId,
+				onCategorySelected = { onEvent(ArchivedTasksUiEvent.CategorySelected(it)) },
+				onAddCategoryClicked = {}
+			)
 		}
 
 		if (totalArchivedTasks < 1) {
@@ -166,8 +117,7 @@ fun ArchivedTasksScreen(
 				EmptyTaskState(modifier = Modifier.animateItem())
 			}
 		} else {
-			val selectedCategory =
-				state.categories.find { it.id == state.filters.archivedSelectedCategoryId }
+			val selectedCategory = state.categories.find { it.id == state.selectedCategoryId }
 			state.archivedSections.forEach { section ->
 				if (section.tasks.isNotEmpty()) {
 					item(key = "archived_section_${section.type}") {
@@ -178,25 +128,20 @@ fun ArchivedTasksScreen(
 						}
 						ConcretedTaskSection(
 							section = section.copy(title = title),
-							onToggle = { onEvent(AllTasksUiEvent.SectionToggled(it.type)) },
+							onToggle = { onEvent(ArchivedTasksUiEvent.SectionToggled(it.type)) },
 							onHeaderOptionClicked = {},
 							onCompletionToggle = { id ->
-								onEvent(
-									AllTasksUiEvent.TaskCompletionToggled(
-										id
-									)
-								)
+								onEvent(ArchivedTasksUiEvent.TaskCompletionToggled(id))
 							},
-							onStarToggle = { id -> onEvent(AllTasksUiEvent.TaskStarToggled(id)) },
+							onStarToggle = { id ->
+								onEvent(ArchivedTasksUiEvent.TaskStarToggled(id))
+							},
 							onOptionClicked = { id ->
-								onEvent(
-									AllTasksUiEvent.TaskOptionClicked(
-										true,
-										id
-									)
-								)
+								onEvent(ArchivedTasksUiEvent.TaskOptionClicked(true, id))
 							},
-							onTaskClick = { id -> onEvent(AllTasksUiEvent.TaskClicked(id)) },
+							onTaskClick = { id ->
+								onEvent(ArchivedTasksUiEvent.TaskClicked(id))
+							},
 							sectionModifier = Modifier.animateItem(),
 							taskModifier = Modifier.animateItem(),
 							showFullDateMeta = true,
@@ -212,13 +157,12 @@ fun ArchivedTasksScreen(
 
 @Composable
 @Preview
-private fun Preview() {
-	Scaffold { ineerPadding ->
+private fun ArchivedTasksScreenPreview() {
+	Scaffold { innerPadding ->
 		ArchivedTasksScreen(
-			AllTasksSampleData.initialState(),
-			{},
-			{},
-			modifier = Modifier.padding(ineerPadding)
+			state = ArchivedTasksUiState(),
+			onEvent = {},
+			modifier = Modifier.padding(innerPadding)
 		)
 	}
 }

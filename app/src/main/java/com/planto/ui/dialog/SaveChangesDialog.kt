@@ -1,4 +1,4 @@
-package com.planto.ui.components.dialog
+package com.planto.ui.dialog
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row

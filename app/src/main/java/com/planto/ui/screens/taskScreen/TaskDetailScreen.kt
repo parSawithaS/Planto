@@ -28,7 +28,9 @@ import com.planto.ui.screens.taskScreen.cards.TaskSubtasksCard
 import com.planto.ui.screens.taskScreen.state.TaskDetailUiEvent
 import com.planto.ui.screens.taskScreen.state.TaskDetailUiState
 import com.planto.ui.theme.PlantoTheme
-import com.planto.utils.date.SimpleDate
+import com.planto.utils.simpleDate.PlantoDate
+import com.planto.utils.simpleDate.helpers.tomorrow
+import com.planto.utils.simpleDate.helpers.yesterday
 
 @Composable
 fun TaskDetailScreen(
@@ -131,8 +133,8 @@ private fun TaskDetailScreenPreview() {
 					id = 1,
 					title = "Finish the Android app UI",
 					description = "Review animations and date pickers.",
-					createdDate = SimpleDate.yesterday,
-					dueDate = SimpleDate.tomorrow,
+					createdDate = PlantoDate.NormalDate(yesterday),
+					dueDate = PlantoDate.NormalDate(tomorrow),
 					urgency = TaskUrgency.Urgent,
 					isStarred = true
 				),

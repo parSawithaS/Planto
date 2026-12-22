@@ -7,14 +7,15 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.window.Dialog
-import com.planto.ui.components.bsh.SortOptionBottomSheet
-import com.planto.ui.components.bsh.TextOptionBottomSheet
-import com.planto.ui.components.dialog.DeleteDialog
+import com.planto.ui.bsh.AddTaskBottomSheet
+import com.planto.ui.bsh.SortOptionBottomSheet
+import com.planto.ui.bsh.TextOptionBottomSheet
+import com.planto.ui.dialog.DeleteDialog
+import com.planto.ui.model.task.SortOption
 import com.planto.ui.model.task.TextOptionUiModel
 import com.planto.ui.screens.allTasks.state.AllTasksUiEvent
 import com.planto.ui.screens.allTasks.state.AllTasksUiState
 import com.planto.ui.screens.categoryListScreen.AddCategoryBottomSheet
-import com.planto.ui.screens.taskListScreen.AddTaskBottomSheet
 
 @Composable
 fun AllTasksModalEventHandler(
@@ -47,19 +48,17 @@ fun AllTasksModalEventHandler(
 			skipPartiallyExpanded = true
 		)
 	) {
-		TextOptionBottomSheet(
-			if (state.archivedTasksVisibilityState) TextOptionUiModel.getArchivedTaskOptionsList() else TextOptionUiModel.getTaskOptionsList()
-		) {
+		TextOptionBottomSheet(TextOptionUiModel.getTaskOptionsList()) {
 			when (it.id) {
 				1 -> onEvent(AllTasksUiEvent.TaskDeleteClicked(true))
-				2 -> onEvent(AllTasksUiEvent.TaskArchiveClicked(!state.archivedTasksVisibilityState))
+				2 -> onEvent(AllTasksUiEvent.TaskArchiveClicked(true))
 			}
 		}
 	}
 
 	if (state.sortOptionVisibilityState) {
 		SortOptionBottomSheet(
-			currentSort = state.filters.sortOption,
+			currentSort = state.sortOption,
 			onSortSelected = { onEvent(AllTasksUiEvent.SortOptionSelected(it)) },
 			onDismissRequest = { onEvent(AllTasksUiEvent.SortOptionClicked(false)) }
 		)

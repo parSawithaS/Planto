@@ -5,13 +5,13 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.window.Dialog
-import com.planto.ui.components.bsh.TextOptionBottomSheet
-import com.planto.ui.components.dialog.DeleteDialog
+import com.planto.ui.bsh.AddTaskBottomSheet
+import com.planto.ui.bsh.TextOptionBottomSheet
+import com.planto.ui.dialog.DeleteDialog
 import com.planto.ui.model.task.TextOptionUiModel
 import com.planto.ui.screens.calendarScreen.state.CalendarUiEvent
 import com.planto.ui.screens.calendarScreen.state.CalendarUiState
 import com.planto.ui.screens.categoryListScreen.AddCategoryBottomSheet
-import com.planto.ui.screens.taskListScreen.AddTaskBottomSheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

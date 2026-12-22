@@ -79,7 +79,6 @@
     <string name="category">دسته‌بندی</string>
     <string name="there_is_no_task_for_this_day">هیچ کاری برای این روز وجود ندارد</string>
     <string name="no_tasks">بدون کار</string>
-    <string name="completed">تکمیل‌شده</string>
     <string name="archive_task">آرشیو کردن کار</string>
     <string name="task_deleted">کار حذف شد!</string>
     <string name="invalid_created_date_after_due">تاریخ نامعتبر: تاریخ ایجاد نمی‌تواند پس از تاریخ سررسید باشد.</string>
@@ -136,7 +135,7 @@
     <string name="tap_to_review">برای بررسی ضربه بزنید</string>
     <string name="upcoming_tasks">کارهای پیش رو</string>
     <string name="no_tasks_title_without_filters">هیچ کاری برای نمایش وجود ندارد</string>
-    <string name="no_tasks_title_with_filters">هیچ کاری در این بخش نیست</string>
+    <string name="no_tasks_title_with_filters">هیچ کاری اینجا نیست</string>
     <string name="no_tasks_subtitle_with_filters_add_true">فیلترها را تغییر دهید، یا برای افزودن روی دکمه + یا پایین ضربه بزنید</string>
     <string name="no_tasks_subtitle_with_filters_add_false">برای مشاهده کارهای بیشتر، فیلترها را تغییر دهید</string>
     <string name="no_tasks_subtitle_without_filters_add_true">برای افزودن، روی دکمه + یا پایین ضربه بزنید</string>
@@ -173,4 +172,30 @@
     <string name="save">ذخیره</string>
     <string name="discard">نادیده‌گرفتن</string>
     <string name="pick_an_icon">انتخاب آیکن</string>
+    <string name="date">تاریخ</string>
+    <string name="time">زمان</string>
+    <string name="without_time">بدون زمان</string>
+
+    <!-- Date range strings -->
+    <string name="this_week">این هفته</string>
+    <string name="last_week">هفته گذشته</string>
+    <string name="next_week">هفته آینده</string>
+    <string name="this_month">این ماه</string>
+    <string name="last_month">ماه گذشته</string>
+    <string name="next_month">ماه آینده</string>
+    <string name="this_year">امسال</string>
+    <string name="last_year">سال گذشته</string>
+    <string name="next_year">سال آینده</string>
+    <string name="today_and_tomorrow">امروز و فردا</string>
+    <string name="yesterday_and_today">دیروز و امروز</string>
+    <string name="date_range_connector">تا</string>
+    <string name="range_same_month">%1$d تا %2$d %3$s</string>
+    <string name="range_same_month_year">%1$d تا %2$d %3$s %4$d</string>
+    <string name="range_different_month">%1$d %2$s تا %3$d %4$s</string>
+    <string name="range_different_month_year">%1$d %2$s تا %3$d %4$s %5$d</string>
+    <string name="range_different_year">%1$d %2$s %3$d تا %4$d %5$s %6$d</string>
+    <string name="pick_another_date">تاریخ دلخواه</string>
+    <string name="completed_at_date">انجام‌شده : %1$s</string>
+    <string name="completed">انجام شده</string>
+    <string name="due">مهلت %1$s</string>
 </resources>

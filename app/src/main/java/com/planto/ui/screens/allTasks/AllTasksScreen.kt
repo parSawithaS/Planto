@@ -58,7 +58,13 @@ import com.planto.ui.components.scaffoldItems.AddFab
 import com.planto.ui.components.task.EmptyTaskState
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskDateFilter
+import com.planto.ui.model.task.TaskDateFilter.NoDate
+import com.planto.ui.model.task.TaskDateFilter.Overdue
+import com.planto.ui.model.task.TaskDateFilter.Past
+import com.planto.ui.model.task.TaskDateFilter.Today
+import com.planto.ui.model.task.TaskDateFilter.Upcoming
 import com.planto.ui.model.task.TaskSectionType
+import com.planto.ui.model.task.TaskSectionUiModel
 import com.planto.ui.screens.allTasks.filter.CategoryFilterRow
 import com.planto.ui.screens.allTasks.filter.TaskDateFilterSelector
 import com.planto.ui.screens.allTasks.filter.TaskStatusSelector
@@ -101,7 +107,7 @@ fun AllTasksScreen(
 			// 9.2 A. Status Segmented Control
 			item(key = "status_selector") {
 				TaskStatusSelector(
-					selectedStatus = state.filters.selectedStatus,
+					completedStatus = state.filters.completedStatus,
 					onStatusSelected = { onEvent(AllTasksUiEvent.StatusSelected(it)) },
 					activeCount = state.activeTaskCount,
 					completedCount = state.completedTaskCount,
@@ -114,8 +120,8 @@ fun AllTasksScreen(
 			// 9.2 B. Due Date FilterChips
 			item(key = "date_filters") {
 				TaskDateFilterSelector(
-					selectedStatus = state.filters.selectedStatus,
-					selectedFilter = state.filters.selectedDateFilter,
+					completedStatus = state.filters.completedStatus,
+					selectedFilter = state.filters.dateFilter ?: TaskDateFilter.AllDates,
 					onFilterSelected = { onEvent(AllTasksUiEvent.DateFilterSelected(it)) },
 					modifier = Modifier.padding(start = ScreenHorizontalPadding)
 				)
@@ -139,7 +145,8 @@ fun AllTasksScreen(
 
 			val isCategoryFiltered =
 				state.filters.selectedCategoryId != null && state.filters.selectedCategoryId != CategoryUiModel.ALL_ID
-			val isDateFiltered = state.filters.selectedDateFilter != TaskDateFilter.AllDates
+			val isDateFiltered =
+				(state.filters.dateFilter ?: TaskDateFilter.AllDates) != TaskDateFilter.AllDates
 			val isSearchFiltered =
 				state.filters.searchText.isNotBlank() && state.searchVisibilityState
 			val isAnyFilterSet = isCategoryFiltered || isDateFiltered || isSearchFiltered
@@ -173,7 +180,7 @@ fun AllTasksScreen(
 				state.categories.find { it.id == state.filters.selectedCategoryId }
 
 			// 9.4 Task List
-			if (state.filters.selectedDateFilter == TaskDateFilter.AllDates) {
+			if ((state.filters.dateFilter ?: TaskDateFilter.AllDates) == TaskDateFilter.AllDates) {
 				// Chronological Grouped Sections
 				var anyTaskInGroups = false
 				state.groupedActiveSections.forEach { section ->
@@ -191,11 +198,11 @@ fun AllTasksScreen(
 							val sectionTitle =
 								if (titleRes != null) stringResource(titleRes) else section.title
 							val df = when (section.type) {
-								TaskSectionType.Overdue -> TaskDateFilter.Overdue
-								TaskSectionType.Today -> TaskDateFilter.Today
-								TaskSectionType.Upcoming -> TaskDateFilter.Upcoming
-								TaskSectionType.Past -> TaskDateFilter.Past
-								TaskSectionType.NoDate -> TaskDateFilter.NoDate
+								TaskSectionType.Overdue -> Overdue
+								TaskSectionType.Today -> Today
+								TaskSectionType.Upcoming -> Upcoming
+								TaskSectionType.Past -> Past
+								TaskSectionType.NoDate -> NoDate
 								else -> TaskDateFilter.AllDates
 							}
 							com.planto.ui.components.task.ConcretedTaskSection(
@@ -243,7 +250,7 @@ fun AllTasksScreen(
 									.padding(horizontal = ScreenHorizontalPadding)
 									.animateItem()
 							)
-						} else if (state.filters.selectedStatus == TaskSectionType.Completed) {
+						} else if (state.filters.completedStatus) {
 							EmptyTaskState(
 								title = stringResource(R.string.no_completed_tasks_title),
 								subtitle = stringResource(R.string.no_completed_tasks_subtitle),
@@ -280,7 +287,7 @@ fun AllTasksScreen(
 									.padding(horizontal = ScreenHorizontalPadding)
 									.animateItem()
 							)
-						} else if (state.filters.selectedStatus == TaskSectionType.Completed) {
+						} else if (state.filters.completedStatus) {
 							EmptyTaskState(
 								title = stringResource(R.string.no_completed_tasks_title),
 								subtitle = stringResource(R.string.no_completed_tasks_subtitle),
@@ -304,23 +311,23 @@ fun AllTasksScreen(
 					}
 				} else {
 					item(key = "filtered_section") {
-						val sectionType = when (state.filters.selectedDateFilter) {
-							TaskDateFilter.Overdue -> TaskSectionType.Overdue
-							TaskDateFilter.Today -> TaskSectionType.Today
-							TaskDateFilter.Upcoming -> TaskSectionType.Upcoming
-							TaskDateFilter.Past -> TaskSectionType.Past
-							TaskDateFilter.NoDate -> TaskSectionType.NoDate
-							else -> state.filters.selectedStatus
+						val dateFilter = state.filters.dateFilter ?: TaskDateFilter.AllDates
+						val sectionType = when (dateFilter) {
+							Overdue -> TaskSectionType.Overdue
+							Today -> TaskSectionType.Today
+							Upcoming -> TaskSectionType.Upcoming
+							Past -> TaskSectionType.Past
+							NoDate -> TaskSectionType.NoDate
+							else -> if (state.filters.completedStatus) TaskSectionType.Completed else TaskSectionType.Doing
 						}
 						val sectionTitle =
-							if (state.filters.selectedDateFilter != TaskDateFilter.AllDates) {
-								stringResource(state.filters.selectedDateFilter.getLabelRes())
-							} else when (state.filters.selectedStatus) {
-								TaskSectionType.Doing -> stringResource(R.string.active)
-								TaskSectionType.Completed -> stringResource(R.string.completed)
-								else -> stringResource(R.string.all_tasks)
-							}
-						val filteredSection = com.planto.ui.model.task.TaskSectionUiModel(
+							if (dateFilter != TaskDateFilter.AllDates) {
+								stringResource(dateFilter.getLabelRes())
+							} else if (state.filters.completedStatus)
+								stringResource(R.string.active)
+							else stringResource(R.string.completed)
+							
+						val filteredSection = TaskSectionUiModel(
 							tasks = state.filteredTasks,
 							type = sectionType,
 							title = sectionTitle
@@ -488,16 +495,7 @@ fun GroupSectionHeader(
 	onToggle: () -> Unit,
 	modifier: Modifier = Modifier
 ) {
-	val titleRes = when (dateFilter) {
-		TaskDateFilter.AllDates -> R.string.all_dates
-		TaskDateFilter.Overdue -> R.string.overdue
-		TaskDateFilter.Today -> R.string.today
-		TaskDateFilter.Upcoming -> R.string.upcoming
-		TaskDateFilter.Past -> R.string.past
-		TaskDateFilter.NoDate -> R.string.no_date
-	}
-
-	val isOverdue = dateFilter == TaskDateFilter.Overdue
+	val isOverdue = dateFilter == Overdue
 	val containerColor =
 		if (isOverdue) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh
 	val textColor =
@@ -515,7 +513,7 @@ fun GroupSectionHeader(
 			horizontalArrangement = Arrangement.SpaceBetween
 		) {
 			Text(
-				text = stringResource(titleRes),
+				text = stringResource(dateFilter.getLabelRes()),
 				style = MaterialTheme.typography.titleMedium,
 				color = textColor,
 				fontWeight = FontWeight.SemiBold

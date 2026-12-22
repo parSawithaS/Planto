@@ -8,6 +8,7 @@ enum class TaskDateFilter {
 	Today,
 	Upcoming,
 	Past,
+	RecentlyCompleted,
 	NoDate;
 
 	fun getLabelRes() = when (this) {
@@ -17,6 +18,12 @@ enum class TaskDateFilter {
 		Upcoming -> R.string.upcoming
 		Past -> R.string.past
 		NoDate -> R.string.no_date
+		RecentlyCompleted -> R.string.recently_completed
+	}
+
+	fun equalsToEither(vararg filters: TaskDateFilter): Boolean {
+		filters.forEach { if (it == this) return true }
+		return false
 	}
 }
 

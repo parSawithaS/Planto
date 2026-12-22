@@ -41,8 +41,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
 import com.planto.ui.theme.PlantoTheme
-import com.planto.utils.date.DateDisplayFormat
-import com.planto.utils.date.SimpleDate
+import com.planto.utils.simpleDate.helpers.now
+import com.planto.utils.simpleDate.helpers.toDisplayString
+import com.planto.utils.simpleDate.model.DateDisplayFormat
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -61,7 +62,7 @@ fun HomeHeader(
 	var searchFocus by remember { mutableStateOf(false) }
 	var searchVisibilityJob by remember { mutableStateOf<Job?>(null) }
 
-	var timeNow by remember { mutableStateOf(SimpleDate.now) }
+	var timeNow by remember { mutableStateOf(now) }
 
 	LaunchedEffect(searchVisibility) {
 		if (searchVisibility && !searchFocus) searchFocusRequester.requestFocus()

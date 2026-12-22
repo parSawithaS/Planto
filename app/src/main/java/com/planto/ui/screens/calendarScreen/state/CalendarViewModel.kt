@@ -34,7 +34,6 @@ import com.planto.ui.screens.calendarScreen.state.CalendarUiEvent.TaskCompletion
 import com.planto.ui.screens.calendarScreen.state.CalendarUiEvent.TaskDeleteClicked
 import com.planto.ui.screens.calendarScreen.state.CalendarUiEvent.TaskOptionClicked
 import com.planto.ui.screens.calendarScreen.state.CalendarUiEvent.TaskStarToggled
-import com.planto.utils.getSortOption
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -68,19 +67,22 @@ class CalendarViewModel(
 		observeCategories(),
 		_uiState
 	) { tasks, categories, state ->
-		val doingSort = state.sections.getSortOption(Doing)
-		val completedSort = state.sections.getSortOption(Completed)
+		val doingSort =
+			state.sections.find { it.type == Doing }?.sortOption ?: Doing.defaultSortOption()
+		val completedSort =
+			state.sections.find { it.type == Completed }?.sortOption
+				?: Completed.defaultSortOption()
 
 		val activeFiltered = filterAndSortTasks(
 			tasks,
-			Doing,
+			false,
 			state.selectedCategoryId,
 			state.selectedDate,
 			sortOption = doingSort
 		)
 		val activeCompletedFiltered = filterAndSortTasks(
 			tasks,
-			Completed,
+			true,
 			state.selectedCategoryId,
 			state.selectedDate,
 			sortOption = completedSort

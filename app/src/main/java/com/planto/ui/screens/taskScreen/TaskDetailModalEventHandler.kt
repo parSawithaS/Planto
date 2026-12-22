@@ -6,15 +6,19 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.window.Dialog
 import com.planto.domain.rules.TaskRules
-import com.planto.ui.components.bsh.SelectCategoryBottomSheet
-import com.planto.ui.components.dialog.DatePickerDialog
-import com.planto.ui.components.dialog.DeleteDialog
-import com.planto.ui.components.dialog.SaveChangesDialog
-import com.planto.ui.components.dialog.TimePickerDialog
+import com.planto.ui.bsh.SelectCategoryBottomSheet
+import com.planto.ui.dialog.DatePickerDialog
+import com.planto.ui.dialog.DeleteDialog
+import com.planto.ui.dialog.SaveChangesDialog
+import com.planto.ui.dialog.TimePickerDialog
 import com.planto.ui.screens.categoryListScreen.AddCategoryBottomSheet
 import com.planto.ui.screens.taskScreen.state.DateFieldType
 import com.planto.ui.screens.taskScreen.state.TaskDetailUiEvent
 import com.planto.ui.screens.taskScreen.state.TaskDetailUiState
+import com.planto.utils.simpleDate.PlantoDate
+import com.planto.utils.simpleDate.hasTime
+import com.planto.utils.simpleDate.helpers.stripTimeDetails
+import com.planto.utils.simpleDate.isDateNone
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,8 +52,8 @@ fun TaskDetailModalEventHandler(
 		}?.takeIf { !it.isDateNone() } ?: TaskRules.DefaultTaskDate
 
 		DatePickerDialog(
-			initialDate = currentDate.stripTimeDetails(),
-			onChooseDate = { onEvent(TaskDetailUiEvent.DatePicked(it)) },
+			initialDate = currentDate.startDate.stripTimeDetails(),
+			onChooseDate = { onEvent(TaskDetailUiEvent.DatePicked(PlantoDate.NormalDate(it))) },
 			onDismiss = { onEvent(TaskDetailUiEvent.DismissDateTimePicker) }
 		)
 	}
@@ -63,7 +67,7 @@ fun TaskDetailModalEventHandler(
 		}?.takeIf { it.hasTime() } ?: TaskRules.DefaultTaskTime
 
 		TimePickerDialog(
-			initialTime = currentTime,
+			initialTime = currentTime.startDate,
 			onChooseTime = { onEvent(TaskDetailUiEvent.TimePicked(it)) },
 			onDismiss = { onEvent(TaskDetailUiEvent.DismissDateTimePicker) }
 		)

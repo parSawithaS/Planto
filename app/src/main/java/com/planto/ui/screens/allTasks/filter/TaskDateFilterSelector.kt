@@ -1,13 +1,21 @@
 package com.planto.ui.screens.allTasks.filter
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,125 +29,146 @@ import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.ui.components.scrollOffset
 import com.planto.ui.model.task.TaskDateFilter
+import com.planto.ui.model.task.TaskDateFilter.AllDates
+import com.planto.ui.model.task.TaskDateFilter.NoDate
+import com.planto.ui.model.task.TaskDateFilter.Overdue
+import com.planto.ui.model.task.TaskDateFilter.Past
+import com.planto.ui.model.task.TaskDateFilter.RecentlyCompleted
+import com.planto.ui.model.task.TaskDateFilter.Today
+import com.planto.ui.model.task.TaskDateFilter.Upcoming
 import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.theme.PlantoTheme
+import com.planto.utils.isNotNull
 
 @Composable
 fun TaskDateFilterSelector(
-	selectedStatus: TaskSectionType,
+	completedStatus: Boolean,
 	selectedFilter: TaskDateFilter,
+	defaultFilters: List<TaskDateFilter>? = null,
 	onFilterSelected: (TaskDateFilter) -> Unit,
 	modifier: Modifier = Modifier,
 	contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
-	val filters = if (selectedStatus == TaskSectionType.Completed) {
+	val filters = defaultFilters.takeIf { it.isNotNull() } ?: if (completedStatus) {
 		listOf(
-			TaskDateFilter.AllDates,
-			TaskDateFilter.Today,
-			TaskDateFilter.Past,
-			TaskDateFilter.NoDate
+			AllDates,
+			Today,
+			Past,
+			NoDate
 		)
 	} else {
 		listOf(
-			TaskDateFilter.AllDates,
-			TaskDateFilter.Today,
-			TaskDateFilter.Overdue,
-			TaskDateFilter.Upcoming,
-			TaskDateFilter.NoDate
+			AllDates,
+			Today,
+			Overdue,
+			Upcoming,
+			NoDate
 		)
 	}
 
 	val listState = rememberLazyListState()
 
 	val scrollOffset = scrollOffset()
-	LaunchedEffect(selectedFilter, selectedStatus, filters) {
+	LaunchedEffect(selectedFilter, completedStatus, filters) {
 		val index = filters.indexOfFirst { it == selectedFilter }
 		if (index >= 0) {
 			listState.animateScrollToItem(index, scrollOffset)
 		}
 	}
 
-	LazyRow(
-		state = listState,
-		modifier = modifier.fillMaxWidth(),
-		horizontalArrangement = Arrangement.spacedBy(8.dp),
-		contentPadding = contentPadding
-	) {
-		items(filters, key = { it.name }) { dateFilter ->
-			DateFilterChip(
-				dateFilter = dateFilter,
-				isSelected = dateFilter == selectedFilter,
-				onClick = { onFilterSelected(dateFilter) }
-			)
+	Column(modifier = modifier.fillMaxWidth()) {
+		LazyRow(
+			state = listState,
+			modifier = Modifier.fillMaxWidth(),
+			horizontalArrangement = Arrangement.spacedBy(20.dp),
+			contentPadding = contentPadding
+		) {
+			items(filters, key = { it.name }) { dateFilter ->
+				DateFilterTab(
+					dateFilter = dateFilter,
+					isSelected = dateFilter == selectedFilter,
+					onClick = { onFilterSelected(dateFilter) }
+				)
+			}
 		}
+		HorizontalDivider(
+			modifier = Modifier.padding(contentPadding),
+			thickness = 1.dp,
+			color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+		)
 	}
 }
 
 @Composable
-private fun DateFilterChip(
+private fun DateFilterTab(
 	dateFilter: TaskDateFilter,
 	isSelected: Boolean,
 	onClick: () -> Unit,
 	modifier: Modifier = Modifier
 ) {
 	val accentColor = when (dateFilter) {
-		TaskDateFilter.AllDates -> MaterialTheme.colorScheme.primary
-		TaskDateFilter.Today -> MaterialTheme.colorScheme.tertiary
-		TaskDateFilter.Overdue -> MaterialTheme.colorScheme.error
-		TaskDateFilter.Upcoming, TaskDateFilter.Past -> MaterialTheme.colorScheme.secondary
-		TaskDateFilter.NoDate -> MaterialTheme.colorScheme.onSurfaceVariant
+		AllDates -> MaterialTheme.colorScheme.primary
+		Upcoming -> MaterialTheme.colorScheme.secondary
+		Today -> MaterialTheme.colorScheme.tertiary
+		Overdue -> MaterialTheme.colorScheme.error
+		Past, RecentlyCompleted, NoDate -> MaterialTheme.colorScheme.onSurface
 	}
 
-	val containerColor by animateColorAsState(
-		targetValue = if (isSelected) accentColor.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceContainer,
-		animationSpec = tween(200),
-		label = "dateBg"
-	)
 	val contentColor by animateColorAsState(
-		targetValue = if (isSelected) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
+		targetValue = if (isSelected) accentColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
 		animationSpec = tween(200),
 		label = "dateFg"
 	)
+	val indicatorAlpha by animateFloatAsState(
+		targetValue = if (isSelected) 1f else 0f,
+		animationSpec = tween(200),
+		label = "dateIndicator"
+	)
 
 	val icon = when (dateFilter) {
-		TaskDateFilter.AllDates -> Icons.Outlined.DateRange
-		TaskDateFilter.Overdue -> Icons.Outlined.WarningAmber
-		TaskDateFilter.Today -> Icons.Outlined.CalendarToday
-		TaskDateFilter.Upcoming -> Icons.AutoMirrored.Outlined.EventNote
-		TaskDateFilter.Past -> Icons.Outlined.History
-		TaskDateFilter.NoDate -> Icons.Outlined.EventAvailable
+		AllDates -> Icons.Outlined.DateRange
+		Overdue -> Icons.Outlined.WarningAmber
+		Today -> Icons.Outlined.CalendarToday
+		Upcoming -> Icons.AutoMirrored.Outlined.EventNote
+		Past -> Icons.Outlined.History
+		NoDate -> Icons.Outlined.EventAvailable
+		RecentlyCompleted -> Icons.Outlined.TaskAlt
 	}
 
-	Surface(
-		onClick = onClick,
-		shape = RoundedCornerShape(50),
-		color = containerColor,
-		contentColor = contentColor,
-		border = BorderStroke(
-			1.dp,
-			if (isSelected) accentColor.copy(alpha = 0.6f)
-			else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-		),
+	Column(
 		modifier = modifier
+			.width(IntrinsicSize.Max)
+			.clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
+			.clickable(
+				interactionSource = remember { MutableInteractionSource() },
+				indication = ripple(color = accentColor),
+				onClick = onClick
+			),
+		horizontalAlignment = Alignment.CenterHorizontally
 	) {
 		Row(
-			modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+			modifier = Modifier.padding(horizontal = 4.dp, vertical = 10.dp),
 			verticalAlignment = Alignment.CenterVertically
 		) {
 			Icon(
@@ -152,9 +181,19 @@ private fun DateFilterChip(
 			Text(
 				text = stringResource(dateFilter.getLabelRes()),
 				style = MaterialTheme.typography.labelLarge,
-				fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+				fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+				color = contentColor,
+				maxLines = 1
 			)
 		}
+		Box(
+			modifier = Modifier
+				.alpha(indicatorAlpha)
+				.fillMaxWidth()
+				.height(3.dp)
+				.clip(RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp))
+				.background(accentColor)
+		)
 	}
 }
 
@@ -163,8 +202,8 @@ private fun DateFilterChip(
 private fun TaskDateFilterSelectorPreview() {
 	PlantoTheme {
 		TaskDateFilterSelector(
-			selectedStatus = TaskSectionType.Doing,
-			selectedFilter = TaskDateFilter.AllDates,
+			completedStatus = false,
+			selectedFilter = Today,
 			onFilterSelected = {}
 		)
 	}
