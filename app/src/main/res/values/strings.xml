@@ -79,7 +79,6 @@
     <string name="category">Category</string>
     <string name="there_is_no_task_for_this_day">There is no task for this day</string>
     <string name="no_tasks">No tasks</string>
-    <string name="completed">Completed</string>
     <string name="archive_task">Archive task</string>
     <string name="task_deleted">Task deleted!</string>
     <string name="invalid_created_date_after_due">Invalid date: created date cannot be after due date.</string>
@@ -136,7 +135,7 @@
     <string name="tap_to_review">Tap to review</string>
     <string name="upcoming_tasks">Upcoming Tasks</string>
     <string name="no_tasks_title_without_filters">No tasks to show here</string>
-    <string name="no_tasks_title_with_filters">No tasks in this section</string>
+    <string name="no_tasks_title_with_filters">No tasks in this here</string>
     <string name="no_tasks_subtitle_with_filters_add_true">Try changing filters, or tap below or use the + button to add one</string>
     <string name="no_tasks_subtitle_with_filters_add_false">Try changing filters to see more tasks</string>
     <string name="no_tasks_subtitle_without_filters_add_true">Tap below or use the + button to add one</string>
@@ -172,4 +171,30 @@
     <string name="save">Save</string>
     <string name="discard">Discard</string>
     <string name="pick_an_icon">Pick an icon</string>
+    <string name="date">Date</string>
+    <string name="time">Time</string>
+    <string name="without_time">Without time</string>
+
+    <!-- Date range strings -->
+    <string name="this_week">This week</string>
+    <string name="last_week">Last week</string>
+    <string name="next_week">Next week</string>
+    <string name="this_month">This month</string>
+    <string name="last_month">Last month</string>
+    <string name="next_month">Next month</string>
+    <string name="this_year">This year</string>
+    <string name="last_year">Last year</string>
+    <string name="next_year">Next year</string>
+    <string name="today_and_tomorrow">Today and Tomorrow</string>
+    <string name="yesterday_and_today">Yesterday and Today</string>
+    <string name="date_range_connector">to</string>
+    <string name="range_same_month">%3$s %1$d – %2$d</string>
+    <string name="range_same_month_year">%3$s %1$d – %2$d, %4$d</string>
+    <string name="range_different_month">%2$s %1$d – %4$s %3$d</string>
+    <string name="range_different_month_year">%2$s %1$d – %4$s %3$d, %5$d</string>
+    <string name="range_different_year">%2$s %1$d, %3$d – %5$s %4$d, %6$d</string>
+    <string name="pick_another_date">Pick another date</string>
+    <string name="completed_at_date">Completed %1$s</string>
+    <string name="completed">Completed</string>
+    <string name="due">Due %1$s</string>
 </resources>

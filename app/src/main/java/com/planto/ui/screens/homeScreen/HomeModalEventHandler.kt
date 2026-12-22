@@ -7,12 +7,12 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.window.Dialog
-import com.planto.ui.components.bsh.TextOptionBottomSheet
-import com.planto.ui.components.dialog.DeleteDialog
+import com.planto.ui.bsh.AddTaskBottomSheet
+import com.planto.ui.bsh.TextOptionBottomSheet
+import com.planto.ui.dialog.DeleteDialog
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TextOptionUiModel
 import com.planto.ui.screens.categoryListScreen.AddCategoryBottomSheet
-import com.planto.ui.screens.taskListScreen.AddTaskBottomSheet
 import com.planto.ui.screens.homeScreen.state.HomeUiEvent
 import com.planto.ui.screens.homeScreen.state.HomeUiState
 

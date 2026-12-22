@@ -42,8 +42,6 @@ import androidx.compose.ui.unit.dp
 import com.planto.sample.AllTasksSampleData
 import com.planto.ui.animation.rememberAnimatedColor
 import com.planto.ui.animation.rememberCompletedAlpha
-import com.planto.ui.model.task.TaskSectionType
-import com.planto.ui.model.task.TaskSectionUiModel
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.model.task.TaskUrgency
 import com.planto.ui.model.task.TaskUrgency.None
@@ -52,8 +50,10 @@ import com.planto.ui.model.task.TaskUrgency.Overdue
 import com.planto.ui.model.task.TaskUrgency.Urgent
 import com.planto.ui.theme.PlantoTheme
 import com.planto.ui.theme.starColor
-import com.planto.utils.date.DateDisplayFormat
 import com.planto.utils.isNotNull
+import com.planto.utils.simpleDate.isDateNone
+import com.planto.utils.simpleDate.model.DateDisplayFormat
+import com.planto.utils.simpleDate.toDisplayString
 
 @Composable
 fun TaskItem(
@@ -96,22 +96,36 @@ fun TaskItem(
 				.padding(padding)
 				.alpha(contentAlpha),
 		) {
-			Row(verticalAlignment = Alignment.Top) {
-				TaskCheckBox(toggle = task.isCompleted, onToggle = onCompletionToggle)
-				Spacer(modifier = Modifier.width(6.dp))
-				Text(
-					text = task.title,
-					style = MaterialTheme.typography.bodyLarge,
-					color = titleColor,
-					textDecoration = if (task.isCompleted) {
-						TextDecoration.LineThrough
-					} else {
-						TextDecoration.None
-					},
-					maxLines = 1,
-					overflow = TextOverflow.Ellipsis,
+			Row(
+				verticalAlignment = Alignment.Top,
+			) {
+				Row(
 					modifier = Modifier.weight(1f)
-				)
+				) {
+					TaskCheckBox(toggle = task.isCompleted, onToggle = onCompletionToggle)
+					Spacer(modifier = Modifier.width(6.dp))
+
+					Text(
+						text = task.title,
+						style = MaterialTheme.typography.bodyLarge,
+						color = titleColor,
+						textDecoration = if (task.isCompleted) {
+							TextDecoration.LineThrough
+						} else {
+							TextDecoration.None
+						},
+						maxLines = 1,
+						overflow = TextOverflow.Ellipsis,
+						modifier = Modifier.weight(1f, false)
+					)
+					if (task.urgency.isVisibleUrgency() && !task.isCompleted) {
+						Spacer(Modifier.width(4.dp))
+						UrgencyBadge(task.urgency)
+					}
+
+				}
+
+
 				IconButton(onClick = onStarToggle, modifier = Modifier.size(20.dp)) {
 					Icon(
 						imageVector = if (task.isStarred) Icons.Default.Star else Icons.Outlined.StarBorder,
@@ -129,6 +143,8 @@ fun TaskItem(
 						tint = MaterialTheme.colorScheme.onSurfaceVariant,
 					)
 				}
+
+
 			}
 
 			if (task.description.isNotEmpty()) {
@@ -159,39 +175,32 @@ fun TaskItem(
 
 				if (task.anyValidDate) if (!showFullDateMeta) {
 					val dateLabel = when {
-						task.completedDate.isNotNull() -> task.completedDateLabel(
-							DateDisplayFormat.NORMAL_RELATIVE, false
-						)
+						task.isCompleted -> task.completedDateLabel(DateDisplayFormat.NORMAL_RELATIVE)
 
-						task.dueDate.isNotNull() -> task.dueDateLabel(
-							DateDisplayFormat.NORMAL_RELATIVE, true
-						)
-
-						else -> ""
+						else -> task.dueDate.toDisplayString(DateDisplayFormat.NORMAL_RELATIVE)
 					}
 
-					DateMetaItem(
-						dateLabel, task.takeIf { !it.isCompleted }?.urgency, metaColor = metaColor
+					TaskMetaItem(
+						icon = Icons.Outlined.CalendarToday, label = dateLabel, tint = metaColor
 					)
 				} else {
-					if (task.isCompleted && !(task.completedDate?.isDateNone() ?: true)) {
-						DateMetaItem(
-							task.completedDateLabel(DateDisplayFormat.NORMAL_RELATIVE, false),
-							null,
+					if (task.isCompleted && !task.completedDate.isDateNone()) {
+						TaskMetaItem(
 							icon = Icons.Outlined.EventAvailable,
-							metaColor = metaColor
+							label = task.completedDateLabel(DateDisplayFormat.NORMAL_RELATIVE),
+							tint = metaColor
 						)
 
-						if (!(task.dueDate?.isDateNone() ?: true)) DateMetaItem(
-							task.dueDateLabel(DateDisplayFormat.NORMAL_RELATIVE, false),
-							null,
+						if (!task.dueDate.isDateNone()) TaskMetaItem(
+							icon = Icons.Outlined.CalendarToday,
+							label = task.dueDateLabel(DateDisplayFormat.NORMAL_RELATIVE),
 							fontStyle = FontStyle.Italic,
-							metaColor = metaColor
+							tint = metaColor
 						)
-					} else if (!(task.dueDate?.isDateNone() ?: true)) DateMetaItem(
-						task.dueDateLabel(DateDisplayFormat.NORMAL_RELATIVE, true),
-						null,
-						metaColor = metaColor
+					} else if (!task.dueDate.isDateNone()) TaskMetaItem(
+						icon = Icons.Outlined.CalendarToday,
+						label = task.dueDateLabel(DateDisplayFormat.NORMAL_RELATIVE),
+						tint = metaColor
 					)
 				}
 			}
@@ -200,19 +209,12 @@ fun TaskItem(
 }
 
 @Composable
-private fun DateMetaItem(
-	dateLabel: String,
-	urgency: TaskUrgency? = null,
-	fontStyle: FontStyle = FontStyle.Normal,
-	icon: ImageVector = Icons.Outlined.CalendarToday,
-	metaColor: Color
-) {
+private fun UrgencyBadge(urgency: TaskUrgency, modifier: Modifier = Modifier) {
 	val urgencyContainerColor = when (urgency) {
 		Overdue -> MaterialTheme.colorScheme.errorContainer
 		Normal -> MaterialTheme.colorScheme.primaryContainer
 		Urgent -> MaterialTheme.colorScheme.tertiaryContainer
 		None -> MaterialTheme.colorScheme.surfaceContainer
-		else -> Color.Transparent
 	}
 
 	val urgencyTextColor = when (urgency) {
@@ -220,29 +222,19 @@ private fun DateMetaItem(
 		Normal -> MaterialTheme.colorScheme.onPrimaryContainer
 		Urgent -> MaterialTheme.colorScheme.onTertiaryContainer
 		None -> MaterialTheme.colorScheme.onSurface
-		else -> Color.Transparent
 	}
 
-	Row(verticalAlignment = Alignment.CenterVertically) {
-		TaskMetaItem(
-			icon = icon, label = dateLabel, tint = metaColor, fontStyle = fontStyle
+	Card(
+		modifier = modifier, colors = CardDefaults.cardColors(
+			urgencyContainerColor
+		), shape = RoundedCornerShape(5.dp)
+	) {
+		Text(
+			stringResource(urgency.toStringResource()),
+			color = urgencyTextColor,
+			style = MaterialTheme.typography.bodySmall,
+			modifier = Modifier.padding(vertical = 3.dp, horizontal = 3.dp)
 		)
-
-		if (urgency?.isVisibleUrgency() ?: false) {
-			Spacer(Modifier.width(8.dp))
-			Card(
-				colors = CardDefaults.cardColors(
-					urgencyContainerColor
-				), shape = RoundedCornerShape(30)
-			) {
-				Text(
-					stringResource(urgency.toStringResource()),
-					color = urgencyTextColor,
-					style = MaterialTheme.typography.bodySmall,
-					modifier = Modifier.padding(vertical = 3.dp, horizontal = 4.dp)
-				)
-			}
-		}
 	}
 }
 
@@ -277,20 +269,11 @@ private fun TaskMetaItem(
 	}
 }
 
-@Preview(showBackground = true, uiMode = UI_MODE_NIGHT_YES, locale = "fa")
+@Preview(showBackground = true, uiMode = UI_MODE_NIGHT_YES)
 @Composable
 private fun Preview() {
 	val tasks = AllTasksSampleData.tasks//listOf(TaskUiModel(1, "fdsfsd"))
 	PlantoTheme {
-		ConcretedTaskSection(
-			TaskSectionUiModel(tasks, TaskSectionType.Today),
-			{ },
-			{},
-			{},
-			{},
-			{},
-			{},
-			showSeeAllOption = true
-		)
+		TaskItem(tasks[0].copy(title = tasks[0].title + " And something else "), { }, {}, {}, {})
 	}
 }

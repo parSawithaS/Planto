@@ -4,9 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.planto.R
-import com.planto.utils.date.DateDisplayFormat
-import com.planto.utils.date.SimpleDate
 import com.planto.utils.isNotNull
+import com.planto.utils.simpleDate.PlantoDate
+import com.planto.utils.simpleDate.isDateNone
+import com.planto.utils.simpleDate.model.DateDisplayFormat
+import com.planto.utils.simpleDate.toDisplayString
+import java.io.Serializable
 
 /**
  * UI-only representation of a single task row.
@@ -18,40 +21,36 @@ data class TaskUiModel(
 	val description: String = "",
 	val categoryId: Int? = null,
 	val categoryName: String? = null,
+	@Transient
 	val categoryIcon: ImageVector? = null,
-	val dueDate: SimpleDate? = null,
-	val completedDate: SimpleDate? = null,
-	val createdDate: SimpleDate? = null,
+	val dueDate: PlantoDate? = null,
+	val completedDate: PlantoDate? = null,
+	val createdDate: PlantoDate? = null,
 	val isCompleted: Boolean = false,
 	val isStarred: Boolean = false,
 	val isArchived: Boolean = false,
 	val urgency: TaskUrgency = TaskUrgency.None
-) {
-	val anyValidDate = !(dueDate?.isDateNone() ?: true) || (!(completedDate?.isDateNone()
-		?: true) && isCompleted)
+) : Serializable {
+	val anyValidDate =
+		(!dueDate.isDateNone() && !isCompleted) || (!completedDate.isDateNone() && isCompleted)
 	val anyValidMeta = anyValidDate || (categoryIcon.isNotNull() && !categoryName.isNullOrEmpty())
 
+	@Composable
+	fun completedDateLabel(format: DateDisplayFormat, includeTime: Boolean = !isCompleted): String =
+		stringResource(
+			R.string.completed_at_date,
+			completedDate.toDisplayString(format, includeTime)
+		)
 
 	@Composable
-	fun completedDateLabel(format: DateDisplayFormat,includeTime: Boolean) : String =
-		//"${stringResource(R.string.completed)} ${
-			completedDate?.toDisplayString(
-				format, includeTime, isCompleted
-			) ?: ""
-		//}"
+	fun dueDateLabel(format: DateDisplayFormat, includeTime: Boolean = !isCompleted): String =
+		stringResource(R.string.due, dueDate.toDisplayString(format, includeTime))
 
 	@Composable
-	fun dueDateLabel(format: DateDisplayFormat,includeTime: Boolean) : String =
-		//"${if (isCompleted) stringResource(R.string.was_due_on) else stringResource(R.string.due_on)} " +
-				dueDate!!.toDisplayString(format, includeTime, isCompleted)
-
-
-	@Composable
-	fun createdDateLabel(format: DateDisplayFormat, includeTime: Boolean) : String =
+	fun createdDateLabel(format: DateDisplayFormat, includeTime: Boolean): String =
 		"${stringResource(R.string.created)} ${
-			createdDate!!.toDisplayString(
-				format,includeTime
+			createdDate.toDisplayString(
+				format, includeTime
 			).lowercase()
 		}"
-
 }

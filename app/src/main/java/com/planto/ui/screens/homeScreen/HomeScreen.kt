@@ -22,28 +22,29 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
-import com.planto.domain.config.AllTasksScreenFilterConfig
-import com.planto.ui.components.FilterRow
+import com.planto.domain.config.FilterTasksConfig
 import com.planto.ui.components.ScreenHorizontalPadding
 import com.planto.ui.components.TaskSectionsSpacing
 import com.planto.ui.components.task.ConcretedTaskSection
 import com.planto.ui.components.task.EmptyTaskState
 import com.planto.ui.model.CategoryUiModel
-import com.planto.ui.model.UiFilterModel
-import com.planto.ui.model.task.TaskDateFilter
+import com.planto.ui.model.task.TaskDateFilter.AllDates
+import com.planto.ui.model.task.TaskDateFilter.NoDate
+import com.planto.ui.model.task.TaskDateFilter.Overdue
+import com.planto.ui.model.task.TaskDateFilter.RecentlyCompleted
+import com.planto.ui.model.task.TaskDateFilter.Today
+import com.planto.ui.model.task.TaskDateFilter.Upcoming
 import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.model.task.TaskSectionUiModel
 import com.planto.ui.model.task.TaskUiModel
+import com.planto.ui.screens.allTasks.filter.CategoryFilterRow
+import com.planto.ui.screens.allTasks.filter.TaskDateFilterSelector
 import com.planto.ui.screens.homeScreen.state.HomeUiEvent
 import com.planto.ui.screens.homeScreen.state.HomeUiState
 import com.planto.ui.theme.PlantoTheme
 
 private val HomeTaskFilters = listOf(
-	UiFilterModel(1, R.string.all),
-	UiFilterModel(2, R.string.today),
-	UiFilterModel(3, R.string.upcoming),
-	UiFilterModel(4, R.string.completed),
-	UiFilterModel(5, R.string.no_date)
+	AllDates, Today, Overdue, Upcoming, RecentlyCompleted, NoDate
 )
 
 @SuppressLint("LocalContextGetResourceValueCall")
@@ -52,30 +53,38 @@ fun HomeScreen(
 	state: HomeUiState, onEvent: (HomeUiEvent) -> Unit, modifier: Modifier = Modifier
 ) {
 	val onSeeAllClicked = {
-		onEvent(HomeUiEvent.NavigateToAllTasks(AllTasksScreenFilterConfig.defaultNoFilter))
+		onEvent(
+			HomeUiEvent.NavigateToAllTasks(
+				FilterTasksConfig(completedStatus = false, dateFilter = AllDates)
+			)
+		)
 	}
 	val onSeeAllSectionClicked = { section: TaskSectionUiModel ->
 		val filter = when (section.type) {
-			TaskSectionType.Completed, TaskSectionType.RecentlyCompleted -> AllTasksScreenFilterConfig(
-				selectedStatus = TaskSectionType.Completed,
-				selectedDateFilter = TaskDateFilter.AllDates
+			TaskSectionType.Completed, TaskSectionType.RecentlyCompleted -> FilterTasksConfig(
+				completedStatus = true, dateFilter = AllDates
 			)
 
-			TaskSectionType.Today -> AllTasksScreenFilterConfig(
-				selectedStatus = TaskSectionType.Doing,
-				selectedDateFilter = TaskDateFilter.Today
+			TaskSectionType.Today -> FilterTasksConfig(
+				completedStatus = false, dateFilter = Today
 			)
 
-			TaskSectionType.Upcoming -> AllTasksScreenFilterConfig(
-				selectedStatus = TaskSectionType.Doing,
-				selectedDateFilter = TaskDateFilter.Upcoming
+			TaskSectionType.Upcoming -> FilterTasksConfig(
+				completedStatus = false, dateFilter = Upcoming
 			)
 
-			else -> AllTasksScreenFilterConfig(
-				selectedStatus = TaskSectionType.Doing,
-				selectedDateFilter = TaskDateFilter.AllDates
+			TaskSectionType.Overdue -> FilterTasksConfig(
+				completedStatus = false, dateFilter = Overdue
 			)
-		}
+
+			TaskSectionType.NoDate -> FilterTasksConfig(
+				completedStatus = false, dateFilter = NoDate
+			)
+
+			else -> FilterTasksConfig(
+				completedStatus = false, dateFilter = AllDates
+			)
+		}.copy(selectedCategoryId = state.selectedCategoryId)
 		onEvent(
 			HomeUiEvent.NavigateToAllTasks(filter)
 		)
@@ -112,37 +121,21 @@ fun HomeScreen(
 		item {
 			Spacer(Modifier.height(16.dp))
 
-			val todayCount = state.todaySection.tasks.size
-			val upcomingCount = state.todaySection.tasks.size
-			val noDateCount = state.todaySection.tasks.size
+			val allCount = state.taskCountsMap[AllDates] ?: 0
+			val todayCount = state.taskCountsMap[Today] ?: 0
+			val upcomingCount = state.taskCountsMap[Upcoming] ?: 0
+			val noDateCount = state.taskCountsMap[NoDate] ?: 0
 
 			TimeSummaryGrid(
-				state.allCount, todayCount, upcomingCount, noDateCount,
-				onCardClick = { dateFilter ->
+				allCount, todayCount, upcomingCount, noDateCount, onCardClick = { dateFilter ->
 					onEvent(
 						HomeUiEvent.NavigateToAllTasks(
-							AllTasksScreenFilterConfig(
-								selectedStatus = TaskSectionType.Doing,
-								selectedDateFilter = dateFilter
-							)
+							FilterTasksConfig(completedStatus = false, dateFilter = dateFilter)
 						)
 					)
-				},
-				modifier = Modifier.padding(horizontal = ScreenHorizontalPadding)
+				}, modifier = Modifier.padding(horizontal = ScreenHorizontalPadding)
 			)
 		}
-
-//		// Progress overview
-//		item {
-//			Spacer(Modifier.height(16.dp))
-//
-//			ProgressOverviewCard(
-//				state.todayActiveCount,
-//				state.todayCompletedCount,
-//				{},
-//				modifier = Modifier.padding(horizontal = ScreenHorizontalPadding)
-//			)
-//		}
 
 		// Spacer
 		item {
@@ -150,17 +143,14 @@ fun HomeScreen(
 		}
 
 		// Overdue banner
-		if (state.overdueCount > 0) {
+		if ((state.taskCountsMap[Overdue] ?: 0) > 0) {
 			item("overdue_banner") {
 				OverdueBanner(
-					count = state.overdueCount,
+					count = state.taskCountsMap[Overdue] ?: 0,
 					onReviewClick = {
 						onEvent(
 							HomeUiEvent.NavigateToAllTasks(
-								AllTasksScreenFilterConfig(
-									selectedStatus = TaskSectionType.Doing,
-									selectedDateFilter = TaskDateFilter.Overdue
-								)
+								FilterTasksConfig(completedStatus = false, dateFilter = Overdue)
 							)
 						)
 					},
@@ -175,7 +165,6 @@ fun HomeScreen(
 		item {
 			Spacer(Modifier.height(16.dp))
 		}
-
 
 		// --------------- Task Sections ---------------
 		// Task Sections Title
@@ -204,24 +193,36 @@ fun HomeScreen(
 		}
 
 		// Date filter row
-		item("category_selector") {
+		item("date_filter") {
 			Spacer(Modifier.height(10.dp))
-			FilterRow(
+			TaskDateFilterSelector(
+				false,
+				state.selectedDateFilter,
 				HomeTaskFilters,
-				state.selectedFilterId,
-				{ onEvent(HomeUiEvent.FilterSelected(it)) },
+				{ onEvent(HomeUiEvent.DateFilterSelected(it)) },
+				Modifier.padding(horizontal = ScreenHorizontalPadding)
+			)
+		}
+
+		// Category filter row
+		item("category_filter_row") {
+			Spacer(Modifier.height(10.dp))
+			CategoryFilterRow(
+				state.categories,
+				state.selectedCategoryId,
 				Modifier.padding(horizontal = ScreenHorizontalPadding),
-				true
+				onCategorySelected = { onEvent(HomeUiEvent.CategorySelected(it)) },
+				onAddCategoryClicked = { onEvent(HomeUiEvent.AddCategoryClicked(true)) }
 			)
 		}
 
 		// No active tasks available
-		if (state.selectedFilterId == 1) {
-			if (state.todaySection.tasks.size + state.upcomingSection.tasks.size <= 0) {
+		if (state.selectedDateFilter == AllDates && state.selectedCategoryId == CategoryUiModel.ALL_ID) {
+			if (state.activeVisibleCount <= 0) {
 				item { Spacer(Modifier.height(TaskSectionsSpacing)) }
 
 				item(key = "no_tasks") {
-					val title = stringResource(R.string.no_tasks_title_without_filters)
+					val title = stringResource(R.string.no_active_tasks)
 					val subtitle =
 						stringResource(R.string.no_tasks_subtitle_without_filters_add_true)
 
@@ -229,25 +230,15 @@ fun HomeScreen(
 						title = title,
 						subtitle = subtitle,
 						onAddTaskClick = { onEvent(HomeUiEvent.AddTaskClicked(true)) },
-						onClearFiltersClick = if (state.selectedFilterId == 1) null
-						else {
-							{ onEvent(HomeUiEvent.ClearFiltersClicked) }
-						},
+						onClearFiltersClick = null,
 						modifier = Modifier
 							.padding(horizontal = ScreenHorizontalPadding)
-							.animateItem())
+							.animateItem()
+					)
 				}
 			}
 		} else {
-			val size = when (state.selectedFilterId) {
-				2 -> state.todaySection.tasks.size
-				3 -> state.upcomingSection.tasks.size
-				4 -> state.recentlyCompletedSection.tasks.size
-				5 -> state.noDateSection.tasks.size
-				else -> 0
-			}
-
-			if (size <= 0) {
+			if (state.activeVisibleCount <= 0) {
 				item { Spacer(Modifier.height(TaskSectionsSpacing)) }
 
 				item(key = "no_tasks") {
@@ -257,24 +248,53 @@ fun HomeScreen(
 					EmptyTaskState(
 						title = title,
 						subtitle = subtitle,
-						onClearFiltersClick = if (state.selectedFilterId == 1) null
-						else {
-							{ onEvent(HomeUiEvent.ClearFiltersClicked) }
-						},
+						onClearFiltersClick = { onEvent(HomeUiEvent.ClearFiltersClicked) },
 						modifier = Modifier
 							.padding(horizontal = ScreenHorizontalPadding)
-							.animateItem())
+							.animateItem()
+					)
 				}
 			}
 		}
 
 		// Today Tasks Section
-		if (state.todaySection.tasks.isNotEmpty() && state.selectedFilterId <= 2) {
+		if (state.todaySection.tasks.isNotEmpty() && state.selectedDateFilter.equalsToEither(
+				Today, AllDates
+			)
+		) {
 			item { Spacer(Modifier.height(TaskSectionsSpacing)) }
 
 			item(key = "today_group") {
 				ConcretedTaskSection(
 					state.todaySection.copy(title = stringResource(R.string.today)),
+					state.taskCountsMap[Today] ?: 0,
+					onToggleSection,
+					onHeaderOptionClicked,
+					onCompletionToggle,
+					onStarToggle,
+					onOptionClicked,
+					onTaskClick,
+					Modifier
+						.padding(horizontal = ScreenHorizontalPadding)
+						.animateItem(),
+					Modifier.animateItem(),
+					showSeeAllOption = true,
+					onSeeAllClicked = onSeeAllSectionClicked
+				)
+			}
+		}
+
+		// Overdue Tasks Section
+		if (state.overdueSection.tasks.isNotEmpty() && state.selectedDateFilter.equalsToEither(
+				Overdue, AllDates
+			)
+		) {
+			item { Spacer(Modifier.height(TaskSectionsSpacing)) }
+
+			item(key = "overdue_group") {
+				ConcretedTaskSection(
+					state.overdueSection.copy(title = stringResource(R.string.overdue)),
+					state.taskCountsMap[Overdue] ?: 0,
 					onToggleSection,
 					onHeaderOptionClicked,
 					onCompletionToggle,
@@ -292,12 +312,16 @@ fun HomeScreen(
 		}
 
 		// Upcoming Section
-		if (state.upcomingSection.tasks.isNotEmpty() && (state.selectedFilterId == 1 || state.selectedFilterId == 3)) {
+		if (state.upcomingSection.tasks.isNotEmpty() && state.selectedDateFilter.equalsToEither(
+				Upcoming, AllDates
+			)
+		) {
 			item { Spacer(Modifier.height(TaskSectionsSpacing)) }
 
 			item(key = "upcoming_group") {
 				ConcretedTaskSection(
 					state.upcomingSection.copy(title = stringResource(R.string.upcoming_tasks)),
+					state.taskCountsMap[Upcoming] ?: 0,
 					onToggleSection,
 					onHeaderOptionClicked,
 					onCompletionToggle,
@@ -315,12 +339,16 @@ fun HomeScreen(
 		}
 
 		// NoDate Section
-		if (state.noDateSection.tasks.isNotEmpty() && (state.selectedFilterId == 1 || state.selectedFilterId == 5)) {
+		if (state.noDateSection.tasks.isNotEmpty() && state.selectedDateFilter.equalsToEither(
+				NoDate, AllDates
+			)
+		) {
 			item { Spacer(Modifier.height(TaskSectionsSpacing)) }
 
 			item(key = "no_date_group") {
 				ConcretedTaskSection(
 					state.noDateSection.copy(title = stringResource(R.string.no_date)),
+					state.taskCountsMap[NoDate] ?: 0,
 					onToggleSection,
 					onHeaderOptionClicked,
 					onCompletionToggle,
@@ -338,12 +366,16 @@ fun HomeScreen(
 		}
 
 		// Recently Completed Section
-		if (state.recentlyCompletedSection.tasks.isNotEmpty() && (state.selectedFilterId == 1 || state.selectedFilterId == 4)) {
+		if (state.recentlyCompletedSection.tasks.isNotEmpty() && state.selectedDateFilter.equalsToEither(
+				RecentlyCompleted, AllDates
+			)
+		) {
 			item { Spacer(Modifier.height(TaskSectionsSpacing)) }
 
 			item(key = "recently_completed_header") {
 				ConcretedTaskSection(
 					state.recentlyCompletedSection.copy(title = stringResource(R.string.recently_completed)),
+					state.taskCountsMap[RecentlyCompleted] ?: 0,
 					onToggleSection,
 					onHeaderOptionClicked,
 					onCompletionToggle,
@@ -381,7 +413,7 @@ private fun Preview() {
 							TaskUiModel(2, "task 2"),
 							TaskUiModel(3, "task 3")
 						), TaskSectionType.Today
-					), overdueCount = 4
+					)
 				), {})
 		}
 	}

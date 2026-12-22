@@ -2,7 +2,6 @@ package com.planto.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.runtime.Composable
@@ -18,7 +17,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.planto.domain.config.AllTasksScreenFilterConfig
+import com.planto.domain.config.FilterTasksConfig
 import com.planto.ui.animation.bottomBarEnterTransition
 import com.planto.ui.animation.bottomBarExitTransition
 import com.planto.ui.animation.fabEnterTransition
@@ -32,13 +31,12 @@ import com.planto.ui.components.scaffoldItems.AppBottomBar
 import com.planto.ui.components.scaffoldItems.appSnackbarHost
 import com.planto.ui.screens.UiEffect
 import com.planto.ui.screens.allTasks.AllTasksRoute
-import com.planto.ui.screens.allTasks.ArchivedRoute
+import com.planto.ui.screens.archivedTasks.ArchivedTasksRoute
 import com.planto.ui.screens.calendarScreen.CalendarRoute
 import com.planto.ui.screens.homeScreen.HomeRoute
 import com.planto.ui.screens.settingsScreen.SettingsScreen
 import com.planto.ui.screens.taskScreen.TaskDetailRoute
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppNavHost() {
 	val navController = rememberNavController()
@@ -54,8 +52,7 @@ fun AppNavHost() {
 	val navigateToRoute: (NavDest) -> Unit = { targetDest ->
 		if (targetDest is NavDest.AllTasks) {
 			navController.currentBackStackEntry?.savedStateHandle?.set(
-				"allTasksFilter",
-				targetDest.filter
+				"allTasksFilter", targetDest.filter
 			)
 		}
 		if (targetDest.hasBottomBar()) {
@@ -115,14 +112,15 @@ fun AppNavHost() {
 			}
 
 			composable(
-				NavDest.AllTasks(AllTasksScreenFilterConfig.defaultNoFilter).toStringRoute()
+				NavDest.AllTasks(FilterTasksConfig(completedStatus = false)).toStringRoute()
 			) { backStackEntry ->
 				val filter =
-					navController.previousBackStackEntry?.savedStateHandle?.get<AllTasksScreenFilterConfig>(
+					navController.previousBackStackEntry?.savedStateHandle?.get<FilterTasksConfig>(
 						"allTasksFilter"
 					)
-						?: backStackEntry.savedStateHandle.get<AllTasksScreenFilterConfig>("allTasksFilter")
-						?: AllTasksScreenFilterConfig.defaultNoFilter
+						?: backStackEntry.savedStateHandle.get<FilterTasksConfig>(
+							"allTasksFilter"
+						) ?: FilterTasksConfig(completedStatus = false)
 
 				AllTasksRoute(
 					filter = filter,
@@ -148,7 +146,7 @@ fun AppNavHost() {
 			}
 
 			composable(NavDest.ArchivedTasks.toStringRoute()) {
-				ArchivedRoute(
+				ArchivedTasksRoute(
 					onNavigate = navigateToRoute,
 					onShowSnackbar = { activeSnackbarEffect = it },
 					popBackStack = popBackStack

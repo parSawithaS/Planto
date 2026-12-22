@@ -36,9 +36,11 @@ import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.screens.calendarScreen.state.CalendarUiEvent
 import com.planto.ui.screens.calendarScreen.state.CalendarUiState
 import com.planto.ui.theme.PlantoTheme
-import com.planto.utils.date.DateDisplayFormat
-import com.planto.utils.date.SimpleDate
-import com.planto.utils.date.SimpleDate.Companion.toSimpleDate
+import com.planto.utils.simpleDate.PlantoDate
+import com.planto.utils.simpleDate.helpers.now
+import com.planto.utils.simpleDate.helpers.toSimpleDate
+import com.planto.utils.simpleDate.model.DateDisplayFormat
+import com.planto.utils.simpleDate.toDisplayString
 import io.github.alirezajavan.shamsipicker.model.ShamsiDate
 import io.github.alirezajavan.shamsipicker.model.ShamsiDatePickerConfig
 import io.github.alirezajavan.shamsipicker.model.ShamsiDatePickerStyle
@@ -60,7 +62,7 @@ fun CalendarScreen(
 		item(key = "calendar_content") {
 			CalendarContent(
 				onDateChange = {
-					onEvent(CalendarUiEvent.DateSelected(it.toSimpleDate()))
+					onEvent(CalendarUiEvent.DateSelected(PlantoDate.NormalDate(it.toSimpleDate())))
 				}, modifier = Modifier.animateItem()
 			)
 		}
@@ -100,13 +102,26 @@ fun CalendarScreen(
 							section = section.copy(title = sectionTitle),
 							onToggle = { onEvent(CalendarUiEvent.SectionToggled(it.type)) },
 							onHeaderOptionClicked = {},
-							onCompletionToggle = { id -> onEvent(CalendarUiEvent.TaskCompletionToggled(id)) },
+							onCompletionToggle = { id ->
+								onEvent(
+									CalendarUiEvent.TaskCompletionToggled(
+										id
+									)
+								)
+							},
 							onStarToggle = { id -> onEvent(CalendarUiEvent.TaskStarToggled(id)) },
-							onOptionClicked = { id -> onEvent(CalendarUiEvent.TaskOptionClicked(true, id)) },
+							onOptionClicked = { id ->
+								onEvent(
+									CalendarUiEvent.TaskOptionClicked(
+										true,
+										id
+									)
+								)
+							},
 							onTaskClick = { id -> onEvent(CalendarUiEvent.TaskClicked(id)) },
 							sectionModifier = Modifier.animateItem(),
 							taskModifier = Modifier.animateItem(),
-							showFullDateMeta = true
+							showFullDateMeta = section.type.isCompletedSection()
 						)
 					}
 					item { Spacer(Modifier.height(8.dp)) }
@@ -146,7 +161,7 @@ private fun CalendarContent(
 
 @Composable
 private fun DayInfoHeader(
-	selectedDate: SimpleDate,
+	selectedDate: PlantoDate,
 	sections: List<TaskSectionUiModel>,
 	onEvent: (CalendarUiEvent) -> Unit,
 	modifier: Modifier = Modifier
@@ -195,19 +210,19 @@ fun CalendarScreenPreview() {
 	PlantoTheme {
 		CalendarScreen(
 			state = CalendarUiState(
-				selectedDate = SimpleDate.now, tasks = listOf(
+				selectedDate = PlantoDate.NormalDate(now), tasks = listOf(
 					TaskUiModel(
 						id = 1,
 						title = "Task 1",
 						isCompleted = false,
 						isStarred = true,
-						dueDate = SimpleDate.now
+						dueDate = PlantoDate.NormalDate(now)
 					), TaskUiModel(
 						id = 2,
 						title = "Task 2",
 						isCompleted = true,
 						isStarred = false,
-						dueDate = SimpleDate.now
+						dueDate = PlantoDate.NormalDate(now)
 					)
 				)
 			), onEvent = {})

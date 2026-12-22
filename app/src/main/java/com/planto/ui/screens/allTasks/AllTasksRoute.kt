@@ -5,7 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.planto.domain.config.AllTasksScreenFilterConfig
+import com.planto.domain.config.FilterTasksConfig
 import com.planto.ui.navigation.NavDest
 import com.planto.ui.screens.UiEffect
 import com.planto.ui.screens.allTasks.state.AllTasksUiEvent
@@ -14,7 +14,7 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun AllTasksRoute(
-	filter: AllTasksScreenFilterConfig = AllTasksScreenFilterConfig.defaultNoFilter,
+	filter: FilterTasksConfig = FilterTasksConfig(completedStatus = false),
 	onNavigate: (NavDest) -> Unit,
 	onShowSnackbar: (UiEffect.ShowSnackbar) -> Unit,
 	modifier: Modifier = Modifier,

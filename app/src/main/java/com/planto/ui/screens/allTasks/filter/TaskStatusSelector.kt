@@ -36,8 +36,8 @@ import com.planto.ui.theme.PlantoTheme
 
 @Composable
 fun TaskStatusSelector(
-	selectedStatus: TaskSectionType,
-	onStatusSelected: (TaskSectionType) -> Unit,
+	completedStatus: Boolean,
+	onStatusSelected: (Boolean) -> Unit,
 	modifier: Modifier = Modifier,
 	activeCount: Int? = null,
 	completedCount: Int? = null
@@ -55,7 +55,7 @@ fun TaskStatusSelector(
 		) {
 			val options = listOf(TaskSectionType.Doing, TaskSectionType.Completed)
 			options.forEach { status ->
-				val isSelected = status == selectedStatus
+				val isSelected = (status == TaskSectionType.Completed) == completedStatus
 				val containerColor by animateColorAsState(
 					targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
 					animationSpec = tween(200),
@@ -90,7 +90,7 @@ fun TaskStatusSelector(
 						.height(44.dp)
 						.clip(RoundedCornerShape(16.dp))
 						.background(containerColor)
-						.clickable { onStatusSelected(status) },
+						.clickable { onStatusSelected(status == TaskSectionType.Completed) },
 					horizontalArrangement = Arrangement.Center,
 					verticalAlignment = Alignment.CenterVertically
 				) {
@@ -118,7 +118,7 @@ fun TaskStatusSelector(
 private fun TaskStatusSelectorPreview() {
 	PlantoTheme {
 		TaskStatusSelector(
-			selectedStatus = TaskSectionType.Doing,
+			completedStatus = false,
 			onStatusSelected = {},
 			activeCount = 3,
 			completedCount = 5

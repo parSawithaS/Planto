@@ -1,6 +1,5 @@
-package com.planto.ui.components.bsh
+package com.planto.ui.bsh
 
-import android.graphics.drawable.Icon
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,26 +20,33 @@ import com.planto.utils.isNotNull
 
 @Composable
 fun TextOptionBottomSheet(options: List<TextOptionUiModel>, onSelect: (TextOptionUiModel) -> Unit) {
-	LazyColumn(Modifier
-		.fillMaxWidth()
-		.padding(16.dp)) {
+	LazyColumn(
+		Modifier
+			.fillMaxWidth()
+			.padding(16.dp)
+	) {
 		items(options) {
 			val style = it.textStyle.takeIf { isNotNull() } ?: MaterialTheme.typography.titleMedium
 			val color = it.textColor.takeIf { isNotNull() } ?: MaterialTheme.colorScheme.onSurface
 			val colorDisabled =
 				it.textColor.takeIf { isNotNull() } ?: MaterialTheme.colorScheme.inverseOnSurface
 
-			Row(modifier = Modifier.padding(bottom = 16.dp).clickable { onSelect(it) }) {
+			Row(modifier = Modifier
+				.padding(bottom = 16.dp)
+				.clickable { onSelect(it) }) {
 				if (it.icon.isNotNull())
-					Icon(it.icon!!, null,
+					Icon(
+						it.icon!!, null,
 						tint = it.iconTint ?: MaterialTheme.colorScheme.onSurface,
-						modifier = Modifier.padding(end = 10.dp))
+						modifier = Modifier.padding(end = 10.dp)
+					)
 
 				Text(
 					it.text,
 					style = style,
 					color = if (it.enabled) color else colorDisabled,
-					fontStyle = if (it.enabled) FontStyle.Normal else FontStyle.Italic,)
+					fontStyle = if (it.enabled) FontStyle.Normal else FontStyle.Italic,
+				)
 			}
 
 		}
@@ -65,6 +71,7 @@ private fun Preview() {
 					1,
 					"Item 1"
 				)
-			)) {}
+			)
+		) {}
 	}
 }

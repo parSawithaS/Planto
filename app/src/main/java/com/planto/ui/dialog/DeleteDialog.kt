@@ -1,4 +1,4 @@
-package com.planto.ui.components.dialog
+package com.planto.ui.dialog
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -36,7 +36,11 @@ fun DeleteDialog(onCancel: () -> Unit, onConfirm: () -> Unit) {
 				elevation = buttonElevation,
 				modifier = Modifier.weight(1f)
 			) {
-				Text(stringResource(R.string.cancel), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+				Text(
+					stringResource(R.string.cancel),
+					style = MaterialTheme.typography.bodyLarge,
+					color = MaterialTheme.colorScheme.onSurface
+				)
 			}
 
 			Spacer(Modifier.width(12.dp))
@@ -50,7 +54,11 @@ fun DeleteDialog(onCancel: () -> Unit, onConfirm: () -> Unit) {
 			}
 		}
 	}, title = {
-		Text(stringResource(R.string.delete_task_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+		Text(
+			stringResource(R.string.delete_task_title),
+			style = MaterialTheme.typography.titleLarge,
+			fontWeight = FontWeight.SemiBold
+		)
 	}, text = {
 		Text(stringResource(R.string.this_action_will_delete_the_task_permanently_and_cannot_be_undo))
 	})

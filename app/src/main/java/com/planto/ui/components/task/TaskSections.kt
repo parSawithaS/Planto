@@ -46,12 +46,14 @@ import com.planto.ui.animation.taskSectionExpandEnter
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.model.task.TaskSectionUiModel
+import com.planto.utils.MAX_TASKS_IN_HOME
 import com.planto.utils.warningLog
 
 // WARNING : This composable display tasks in a regular, non-lazy, column, so avoid passing it large lists of data
 @Composable
 fun ConcretedTaskSection(
 	section: TaskSectionUiModel,
+	displayedCount: Int = section.tasks.size,
 	onToggle: (TaskSectionUiModel) -> Unit,
 	onHeaderOptionClicked: (TaskSectionUiModel) -> Unit,
 	onCompletionToggle: (Int?) -> Unit,
@@ -94,14 +96,14 @@ fun ConcretedTaskSection(
 		TaskSectionType.NoDate -> Quad(
 			MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
 			BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
-			MaterialTheme.colorScheme.onSurfaceVariant,
+			MaterialTheme.colorScheme.onSurface,
 			Icons.Outlined.Event
 		)
 
-		TaskSectionType.Completed -> Quad(
+		TaskSectionType.Completed, TaskSectionType.RecentlyCompleted -> Quad(
 			MaterialTheme.colorScheme.surfaceContainerLow,
 			BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f)),
-			MaterialTheme.colorScheme.onSurface,
+			MaterialTheme.colorScheme.onSurfaceVariant,
 			Icons.Outlined.TaskAlt
 		)
 
@@ -112,12 +114,6 @@ fun ConcretedTaskSection(
 			Icons.Outlined.Event
 		)
 
-		else -> Quad(
-			MaterialTheme.colorScheme.surfaceContainer,
-			BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainerHigh),
-			MaterialTheme.colorScheme.onSurface,
-			Icons.Outlined.TaskAlt
-		)
 	}
 
 	Surface(
@@ -184,14 +180,15 @@ fun ConcretedTaskSection(
 								verticalAlignment = Alignment.CenterVertically
 							) {
 								Text(
-									stringResource(R.string.view_all_tasks),
-									color = MaterialTheme.colorScheme.primary,
+									stringResource(R.string.view_all_tasks) +
+											if (displayedCount > MAX_TASKS_IN_HOME) "($displayedCount)" else "",
+									color = contentColor,
 									style = MaterialTheme.typography.bodyLarge
 								)
 								Spacer(Modifier.width(4.dp))
 								Icon(
 									Icons.AutoMirrored.Default.ArrowForward, null,
-									tint = MaterialTheme.colorScheme.primary
+									tint = contentColor
 								)
 							}
 						}
@@ -233,24 +230,6 @@ private fun TaskSectionHeader(
 			color = contentColor,
 			fontWeight = FontWeight.SemiBold
 		)
-		Spacer(Modifier.width(6.dp))
-		Text(
-			"(",
-			style = MaterialTheme.typography.bodyMedium,
-			color = contentColor.copy(alpha = 0.7f),
-		)
-		Text(
-			text = section.tasks.size.toString(),
-			style = MaterialTheme.typography.bodyMedium,
-			color = contentColor.copy(alpha = 0.7f),
-			maxLines = 1
-		)
-		Text(
-			")",
-			style = MaterialTheme.typography.bodyMedium,
-			color = contentColor.copy(alpha = 0.7f),
-		)
-
 
 		if (selectedCategory != null && selectedCategory.id != CategoryUiModel.ALL_ID) {
 			Spacer(Modifier.width(8.dp))

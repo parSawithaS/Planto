@@ -1,5 +1,11 @@
 package com.planto.di
 
+import com.planto.domain.operation.EnumerateTasksOperation
+import com.planto.domain.operation.FilterTasksOperation
+import com.planto.domain.operation.SortTasksOperation
+import com.planto.domain.operation.impl.EnumerateTasksOperationImpl
+import com.planto.domain.operation.impl.FilterTasksOperationImpl
+import com.planto.domain.operation.impl.SortTasksOperationImpl
 import com.planto.domain.usecase.ArchiveTaskUseCase
 import com.planto.domain.usecase.DeleteTaskUseCase
 import com.planto.domain.usecase.FilterSortTasksUseCase
@@ -16,7 +22,10 @@ val PlantoDomainModules: () -> Module = {
 	module {
 		single { ArchiveTaskUseCase(get()) }
 		single { DeleteTaskUseCase(get()) }
-		single { FilterSortTasksUseCase() }
+		single<SortTasksOperation> { SortTasksOperationImpl() }
+		single<FilterTasksOperation> { FilterTasksOperationImpl() }
+		single<EnumerateTasksOperation> { EnumerateTasksOperationImpl(get()) }
+		single { FilterSortTasksUseCase(get(), get()) }
 		single { ObserveCategoriesUseCase(get()) }
 		single { ObserveTasksUseCase(get(), get()) }
 		single { SaveCategoryUseCase(get()) }

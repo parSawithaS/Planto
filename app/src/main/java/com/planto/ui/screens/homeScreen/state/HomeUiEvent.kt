@@ -1,7 +1,8 @@
 package com.planto.ui.screens.homeScreen.state
 
-import com.planto.domain.config.AllTasksScreenFilterConfig
+import com.planto.domain.config.FilterTasksConfig
 import com.planto.ui.model.CategoryUiModel
+import com.planto.ui.model.task.TaskDateFilter
 import com.planto.ui.model.task.TaskSectionUiModel
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.navigation.NavDest
@@ -9,7 +10,8 @@ import com.planto.ui.navigation.NavDest
 sealed interface HomeUiEvent {
 	data class AddCategoryClicked(val visibility: Boolean) : HomeUiEvent
 	data class AddCategory(val category: CategoryUiModel) : HomeUiEvent
-	data class FilterSelected(val id: Int) : HomeUiEvent
+	data class DateFilterSelected(val filter: TaskDateFilter) : HomeUiEvent
+	data class CategorySelected(val categoryId: Int?) : HomeUiEvent
 
 	data class TaskCompletionToggled(val taskId: Int?) : HomeUiEvent
 	data class TaskStarToggled(val taskId: Int?) : HomeUiEvent
@@ -29,7 +31,7 @@ sealed interface HomeUiEvent {
 	data object ArchivedClicked : HomeUiEvent
 
 	data class NavigateToAllTasks(
-		val filters: AllTasksScreenFilterConfig
+		val filters: FilterTasksConfig
 	) : HomeUiEvent
 
 	data class NavigationRequest(val destination: NavDest? = null) : HomeUiEvent

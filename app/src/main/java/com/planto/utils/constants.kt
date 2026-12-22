@@ -18,3 +18,6 @@ const val DATABASE_TAG = "PlantoDataBaseAlpha"
 // SharedPreferences =>
 const val SHARED_PREFERENCES_TAG = "PlantoSharedPreferences"
 const val PREF_TASK_LIST_ORDER_TAG = ""
+
+// UI rules
+const val MAX_TASKS_IN_HOME = 5

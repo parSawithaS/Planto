@@ -1,11 +1,13 @@
-package com.planto.ui.components.dialog
+package com.planto.ui.dialog
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.planto.ui.theme.PlantoTheme
-import com.planto.utils.date.SimpleDate
-import com.planto.utils.date.SimpleDate.Companion.toShamsiDate
-import com.planto.utils.date.SimpleDate.Companion.toSimpleDate
+import com.planto.utils.simpleDate.SimpleDate
+import com.planto.utils.simpleDate.helpers.now
+import com.planto.utils.simpleDate.helpers.stripTimeDetails
+import com.planto.utils.simpleDate.helpers.toShamsiDate
+import com.planto.utils.simpleDate.helpers.toSimpleDate
 import io.github.alirezajavan.shamsipicker.calendar.CalendarType
 import io.github.alirezajavan.shamsipicker.model.ShamsiDatePickerConfig
 import io.github.alirezajavan.shamsipicker.model.ShamsiDatePickerStyle
@@ -16,7 +18,7 @@ import io.github.alirezajavan.shamsipicker.ui.ShamsiTimePickerDialog
 
 @Composable
 fun DatePickerDialog(
-	initialDate: SimpleDate = SimpleDate.now.stripTimeDetails(),
+	initialDate: SimpleDate = now.stripTimeDetails(),
 	onChooseDate: (SimpleDate) -> Unit,
 	onDismiss: () -> Unit
 ) {
@@ -35,7 +37,7 @@ fun DatePickerDialog(
 
 @Composable
 fun TimePickerDialog(
-	initialTime: SimpleDate = SimpleDate.now,
+	initialTime: SimpleDate = now,
 	onChooseTime: (SimpleDate) -> Unit,
 	onDismiss: () -> Unit
 ) {

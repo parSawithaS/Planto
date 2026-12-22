@@ -1,4 +1,4 @@
-package com.planto.ui.components.bsh
+package com.planto.ui.bsh
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer

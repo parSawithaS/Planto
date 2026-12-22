@@ -2,7 +2,8 @@ package com.planto.ui.screens.allTasks.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.planto.domain.config.AllTasksScreenFilterConfig
+import com.planto.domain.config.FilterTasksConfig
+import com.planto.domain.operation.EnumerateTasksOperation
 import com.planto.domain.usecase.ArchiveTaskUseCase
 import com.planto.domain.usecase.DeleteTaskUseCase
 import com.planto.domain.usecase.FilterSortTasksUseCase
@@ -14,11 +15,25 @@ import com.planto.domain.usecase.ToggleTaskCompletionUseCase
 import com.planto.domain.usecase.ToggleTaskStarUseCase
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.SnackbarType
-import com.planto.ui.model.task.TaskDateFilter
+import com.planto.ui.model.task.TaskDateFilter.AllDates
+import com.planto.ui.model.task.TaskDateFilter.NoDate
+import com.planto.ui.model.task.TaskDateFilter.Overdue
+import com.planto.ui.model.task.TaskDateFilter.Past
+import com.planto.ui.model.task.TaskDateFilter.Today
+import com.planto.ui.model.task.TaskDateFilter.Upcoming
 import com.planto.ui.model.task.TaskSectionType
-import com.planto.ui.navigation.NavDest
+import com.planto.ui.model.task.TaskSectionUiModel
+import com.planto.ui.navigation.NavDest.Task
 import com.planto.ui.screens.UiEffect
-import com.planto.utils.getSortOption
+import com.planto.ui.screens.UiEffect.Navigate
+import com.planto.ui.screens.UiEffect.PopBackStack
+import com.planto.ui.screens.UiEffect.ShowSnackbar
+import com.planto.utils.debugLog
+import com.planto.utils.simpleDate.helpers.now
+import com.planto.utils.simpleDate.helpers.stripTimeDetails
+import com.planto.utils.simpleDate.isBefore
+import com.planto.utils.simpleDate.isDateNone
+import com.planto.utils.simpleDate.stripTimeDetails
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -36,6 +51,7 @@ class AllTasksViewModel(
 	private val saveTask: SaveTaskUseCase,
 	private val saveCategory: SaveCategoryUseCase,
 	private val filterAndSortTasks: FilterSortTasksUseCase,
+	private val enumerateTasks: EnumerateTasksOperation,
 	private val archiveTask: ArchiveTaskUseCase,
 	private val toggleTaskCompletion: ToggleTaskCompletionUseCase,
 	private val toggleTaskStar: ToggleTaskStarUseCase,
@@ -43,13 +59,9 @@ class AllTasksViewModel(
 ) : ViewModel() {
 
 	private val _uiState = MutableStateFlow(AllTasksUiState())
-	private val expandedDateSections = MutableStateFlow<Map<TaskDateFilter, Boolean>>(
+	private val expandedDateSections = MutableStateFlow(
 		mapOf(
-			TaskDateFilter.Overdue to true,
-			TaskDateFilter.Today to true,
-			TaskDateFilter.Upcoming to true,
-			TaskDateFilter.Past to true,
-			TaskDateFilter.NoDate to true
+			Overdue to true, Today to true, Upcoming to true, Past to true, NoDate to true
 		)
 	)
 
@@ -57,103 +69,72 @@ class AllTasksViewModel(
 		observeTasks(), observeCategories(), _uiState, expandedDateSections
 	) { tasks, categories, state, expandedMap ->
 		val nonArchivedTasks = tasks.filter { !it.isArchived }
+		val filters = state.filters
+		val effectiveDateFilter = filters.dateFilter
+		val baseConfig = filters.copy(
+			dateFilter = effectiveDateFilter,
+			searchText = if (state.searchVisibilityState) filters.searchText else "",
+			isArchivedView = false
+		)
+		debugLog("config : \n$baseConfig")
 
-		val filteredBySearchAndCategory = filterAndSortTasks(
-			tasks = nonArchivedTasks,
-			sectionType = state.filters.selectedStatus,
-			selectedCategoryId = state.filters.selectedCategoryId,
-			dateFilter = state.filters.selectedDateFilter,
-			sortOption = state.filters.sortOption,
-			searchText = state.filters.searchText
+		val activeTaskCount = enumerateTasks.countTasks(
+			nonArchivedTasks,
+			baseConfig.copy(
+				completedStatus = false,
+				selectedCategoryId = CategoryUiModel.ALL_ID,
+				dateFilter = AllDates
+			)
+		)
+		val completedTaskCount = enumerateTasks.countTasks(
+			nonArchivedTasks,
+			baseConfig.copy(
+				completedStatus = true,
+				selectedCategoryId = CategoryUiModel.ALL_ID,
+				dateFilter = AllDates
+			)
 		)
 
-		val dateFilterTypes = if (state.filters.selectedStatus == TaskSectionType.Completed) {
-			listOf(
-				TaskDateFilter.Today to TaskSectionType.Today,
-				TaskDateFilter.Past to TaskSectionType.Past,
-				TaskDateFilter.NoDate to TaskSectionType.NoDate
-			)
-		} else {
-			listOf(
-				TaskDateFilter.Overdue to TaskSectionType.Overdue,
-				TaskDateFilter.Today to TaskSectionType.Today,
-				TaskDateFilter.Upcoming to TaskSectionType.Upcoming,
-				TaskDateFilter.NoDate to TaskSectionType.NoDate
-			)
-		}
+		val filteredTasks = filterAndSortTasks(nonArchivedTasks, baseConfig, state.sortOption)
 
-		val groupedSections =
-			if (state.filters.selectedDateFilter == TaskDateFilter.AllDates) {
-				dateFilterTypes.map { (df, sectionType) ->
-					val groupTasks = filterAndSortTasks(
-						tasks = nonArchivedTasks,
-						sectionType = state.filters.selectedStatus,
-						selectedCategoryId = state.filters.selectedCategoryId,
-						dateFilter = df,
-						sortOption = state.filters.sortOption,
-						searchText = state.filters.searchText
-					)
-					com.planto.ui.model.task.TaskSectionUiModel(
-						tasks = groupTasks,
-						type = sectionType,
-						isExpanded = expandedMap[df] ?: true
-					)
+		val groupedActiveSections = if (effectiveDateFilter == AllDates) {
+			val dateFilters =
+				if (filters.completedStatus) listOf(Today, Past, NoDate)
+				else listOf(Overdue, Today, Upcoming, NoDate)
+
+			dateFilters.map { df ->
+				val sectionType = when (df) {
+					Overdue -> TaskSectionType.Overdue
+					Today -> TaskSectionType.Today
+					Upcoming -> TaskSectionType.Upcoming
+					Past -> TaskSectionType.Past
+					NoDate -> TaskSectionType.NoDate
+					else -> if (filters.completedStatus) TaskSectionType.Completed else TaskSectionType.Doing
 				}
-			} else {
-				emptyList()
+				val sectionTasks = filterAndSortTasks(
+					tasks = nonArchivedTasks,
+					config = baseConfig.copy(dateFilter = df),
+					sortOption = state.sortOption
+				)
+
+				TaskSectionUiModel(
+					tasks = sectionTasks,
+					type = sectionType,
+					isExpanded = expandedMap[df] ?: true
+				)
+
 			}
-
-		// Calculate archived tasks sections
-		val archivedDoingSort = state.archivedSections.getSortOption(TaskSectionType.Doing)
-		val archivedCompletedSort = state.archivedSections.getSortOption(TaskSectionType.Completed)
-
-		val archivedFilteredDoing = filterAndSortTasks(
-			tasks = tasks,
-			sectionType = TaskSectionType.Doing,
-			selectedCategoryId = state.filters.archivedSelectedCategoryId,
-			sortOption = archivedDoingSort,
-			searchText = state.archivedSearchText,
-			isArchivedView = true
-		)
-		val archivedFilteredCompleted = filterAndSortTasks(
-			tasks = tasks,
-			sectionType = TaskSectionType.Completed,
-			selectedCategoryId = state.filters.archivedSelectedCategoryId,
-			sortOption = archivedCompletedSort,
-			searchText = state.archivedSearchText,
-			isArchivedView = true
-		)
-
-		val archivedDoingExpanded =
-			state.archivedSections.find { it.type == TaskSectionType.Doing }?.isExpanded ?: true
-		val archivedCompletedExpanded =
-			state.archivedSections.find { it.type == TaskSectionType.Completed }?.isExpanded ?: true
-
-		val updatedArchivedSections = listOf(
-			com.planto.ui.model.task.TaskSectionUiModel(
-				tasks = archivedFilteredDoing,
-				type = TaskSectionType.Doing,
-				isExpanded = archivedDoingExpanded
-			),
-			com.planto.ui.model.task.TaskSectionUiModel(
-				tasks = archivedFilteredCompleted,
-				type = TaskSectionType.Completed,
-				isExpanded = archivedCompletedExpanded
-			)
-		)
-
-		val activeCount = nonArchivedTasks.count { !it.isCompleted }
-		val completedCount = nonArchivedTasks.count { it.isCompleted }
+		} else emptyList()
 
 		state.copy(
-			tasks = tasks,
+			tasks = nonArchivedTasks,
 			categories = categories,
-			groupedActiveSections = groupedSections,
-			filteredTasks = filteredBySearchAndCategory,
-			archivedSections = updatedArchivedSections,
+			filters = baseConfig,
+			groupedActiveSections = groupedActiveSections,
+			filteredTasks = filteredTasks,
 			totalTaskCount = nonArchivedTasks.size,
-			activeTaskCount = activeCount,
-			completedTaskCount = completedCount
+			activeTaskCount = activeTaskCount,
+			completedTaskCount = completedTaskCount
 		)
 	}.stateIn(
 		viewModelScope, SharingStarted.WhileSubscribed(5000), AllTasksUiState()
@@ -164,14 +145,15 @@ class AllTasksViewModel(
 
 	private var isInitialFilterApplied = false
 
-	fun setInitialFilters(filter: AllTasksScreenFilterConfig) {
+	fun setInitialFilters(filter: FilterTasksConfig) {
 		if (isInitialFilterApplied) return
 		isInitialFilterApplied = true
+		val dateFilter = filter.dateFilter
 		val adjustedFilter =
-			if (filter.selectedStatus == TaskSectionType.Completed && (filter.selectedDateFilter == TaskDateFilter.Overdue || filter.selectedDateFilter == TaskDateFilter.Upcoming)) {
-				filter.copy(selectedDateFilter = TaskDateFilter.AllDates)
-			} else if (filter.selectedStatus == TaskSectionType.Doing && filter.selectedDateFilter == TaskDateFilter.Past) {
-				filter.copy(selectedDateFilter = TaskDateFilter.AllDates)
+			if (filter.completedStatus && (dateFilter == Overdue || dateFilter == Upcoming)) {
+				filter.copy(dateFilter = AllDates)
+			} else if (!filter.completedStatus && dateFilter == Past) {
+				filter.copy(dateFilter = AllDates)
 			} else {
 				filter
 			}
@@ -182,31 +164,26 @@ class AllTasksViewModel(
 		}
 	}
 
-	fun archivedScreenVisibilityChanged(visibility: Boolean) = _uiState.update {
-		it.copy(archivedTasksVisibilityState = visibility)
-	}
-
 	fun onEvent(event: AllTasksUiEvent) {
 		viewModelScope.launch {
 			when (event) {
 				is AllTasksUiEvent.StatusSelected -> _uiState.update { currentState ->
 					val newStatus = event.status
-					val currentFilter = currentState.filters.selectedDateFilter
+					val currentFilter = currentState.filters.dateFilter
 					val newDateFilter = when {
-						newStatus == TaskSectionType.Completed && (currentFilter == TaskDateFilter.Overdue || currentFilter == TaskDateFilter.Upcoming) -> TaskDateFilter.AllDates
-						newStatus == TaskSectionType.Doing && currentFilter == TaskDateFilter.Past -> TaskDateFilter.AllDates
+						newStatus && (currentFilter == Overdue || currentFilter == Upcoming) -> AllDates
+						!newStatus && currentFilter == Past -> AllDates
 						else -> currentFilter
 					}
 					currentState.copy(
 						filters = currentState.filters.copy(
-							selectedStatus = newStatus,
-							selectedDateFilter = newDateFilter
+							completedStatus = newStatus, dateFilter = newDateFilter
 						)
 					)
 				}
 
 				is AllTasksUiEvent.DateFilterSelected -> _uiState.update {
-					it.copy(filters = it.filters.copy(selectedDateFilter = event.dateFilter))
+					it.copy(filters = it.filters.copy(dateFilter = event.dateFilter))
 				}
 
 				is AllTasksUiEvent.CategorySelected -> _uiState.update {
@@ -221,23 +198,14 @@ class AllTasksViewModel(
 					it.copy(
 						filters = it.filters.copy(
 							selectedCategoryId = CategoryUiModel.ALL_ID,
-							selectedDateFilter = TaskDateFilter.AllDates,
+							dateFilter = AllDates,
 							searchText = ""
-						),
-						searchVisibilityState = false
-					)
-				}
-
-				is AllTasksUiEvent.ArchivedCategorySelected -> _uiState.update {
-					it.copy(
-						filters = it.filters.copy(
-							archivedSelectedCategoryId = event.categoryId ?: CategoryUiModel.ALL_ID
-						)
+						), searchVisibilityState = false
 					)
 				}
 
 				is AllTasksUiEvent.SortOptionSelected -> _uiState.update {
-					it.copy(filters = it.filters.copy(sortOption = event.sortOption))
+					it.copy(sortOption = event.sortOption)
 				}
 
 				is AllTasksUiEvent.DateSectionToggled -> {
@@ -245,13 +213,6 @@ class AllTasksViewModel(
 						val isExpanded = current[event.dateFilter] ?: true
 						current.toMutableMap().apply { put(event.dateFilter, !isExpanded) }
 					}
-				}
-
-				is AllTasksUiEvent.SectionToggled -> _uiState.update { state ->
-					val sections = state.archivedSections.map {
-						if (it.type == event.section) it.copy(isExpanded = !it.isExpanded) else it
-					}
-					state.copy(archivedSections = sections)
 				}
 
 				is AllTasksUiEvent.TaskCompletionToggled -> {
@@ -271,13 +232,12 @@ class AllTasksViewModel(
 				}
 
 				is AllTasksUiEvent.TaskClicked -> {
-					event.taskId?.let { _uiEffect.emit(UiEffect.Navigate(NavDest.Task(it))) }
+					event.taskId?.let { _uiEffect.emit(Navigate(Task(it))) }
 				}
 
 				is AllTasksUiEvent.TaskOptionClicked -> _uiState.update {
 					it.copy(
-						taskOptionVisibilityState = event.visibility,
-						selectedTaskId = event.taskId
+						taskOptionVisibilityState = event.visibility, selectedTaskId = event.taskId
 					)
 				}
 
@@ -293,7 +253,7 @@ class AllTasksViewModel(
 							if (event.archived) SnackbarType.TaskArchived else SnackbarType.TaskUnarchived
 						val reverseArchivedState = !event.archived
 						_uiEffect.emit(
-							UiEffect.ShowSnackbar(
+							ShowSnackbar(
 								snackbarType = snackbarType, action = {
 									viewModelScope.launch {
 										archiveTask(taskId, reverseArchivedState)
@@ -308,21 +268,21 @@ class AllTasksViewModel(
 					_uiState.update { it.copy(addTaskVisibilityState = false) }
 					saveTask(event.task)
 					val task = event.task
-					val now = com.planto.utils.date.SimpleDate.now.stripTimeDetails()
+					val now = now.stripTimeDetails()
 					val due = task.dueDate
 					val targetDateFilter = when {
-						due == null || due.isDateNone() -> TaskDateFilter.NoDate
-						due.stripTimeDetails().isBefore(now) -> TaskDateFilter.Overdue
-						due.stripTimeDetails() == now -> TaskDateFilter.Today
-						else -> TaskDateFilter.Upcoming
+						due == null || due.isDateNone() -> NoDate
+						due.stripTimeDetails().isBefore(now) -> Overdue
+						due.stripTimeDetails() == now -> Today
+						else -> Upcoming
 					}
 					val targetCategoryId = task.categoryId ?: CategoryUiModel.ALL_ID
 					_uiState.update {
 						it.copy(
 							filters = it.filters.copy(
-								selectedStatus = TaskSectionType.Doing,
+								completedStatus = false,
 								selectedCategoryId = targetCategoryId,
-								selectedDateFilter = targetDateFilter
+								dateFilter = targetDateFilter
 							)
 						)
 					}
@@ -338,7 +298,7 @@ class AllTasksViewModel(
 					val taskId = _uiState.value.selectedTaskId
 					if (taskId != null) {
 						deleteTask(taskId)
-						_uiEffect.emit(UiEffect.ShowSnackbar(SnackbarType.TaskDeleted))
+						_uiEffect.emit(ShowSnackbar(SnackbarType.TaskDeleted))
 					}
 					dismissTaskOption()
 				}
@@ -354,21 +314,15 @@ class AllTasksViewModel(
 					it.copy(filters = it.filters.copy(searchText = event.text))
 				}
 
-				is AllTasksUiEvent.ArchivedSearchTextChanged -> _uiState.update {
-					it.copy(archivedSearchText = event.text)
-				}
-
 				is AllTasksUiEvent.SortOptionClicked -> _uiState.update {
 					it.copy(sortOptionVisibilityState = event.visibility)
 				}
 
-				AllTasksUiEvent.ArchivedClicked -> _uiEffect.emit(UiEffect.Navigate(NavDest.ArchivedTasks))
-
 				is AllTasksUiEvent.NavigationRequest -> {
-					event.destination?.let { _uiEffect.emit(UiEffect.Navigate(it)) }
+					event.destination?.let { _uiEffect.emit(Navigate(it)) }
 				}
 
-				AllTasksUiEvent.PopBackStack -> _uiEffect.emit(UiEffect.PopBackStack())
+				AllTasksUiEvent.PopBackStack -> _uiEffect.emit(PopBackStack())
 			}
 		}
 	}
