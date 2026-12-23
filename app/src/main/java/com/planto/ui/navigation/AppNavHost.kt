@@ -33,6 +33,11 @@ import com.planto.ui.screens.UiEffect
 import com.planto.ui.screens.allTasks.AllTasksRoute
 import com.planto.ui.screens.archivedTasks.ArchivedTasksRoute
 import com.planto.ui.screens.calendarScreen.CalendarRoute
+import com.planto.ui.screens.categoryScreen.categoryDetailScreen.CategoryDetailRoute
+import com.planto.ui.screens.categoryScreen.CategoryRoute
+import com.planto.ui.screens.homeScreen.HomeRoute
+import com.planto.ui.screens.categoryScreen.categoryDetailScreen.CategoryDetailRoute
+import com.planto.ui.screens.categoryScreen.CategoryRoute
 import com.planto.ui.screens.homeScreen.HomeRoute
 import com.planto.ui.screens.settingsScreen.SettingsScreen
 import com.planto.ui.screens.taskScreen.TaskDetailRoute
@@ -131,6 +136,26 @@ fun AppNavHost() {
 				)
 			}
 
+			composable(
+				NavDest.AllTasks(FilterTasksConfig(completedStatus = false)).toStringRoute()
+			) { backStackEntry ->
+				val filter =
+					navController.previousBackStackEntry?.savedStateHandle?.get<FilterTasksConfig>(
+						"allTasksFilter"
+					)
+						?: backStackEntry.savedStateHandle.get<FilterTasksConfig>(
+							"allTasksFilter"
+						) ?: FilterTasksConfig(completedStatus = false)
+
+				AllTasksRoute(
+					filter = filter,
+					onNavigate = navigateToRoute,
+					onShowSnackbar = { activeSnackbarEffect = it },
+					onFabClickProvided = { action -> fabAction = action },
+					popBackStack = popBackStack
+				)
+			}
+
 			composable(NavDest.Calendar.toStringRoute()) {
 				CalendarRoute(
 					onNavigate = navigateToRoute,
@@ -139,6 +164,17 @@ fun AppNavHost() {
 					onFabClickProvided = { action ->
 						fabAction = action
 					})
+			}
+
+			composable(NavDest.Category.toStringRoute()) {
+				CategoryRoute(
+					onNavigate = navigateToRoute,
+					onShowSnackbar = { activeSnackbarEffect = it },
+					popBackStack = popBackStack,
+					onFabClickProvided = { action ->
+						fabAction = action
+					}
+				)
 			}
 
 			composable(NavDest.Settings.toStringRoute()) {
@@ -164,6 +200,20 @@ fun AppNavHost() {
 				TaskDetailRoute(
 					taskId = taskIdArg,
 					onShowSnackbar = { activeSnackbarEffect = it },
+					popBackStack = popBackStack
+				)
+			}
+
+			composable(
+				route = "categoryDetailScreen/{categoryId}", arguments = listOf(
+					navArgument("categoryId") {
+						type = NavType.IntType
+						defaultValue = -1
+					})) { backStackEntry ->
+				val categoryIdArg = backStackEntry.arguments?.getInt("categoryId")?.takeIf { it != -1 }
+				CategoryDetailRoute(
+					categoryId = categoryIdArg,
+					onNavigate = navigateToRoute,
 					popBackStack = popBackStack
 				)
 			}
