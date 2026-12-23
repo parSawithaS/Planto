@@ -1,7 +1,7 @@
 package com.planto.di
 
 import com.planto.ui.screens.categoryScreen.categoryDetailScreen.CategoryDetailViewModel
-import com.planto.ui.screens.categoryScreen.CategoryViewModel
+import com.planto.ui.screens.categoryScreen.state.CategoryViewModel
 import com.planto.ui.screens.allTasks.state.AllTasksViewModel
 import com.planto.ui.screens.archivedTasks.state.ArchivedTasksViewModel
 import com.planto.ui.screens.calendarScreen.state.CalendarViewModel
@@ -25,10 +25,5 @@ val PlantoUiModules : () -> Module = {
 		viewModel { TaskDetailViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
 		viewModel { CategoryViewModel(get(), get(), get(), get()) }
 		viewModel { CategoryDetailViewModel(get(), get(), get(), get(), get(), get()) }
-		viewModel { HomeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-		viewModel { CategoryViewModel(get(), get(), get(), get()) }
-		viewModel { AllTasksViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-		viewModel { ArchivedTasksViewModel(get(), get(), get(), get(), get(), get(), get()) }
-		viewModel { TaskDetailViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
 	}
 }

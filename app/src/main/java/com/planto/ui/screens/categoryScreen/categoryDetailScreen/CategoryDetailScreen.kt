@@ -70,8 +70,8 @@ fun CategoryDetailScreen(
 	val badgeColor = palette.badge(darkTheme)
 
 	val categoryTitle = when {
-		state.isLoading -> "Loading..."
-		state.isNotFound -> "Category Not Found"
+		state.isLoading -> stringResource(R.string.loading)
+		state.isNotFound -> stringResource(R.string.category_not_found)
 		state.category?.nameRes != null -> stringResource(state.category.nameRes)
 		!state.category?.name.isNullOrEmpty() -> state.category.name
 		else -> stringResource(R.string.category)
@@ -447,7 +447,12 @@ private fun CategoryDetailScreenPreview() {
 					category = CategoryUiModel(id = 1, name = "Work"),
 					tasks = listOf(
 						TaskUiModel(id = 1, title = "Finish project report", categoryId = 1),
-						TaskUiModel(id = 2, title = "Send email to team", categoryId = 1, isCompleted = true),
+						TaskUiModel(
+							id = 2,
+							title = "Send email to team",
+							categoryId = 1,
+							isCompleted = true
+						),
 					),
 					isLoading = false,
 				),
@@ -472,7 +477,12 @@ private fun CategoryDetailScreenDarkPreview() {
 					category = CategoryUiModel(id = 1, name = "Work"),
 					tasks = listOf(
 						TaskUiModel(id = 1, title = "Finish project report", categoryId = 1),
-						TaskUiModel(id = 2, title = "Send email to team", categoryId = 1, isCompleted = true),
+						TaskUiModel(
+							id = 2,
+							title = "Send email to team",
+							categoryId = 1,
+							isCompleted = true
+						),
 					),
 					isLoading = false,
 				),

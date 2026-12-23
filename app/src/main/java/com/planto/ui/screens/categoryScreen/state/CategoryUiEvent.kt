@@ -1,4 +1,4 @@
-package com.planto.ui.screens.categoryScreen
+package com.planto.ui.screens.categoryScreen.state
 
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskUiModel

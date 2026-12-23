@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.planto.ui.screens.UiEffect
 import com.planto.ui.screens.categoryScreen.components.CategoryModalEventHandler
+import com.planto.ui.screens.categoryScreen.state.CategoryUiEvent
+import com.planto.ui.screens.categoryScreen.state.CategoryViewModel
 import org.koin.androidx.compose.koinViewModel
 
 @Composable

@@ -8,7 +8,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -30,6 +29,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,9 +47,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
 import com.planto.ui.model.CategoryUiModel
+import com.planto.ui.screens.categoryScreen.state.CategoryUiEvent
+import com.planto.ui.screens.categoryScreen.state.CategoryUiState
 import com.planto.ui.theme.PlantoTheme
 
-private val CardCornerRadius = 24.dp
+private val CardCornerRadius = 20.dp
 
 @Immutable
 data class CategoryCardData(
@@ -69,13 +71,9 @@ fun CategoryScreen(
 ) {
 	val categories = state.categories.mapIndexed { index, model ->
 		val resolvedTitle = model.nameRes?.let { stringResource(it) } ?: model.name
-		val (taskCount, completedCount) = if (model.id == CategoryUiModel.ALL_ID) {
-			state.totalTaskCount to state.completedTaskCount
-		} else {
-			val catTasks = state.tasks.filter { it.categoryId == model.id }
-			catTasks.size to catTasks.count { it.isCompleted }
-		}
 		val categoryId = model.id ?: -(index + 1)
+		val (taskCount, completedCount) = state.categoryTaskCounts[model.id] ?: (0 to 0)
+
 		CategoryCardData(
 			id = categoryId,
 			title = resolvedTitle,
@@ -87,15 +85,18 @@ fun CategoryScreen(
 	}
 
 	Column(
-		modifier = modifier.fillMaxSize(),
+		modifier = modifier.fillMaxSize()
+			.padding(horizontal = 16.dp),
 	) {
 		CategoryHeader(
 			totalTasks = state.totalTaskCount,
 			completedTasks = state.completedTaskCount,
 			modifier = Modifier
-				.fillMaxWidth()
-				.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 12.dp),
+				.padding(top = 12.dp)
+				.fillMaxWidth(),
 		)
+
+		Spacer(Modifier.height(16.dp))
 
 		CategoryGrid(
 			categories = categories,
@@ -135,15 +136,9 @@ fun CategoryGrid(
 	onCategoryClick: (CategoryCardData) -> Unit = {},
 ) {
 	LazyVerticalGrid(
-		columns = GridCells.Adaptive(minSize = 152.dp),
+		columns = GridCells.Fixed(2),
 		modifier = modifier.fillMaxWidth(),
-		contentPadding = PaddingValues(
-			start = 16.dp,
-			end = 16.dp,
-			top = 8.dp,
-			bottom = 96.dp,
-		),
-		horizontalArrangement = Arrangement.spacedBy(14.dp),
+		horizontalArrangement = Arrangement.spacedBy(18.dp),
 		verticalArrangement = Arrangement.spacedBy(16.dp),
 	) {
 		items(
@@ -291,7 +286,7 @@ fun CategoryGridItem(
 @Composable
 private fun CategoryScreenPreview() {
 	PlantoTheme(darkTheme = false) {
-		Surface(color = MaterialTheme.colorScheme.background) {
+		Scaffold { i->
 			CategoryScreen(
 				state = CategoryUiState(
 					categories = listOf(
@@ -300,31 +295,8 @@ private fun CategoryScreenPreview() {
 					),
 					totalTaskCount = 5,
 					completedTaskCount = 2,
-				)
-			)
-		}
-	}
-}
-
-@Preview(
-	showBackground = true,
-	showSystemUi = true,
-	uiMode = UI_MODE_NIGHT_YES,
-	name = "Dark",
-)
-@Composable
-private fun CategoryScreenDarkPreview() {
-	PlantoTheme(darkTheme = true) {
-		Surface(color = MaterialTheme.colorScheme.background) {
-			CategoryScreen(
-				state = CategoryUiState(
-					categories = listOf(
-						CategoryUiModel(id = 1, name = "Work", icon = Icons.Rounded.Work),
-						CategoryUiModel(id = 2, name = "Personal", icon = Icons.Rounded.Home),
-					),
-					totalTaskCount = 5,
-					completedTaskCount = 2,
-				)
+					categoryTaskCounts = mapOf(1 to (3 to 1), 2 to (2 to 1))
+				), modifier = Modifier.padding(i)
 			)
 		}
 	}

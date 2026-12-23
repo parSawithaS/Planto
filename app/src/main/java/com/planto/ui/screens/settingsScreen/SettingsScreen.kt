@@ -37,7 +37,7 @@ fun SettingsScreen(
 	Column(
 		modifier = modifier
 			.fillMaxSize()
-			.padding(16.dp),
+			.padding(horizontal = 16.dp),
 		verticalArrangement = Arrangement.spacedBy(12.dp)
 	) {
 		CustomTopBar(stringResource(R.string.settings))

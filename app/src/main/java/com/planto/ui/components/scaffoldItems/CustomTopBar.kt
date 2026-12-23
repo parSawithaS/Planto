@@ -18,7 +18,7 @@ import com.planto.ui.theme.PlantoTheme
 @Composable
 fun CustomTopBar(
 	title: String,
-	modifier: Modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+	modifier: Modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp, top = 12.dp),
 	homeButton: Boolean = false,
 	homeAction: () -> Unit = {}
 ) {

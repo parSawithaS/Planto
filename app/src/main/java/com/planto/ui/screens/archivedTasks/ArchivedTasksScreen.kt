@@ -49,7 +49,7 @@ fun ArchivedTasksScreen(
 
 	LazyColumn(
 		modifier = modifier.fillMaxSize(),
-		contentPadding = PaddingValues(top = 12.dp, bottom = 88.dp, start = 12.dp, end = 12.dp)
+		contentPadding = PaddingValues(bottom = 88.dp, start = 12.dp, end = 12.dp)
 	) {
 		item {
 			CustomTopBar(
