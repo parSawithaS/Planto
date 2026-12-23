@@ -104,7 +104,9 @@
         <item quantity="one">%d task</item>
         <item quantity="other">%d tasks</item>
     </plurals>
-
+    <string name="this_field_is_necessary">*This field is necessary</string>
+    <string name="description">Description</string>
+    <string name="add_a_description">Add a description…</string>
     <!-- Home & All Tasks extensions -->
     <string name="active_tasks_summary">%1$d active • %2$d completed</string>
     <string name="overview">Overview</string>
@@ -194,4 +196,5 @@
     <string name="completed_at_date">Completed %1$s</string>
     <string name="completed">Completed</string>
     <string name="due">Due %1$s</string>
+    <string name="categories">Categories</string>
 </resources>

@@ -44,8 +44,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
-import com.planto.ui.components.CustomTopBar
-import com.planto.ui.components.TaskItem
+import com.planto.ui.components.scaffoldItems.CustomTopBar
+import com.planto.ui.components.task.TaskItem
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.model.task.TaskUiModel

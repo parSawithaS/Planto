@@ -136,26 +136,6 @@ fun AppNavHost() {
 				)
 			}
 
-			composable(
-				NavDest.AllTasks(FilterTasksConfig(completedStatus = false)).toStringRoute()
-			) { backStackEntry ->
-				val filter =
-					navController.previousBackStackEntry?.savedStateHandle?.get<FilterTasksConfig>(
-						"allTasksFilter"
-					)
-						?: backStackEntry.savedStateHandle.get<FilterTasksConfig>(
-							"allTasksFilter"
-						) ?: FilterTasksConfig(completedStatus = false)
-
-				AllTasksRoute(
-					filter = filter,
-					onNavigate = navigateToRoute,
-					onShowSnackbar = { activeSnackbarEffect = it },
-					onFabClickProvided = { action -> fabAction = action },
-					popBackStack = popBackStack
-				)
-			}
-
 			composable(NavDest.Calendar.toStringRoute()) {
 				CalendarRoute(
 					onNavigate = navigateToRoute,
@@ -168,7 +148,7 @@ fun AppNavHost() {
 
 			composable(NavDest.Category.toStringRoute()) {
 				CategoryRoute(
-					onNavigate = navigateToRoute,
+					onNavigate = { navController.navigate(it) },
 					onShowSnackbar = { activeSnackbarEffect = it },
 					popBackStack = popBackStack,
 					onFabClickProvided = { action ->
@@ -213,7 +193,7 @@ fun AppNavHost() {
 				val categoryIdArg = backStackEntry.arguments?.getInt("categoryId")?.takeIf { it != -1 }
 				CategoryDetailRoute(
 					categoryId = categoryIdArg,
-					onNavigate = navigateToRoute,
+					onNavigate = { navController.navigate(it) },
 					popBackStack = popBackStack
 				)
 			}

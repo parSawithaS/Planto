@@ -25,6 +25,7 @@ data class CategoryDetailUiState(
 		get() = when (selectedSection) {
 			TaskSectionType.Doing -> doingTasks
 			TaskSectionType.Completed -> completedTasks
+			else -> doingTasks
 		}
 
 	val totalTaskCount: Int

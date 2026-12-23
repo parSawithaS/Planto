@@ -5,8 +5,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.window.Dialog
-import com.planto.ui.components.bsh.TextOptionBottomSheet
-import com.planto.ui.components.dialog.DeleteDialog
+import com.planto.ui.bsh.TextOptionBottomSheet
+import com.planto.ui.dialog.DeleteDialog
 import com.planto.ui.model.task.TextOptionUiModel
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -6,10 +6,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import com.planto.ui.bsh.AddTaskBottomSheet
 import com.planto.ui.screens.categoryListScreen.AddCategoryBottomSheet
 import com.planto.ui.screens.categoryScreen.CategoryUiEvent
 import com.planto.ui.screens.categoryScreen.CategoryUiState
-import com.planto.ui.screens.taskListScreen.AddTaskBottomSheet
 
 @Composable
 fun CategoryModalEventHandler(
