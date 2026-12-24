@@ -78,7 +78,6 @@ fun AddTaskBottomSheet(
 	addCategoryClicked: () -> Unit,
 	addTask: (TaskUiModel) -> Unit
 ) {
-
 	var taskName by remember { mutableStateOf("") }
 	var taskDescription by remember { mutableStateOf("") }
 	var taskDate by remember { mutableStateOf(date) }

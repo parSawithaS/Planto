@@ -38,14 +38,17 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
+import com.planto.sample.AllTasksSampleData
 import com.planto.ui.animation.rememberSectionArrowRotation
 import com.planto.ui.animation.taskSectionCollapseExit
 import com.planto.ui.animation.taskSectionExpandEnter
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.model.task.TaskSectionUiModel
+import com.planto.ui.theme.PlantoTheme
 import com.planto.utils.MAX_TASKS_IN_HOME
 import com.planto.utils.warningLog
 
@@ -275,5 +278,15 @@ private fun TaskSectionHeader(
 				.rotate(arrowRotation.value)
 				.clickable { onToggle(section) }
 		)
+	}
+}
+
+
+@Preview(showBackground = true)
+@Composable
+private fun Preview() {
+	PlantoTheme {
+		ConcretedTaskSection(TaskSectionUiModel(AllTasksSampleData.tasks, TaskSectionType.Doing), 3, {}, {}, {}, {},
+			{}, {})
 	}
 }

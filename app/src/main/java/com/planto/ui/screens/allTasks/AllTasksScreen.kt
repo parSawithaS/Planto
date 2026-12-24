@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import com.planto.R
 import com.planto.ui.components.ScreenHorizontalPadding
 import com.planto.ui.components.scaffoldItems.AddFab
+import com.planto.ui.components.task.ConcretedTaskSection
 import com.planto.ui.components.task.EmptyTaskState
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskDateFilter
@@ -121,7 +122,7 @@ fun AllTasksScreen(
 			item(key = "date_filters") {
 				TaskDateFilterSelector(
 					completedStatus = state.filters.completedStatus,
-					selectedFilter = state.filters.dateFilter ?: TaskDateFilter.AllDates,
+					selectedFilter = state.filters.dateFilter,
 					onFilterSelected = { onEvent(AllTasksUiEvent.DateFilterSelected(it)) },
 					modifier = Modifier.padding(start = ScreenHorizontalPadding)
 				)
@@ -137,8 +138,7 @@ fun AllTasksScreen(
 					selectedCategoryId = state.filters.selectedCategoryId,
 					includeAddCategoryChip = true,
 					onCategorySelected = { onEvent(AllTasksUiEvent.CategorySelected(it)) },
-					onAddCategoryClicked = { onEvent(AllTasksUiEvent.AddCategoryClicked(true)) }
-				)
+					onAddCategoryClicked = { onEvent(AllTasksUiEvent.AddCategoryClicked(true)) })
 			}
 
 			item { Spacer(Modifier.height(16.dp)) }
@@ -146,7 +146,7 @@ fun AllTasksScreen(
 			val isCategoryFiltered =
 				state.filters.selectedCategoryId != null && state.filters.selectedCategoryId != CategoryUiModel.ALL_ID
 			val isDateFiltered =
-				(state.filters.dateFilter ?: TaskDateFilter.AllDates) != TaskDateFilter.AllDates
+				state.filters.dateFilter != TaskDateFilter.AllDates
 			val isSearchFiltered =
 				state.filters.searchText.isNotBlank() && state.searchVisibilityState
 			val isAnyFilterSet = isCategoryFiltered || isDateFiltered || isSearchFiltered
@@ -167,8 +167,7 @@ fun AllTasksScreen(
 							fontWeight = FontWeight.Medium,
 							modifier = Modifier
 								.clickable { onEvent(AllTasksUiEvent.ClearFiltersClicked) }
-								.padding(4.dp)
-						)
+								.padding(4.dp))
 					}
 					Spacer(Modifier.height(8.dp))
 				}
@@ -180,7 +179,7 @@ fun AllTasksScreen(
 				state.categories.find { it.id == state.filters.selectedCategoryId }
 
 			// 9.4 Task List
-			if ((state.filters.dateFilter ?: TaskDateFilter.AllDates) == TaskDateFilter.AllDates) {
+			if (state.filters.dateFilter == TaskDateFilter.AllDates) {
 				// Chronological Grouped Sections
 				var anyTaskInGroups = false
 				state.groupedActiveSections.forEach { section ->
@@ -205,7 +204,7 @@ fun AllTasksScreen(
 								TaskSectionType.NoDate -> NoDate
 								else -> TaskDateFilter.AllDates
 							}
-							com.planto.ui.components.task.ConcretedTaskSection(
+							ConcretedTaskSection(
 								section = section.copy(title = sectionTitle),
 								onToggle = { onEvent(AllTasksUiEvent.DateSectionToggled(df)) },
 								onHeaderOptionClicked = {},
@@ -220,8 +219,7 @@ fun AllTasksScreen(
 								onOptionClicked = { id ->
 									onEvent(
 										AllTasksUiEvent.TaskOptionClicked(
-											true,
-											id
+											true, id
 										)
 									)
 								},
@@ -311,7 +309,7 @@ fun AllTasksScreen(
 					}
 				} else {
 					item(key = "filtered_section") {
-						val dateFilter = state.filters.dateFilter ?: TaskDateFilter.AllDates
+						val dateFilter = state.filters.dateFilter
 						val sectionType = when (dateFilter) {
 							Overdue -> TaskSectionType.Overdue
 							Today -> TaskSectionType.Today
@@ -320,19 +318,15 @@ fun AllTasksScreen(
 							NoDate -> TaskSectionType.NoDate
 							else -> if (state.filters.completedStatus) TaskSectionType.Completed else TaskSectionType.Doing
 						}
-						val sectionTitle =
-							if (dateFilter != TaskDateFilter.AllDates) {
-								stringResource(dateFilter.getLabelRes())
-							} else if (state.filters.completedStatus)
-								stringResource(R.string.active)
-							else stringResource(R.string.completed)
-							
+						val sectionTitle = if (dateFilter != TaskDateFilter.AllDates) {
+							stringResource(dateFilter.getLabelRes())
+						} else if (state.filters.completedStatus) stringResource(R.string.active)
+						else stringResource(R.string.completed)
+
 						val filteredSection = TaskSectionUiModel(
-							tasks = state.filteredTasks,
-							type = sectionType,
-							title = sectionTitle
+							tasks = state.filteredTasks, type = sectionType, title = sectionTitle
 						)
-						com.planto.ui.components.task.ConcretedTaskSection(
+						ConcretedTaskSection(
 							section = filteredSection,
 							onToggle = {},
 							onHeaderOptionClicked = {},
@@ -347,8 +341,7 @@ fun AllTasksScreen(
 							onOptionClicked = { id ->
 								onEvent(
 									AllTasksUiEvent.TaskOptionClicked(
-										true,
-										id
+										true, id
 									)
 								)
 							},
@@ -411,8 +404,7 @@ fun AllTasksHeader(
 	) {
 		AnimatedVisibility(!searchVisibility) {
 			Row(
-				verticalAlignment = Alignment.CenterVertically,
-				modifier = Modifier.weight(1f)
+				verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)
 			) {
 				IconButton(onClick = onBackClick) {
 					Icon(
@@ -431,8 +423,7 @@ fun AllTasksHeader(
 					Spacer(Modifier.height(2.dp))
 					Text(
 						text = stringResource(
-							R.string.tasks_summary,
-							totalTaskCount
+							R.string.tasks_summary, totalTaskCount
 						),
 						style = MaterialTheme.typography.bodySmall,
 						color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -447,21 +438,21 @@ fun AllTasksHeader(
 				{
 					TextField(
 						searchText, { onSearchTextChanged(it) }, leadingIcon = {
-							Icon(Icons.Outlined.Search, null, Modifier.size(20.dp))
-						}, trailingIcon = {
-							Icon(
-								Icons.Outlined.Clear,
-								null,
-								Modifier
-									.size(20.dp)
-									.clickable { onSearchClick(false) })
-						}, modifier = Modifier
+						Icon(Icons.Outlined.Search, null, Modifier.size(20.dp))
+					}, trailingIcon = {
+						Icon(
+							Icons.Outlined.Clear,
+							null,
+							Modifier
+								.size(20.dp)
+								.clickable { onSearchClick(false) })
+					}, modifier = Modifier
 							.focusRequester(searchFocusRequester)
 							.onFocusChanged {
 								searchFocus = it.isFocused
 							}, label = {
-							Text(stringResource(R.string.search_task))
-						})
+						Text(stringResource(R.string.search_task))
+					})
 				},
 			)
 		}
@@ -537,9 +528,7 @@ fun GroupSectionHeader(
 						Icons.Outlined.KeyboardArrowUp
 					} else {
 						Icons.Outlined.KeyboardArrowDown
-					},
-					contentDescription = null,
-					tint = textColor
+					}, contentDescription = null, tint = textColor
 				)
 			}
 		}
@@ -551,8 +540,6 @@ fun GroupSectionHeader(
 private fun AllTasksScreenPreview() {
 	PlantoTheme {
 		AllTasksScreen(
-			state = AllTasksUiState(),
-			onEvent = {}
-		)
+			state = AllTasksUiState(), onEvent = {})
 	}
 }

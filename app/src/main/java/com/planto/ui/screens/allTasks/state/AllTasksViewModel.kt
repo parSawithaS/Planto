@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.planto.domain.config.FilterTasksConfig
 import com.planto.domain.operation.EnumerateTasksOperation
+import com.planto.domain.rules.TaskRules
 import com.planto.domain.usecase.ArchiveTaskUseCase
 import com.planto.domain.usecase.DeleteTaskUseCase
 import com.planto.domain.usecase.FilterSortTasksUseCase
@@ -29,11 +30,6 @@ import com.planto.ui.screens.UiEffect.Navigate
 import com.planto.ui.screens.UiEffect.PopBackStack
 import com.planto.ui.screens.UiEffect.ShowSnackbar
 import com.planto.utils.debugLog
-import com.planto.utils.simpleDate.helpers.now
-import com.planto.utils.simpleDate.helpers.stripTimeDetails
-import com.planto.utils.simpleDate.isBefore
-import com.planto.utils.simpleDate.isDateNone
-import com.planto.utils.simpleDate.stripTimeDetails
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -268,13 +264,12 @@ class AllTasksViewModel(
 					_uiState.update { it.copy(addTaskVisibilityState = false) }
 					saveTask(event.task)
 					val task = event.task
-					val now = now.stripTimeDetails()
-					val due = task.dueDate
 					val targetDateFilter = when {
-						due == null || due.isDateNone() -> NoDate
-						due.stripTimeDetails().isBefore(now) -> Overdue
-						due.stripTimeDetails() == now -> Today
-						else -> Upcoming
+						TaskRules.isNoDate(task) -> NoDate
+						TaskRules.isOverdue(task) -> Overdue
+						TaskRules.isToday(task) -> Today
+						TaskRules.isUpcoming(task) -> Upcoming
+						else -> AllDates
 					}
 					val targetCategoryId = task.categoryId ?: CategoryUiModel.ALL_ID
 					_uiState.update {

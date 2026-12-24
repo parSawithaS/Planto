@@ -10,7 +10,6 @@ import androidx.compose.ui.window.Dialog
 import com.planto.ui.bsh.AddTaskBottomSheet
 import com.planto.ui.bsh.TextOptionBottomSheet
 import com.planto.ui.dialog.DeleteDialog
-import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TextOptionUiModel
 import com.planto.ui.screens.categoryListScreen.AddCategoryBottomSheet
 import com.planto.ui.screens.homeScreen.state.HomeUiEvent
@@ -27,7 +26,7 @@ fun HomeModalEventHandler(
 	) {
 		AddTaskBottomSheet(
 			state.categories,
-			CategoryUiModel.ALL_ID,
+			state.selectedCategoryId,
 			addCategoryClicked = { onEvent(HomeUiEvent.AddCategoryClicked(true)) },
 			addTask = { onEvent(HomeUiEvent.AddTask(it)) })
 	}
