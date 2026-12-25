@@ -46,10 +46,17 @@ import com.planto.ui.animation.rememberSectionArrowRotation
 import com.planto.ui.animation.taskSectionCollapseExit
 import com.planto.ui.animation.taskSectionExpandEnter
 import com.planto.ui.model.CategoryUiModel
+import com.planto.ui.model.task.TaskDateFilter
 import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.model.task.TaskSectionUiModel
+import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.theme.PlantoTheme
 import com.planto.utils.MAX_TASKS_IN_HOME
+import com.planto.utils.isNotNull
+import com.planto.utils.simpleDate.PlantoDate
+import com.planto.utils.simpleDate.model.DateDisplayFormat
+import com.planto.utils.simpleDate.stripTimeDetails
+import com.planto.utils.simpleDate.toDisplayString
 import com.planto.utils.warningLog
 
 sealed interface TaskSectionEvent {
@@ -90,7 +97,7 @@ fun ConcretedTaskSection(
 			Icons.Outlined.CalendarToday
 		)
 
-		TaskSectionType.Upcoming, TaskSectionType.Past -> Quad(
+		TaskSectionType.Upcoming -> Quad(
 			MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.15f),
 			BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.25f)),
 			MaterialTheme.colorScheme.onSecondaryContainer,
@@ -104,7 +111,7 @@ fun ConcretedTaskSection(
 			Icons.Outlined.Event
 		)
 
-		TaskSectionType.Completed, TaskSectionType.RecentlyCompleted -> Quad(
+		TaskSectionType.Completed, TaskSectionType.RecentlyCompleted, TaskDateFilter.Past -> Quad(
 			MaterialTheme.colorScheme.surfaceContainerLow,
 			BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f)),
 			MaterialTheme.colorScheme.onSurfaceVariant,
@@ -118,6 +125,16 @@ fun ConcretedTaskSection(
 			Icons.Outlined.Event
 		)
 	}
+
+	val getTargetDate: (TaskUiModel) -> PlantoDate? = {
+		if (it.isCompleted) it.completedDate else it.dueDate
+	}
+	val tasksWithDate = section.tasks.filter { getTargetDate(it).isNotNull() }
+	val hasDateDiff = if (tasksWithDate.isNotEmpty()) {
+		val minDate = tasksWithDate.minOf { getTargetDate(it)!! }
+		val maxDate = tasksWithDate.maxOf { getTargetDate(it)!! }
+		maxDate.stripTimeDetails() != minDate.stripTimeDetails()
+	} else false
 
 	Surface(
 		color = bgColor,
@@ -159,21 +176,42 @@ fun ConcretedTaskSection(
 						Spacer(Modifier.height(2.dp))
 
 						section.tasks.forEachIndexed { index, task ->
+							var hasTimeDivider = false
+							// Put a header whenever date has changed
+							if (hasDateDiff) {
+								val currentDate = getTargetDate(task)?.stripTimeDetails()
+
+								if (index > 0) {
+									val lastDate =
+										getTargetDate(section.tasks[index - 1])?.stripTimeDetails()
+									if (lastDate.isNotNull() && currentDate.isNotNull() && lastDate != currentDate) {
+										SectionDivider(
+											currentDate.toDisplayString(DateDisplayFormat.NORMAL_RELATIVE),
+											Modifier.padding(start = 12.dp, top = 8.dp)
+										)
+										hasTimeDivider = true
+									}
+								} else {
+									SectionDivider(
+										currentDate.toDisplayString(DateDisplayFormat.NORMAL_RELATIVE),
+										Modifier.padding(start = 12.dp, top = 8.dp)
+									)
+									hasTimeDivider = true
+								}
+
+							}
+
 							TaskItem(
 								task = task,
 								onEvent = { onEvent(TaskSectionEvent.TaskEvent(it, task.id)) },
 								modifier = taskModifier,
 								padding = PaddingValues(
-									top = 16.dp,
+									top = if (hasTimeDivider) 8.dp else 16.dp,
 									bottom = 12.dp,
 									start = 16.dp,
 									end = 16.dp
 								),
 								showFullDateMeta = showFullDateMeta,
-							)
-
-							if (index + 1 < section.tasks.size) HorizontalDivider(
-								color = MaterialTheme.colorScheme.surfaceContainerHighest,
 							)
 						}
 
@@ -285,13 +323,26 @@ private fun TaskSectionHeader(
 	}
 }
 
+@Composable
+private fun SectionDivider(label: String, modifier: Modifier = Modifier) {
+	Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+		Text(
+			label,
+			style = MaterialTheme.typography.labelMedium,
+			color = MaterialTheme.colorScheme.onSurfaceVariant
+		)
+		HorizontalDivider()
+	}
+}
+
 
 @Preview(showBackground = true)
 @Composable
 private fun Preview() {
 	PlantoTheme {
 		ConcretedTaskSection(
-			TaskSectionUiModel(AllTasksSampleData.tasks, TaskSectionType.Upcoming), {}, 3
+			TaskSectionUiModel(AllTasksSampleData.tasks.filter { !it.isCompleted }
+				.sortedBy { it.urgency }, TaskSectionType.Upcoming), {}, 3
 		)
 	}
 }

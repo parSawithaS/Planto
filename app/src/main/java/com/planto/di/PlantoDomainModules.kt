@@ -6,9 +6,13 @@ import com.planto.domain.operation.SortTasksOperation
 import com.planto.domain.operation.impl.EnumerateTasksOperationImpl
 import com.planto.domain.operation.impl.FilterTasksOperationImpl
 import com.planto.domain.operation.impl.SortTasksOperationImpl
+import com.planto.domain.usecase.AdjustTaskFilterUseCase
 import com.planto.domain.usecase.ArchiveTaskUseCase
 import com.planto.domain.usecase.DeleteTaskUseCase
 import com.planto.domain.usecase.FilterSortTasksUseCase
+import com.planto.domain.usecase.GetGroupedTaskSectionsUseCase
+import com.planto.domain.usecase.GetHomeTaskOverviewUseCase
+import com.planto.domain.usecase.GetTaskCountsUseCase
 import com.planto.domain.usecase.ObserveCategoriesUseCase
 import com.planto.domain.usecase.ObserveTasksUseCase
 import com.planto.domain.usecase.SaveCategoryUseCase
@@ -32,5 +36,9 @@ val PlantoDomainModules: () -> Module = {
 		single { SaveTaskUseCase(get()) }
 		single { ToggleTaskCompletionUseCase(get()) }
 		single { ToggleTaskStarUseCase(get()) }
+		single { AdjustTaskFilterUseCase() }
+		single { GetGroupedTaskSectionsUseCase(get()) }
+		single { GetTaskCountsUseCase(get()) }
+		single { GetHomeTaskOverviewUseCase(get(), get()) }
 	}
 }

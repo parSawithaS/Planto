@@ -2,7 +2,7 @@ package com.planto.domain.operation
 
 import com.planto.domain.config.FilterTasksConfig
 import com.planto.ui.model.task.TaskDateFilter
-import com.planto.ui.model.task.TaskSectionType
+import com.planto.ui.model.task.TaskStatusFilter
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.utils.simpleDate.PlantoDate
 
@@ -11,7 +11,7 @@ interface EnumerateTasksOperation {
 
 	fun countTasks(
 		tasks: List<TaskUiModel>,
-		selectedStatus: TaskSectionType = TaskSectionType.All,
+		selectedStatus: TaskStatusFilter = TaskStatusFilter.All,
 		selectedCategoryId: Int? = null,
 		selectedDate: PlantoDate? = null,
 		dateFilter: TaskDateFilter = TaskDateFilter.AllDates,

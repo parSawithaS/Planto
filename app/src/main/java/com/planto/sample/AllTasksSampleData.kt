@@ -11,7 +11,9 @@ import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.model.task.TaskUrgency
 import com.planto.ui.screens.allTasks.state.AllTasksUiState
 import com.planto.utils.simpleDate.PlantoDate
+import com.planto.utils.simpleDate.SimpleDate
 import com.planto.utils.simpleDate.helpers.now
+import com.planto.utils.simpleDate.helpers.plus
 import com.planto.utils.simpleDate.helpers.tomorrow
 import com.planto.utils.simpleDate.helpers.yesterday
 
@@ -43,9 +45,9 @@ object AllTasksSampleData {
 			description = "Finish the Android app UI",
 			categoryName = work.name,
 			categoryIcon = work.icon,
-			dueDate = PlantoDate.NormalDate(yesterday),
-			isStarred = true,
-			urgency = TaskUrgency.Overdue
+			dueDate = PlantoDate.NormalDate(tomorrow.plus(SimpleDate(2))),
+			isStarred = false,
+			urgency = TaskUrgency.Normal
 
 		),
 		TaskUiModel(
@@ -56,6 +58,15 @@ object AllTasksSampleData {
 			categoryIcon = study.icon,
 			dueDate = PlantoDate.NormalDate(tomorrow),
 			isStarred = true,
+			urgency = TaskUrgency.Normal
+		),	TaskUiModel(
+			id = 6,
+			title = "An important task",
+			description = "A very important task for today",
+			categoryName = personal.name,
+			categoryIcon = personal.icon,
+			dueDate = PlantoDate.NormalDate(now),
+			isStarred = false,
 			urgency = TaskUrgency.Urgent
 
 		),

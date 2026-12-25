@@ -3,15 +3,15 @@ package com.planto.ui.screens.allTasks.state
 import com.planto.domain.config.FilterTasksConfig
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.SortOption
-import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.model.task.TaskSectionUiModel
+import com.planto.ui.model.task.TaskStatusFilter
 import com.planto.ui.model.task.TaskUiModel
 
 data class AllTasksUiState(
 	val tasks: List<TaskUiModel> = emptyList(),
 	val categories: List<CategoryUiModel> = emptyList(),
 
-	val filters: FilterTasksConfig = FilterTasksConfig(selectedStatus = TaskSectionType.All),
+	val filters: FilterTasksConfig = FilterTasksConfig(selectedStatus = TaskStatusFilter.All),
 	val sortOption: SortOption = SortOption.UrgencyASC,
 
 	val groupedActiveSections: List<TaskSectionUiModel> = emptyList(),

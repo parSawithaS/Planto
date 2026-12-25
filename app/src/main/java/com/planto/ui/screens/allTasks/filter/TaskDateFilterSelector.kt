@@ -1,7 +1,6 @@
 package com.planto.ui.screens.allTasks.filter
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -29,6 +28,7 @@ import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.HorizontalDivider
@@ -51,20 +51,21 @@ import androidx.compose.ui.unit.dp
 import com.planto.ui.components.scrollOffset
 import com.planto.ui.model.task.TaskDateFilter
 import com.planto.ui.model.task.TaskDateFilter.AllDates
+import com.planto.ui.model.task.TaskDateFilter.Completed
+import com.planto.ui.model.task.TaskDateFilter.Doing
 import com.planto.ui.model.task.TaskDateFilter.NoDate
 import com.planto.ui.model.task.TaskDateFilter.Overdue
 import com.planto.ui.model.task.TaskDateFilter.Past
 import com.planto.ui.model.task.TaskDateFilter.RecentlyCompleted
 import com.planto.ui.model.task.TaskDateFilter.Today
 import com.planto.ui.model.task.TaskDateFilter.Upcoming
-import com.planto.ui.model.task.TaskSectionType
-import com.planto.ui.model.task.TaskSectionType.*
+import com.planto.ui.model.task.TaskStatusFilter
 import com.planto.ui.theme.PlantoTheme
 import com.planto.utils.isNotNull
 
 @Composable
 fun TaskDateFilterSelector(
-	selectedStatus: TaskSectionType,
+	selectedStatus: TaskStatusFilter,
 	selectedFilter: TaskDateFilter,
 	defaultFilters: List<TaskDateFilter>? = null,
 	onFilterSelected: (TaskDateFilter) -> Unit,
@@ -72,45 +73,28 @@ fun TaskDateFilterSelector(
 	contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
 	val filters = defaultFilters.takeIf { it.isNotNull() } ?: when (selectedStatus) {
-		All -> listOf(
+		TaskStatusFilter.All -> listOf(
 			AllDates,
 			Today,
 			Overdue,
 			Upcoming,
-			Past,
+			Completed,
 			NoDate
 		)
-		Doing -> listOf(
+
+		TaskStatusFilter.Doing -> listOf(
 			AllDates,
 			Today,
 			Overdue,
 			Upcoming,
 			NoDate
 		)
-		Completed -> listOf(
+
+		TaskStatusFilter.Completed -> listOf(
 			AllDates,
-			Today,
-			Past,
 			NoDate
 		)
-		else -> listOf()
 	}
-//	{
-//
-//
-//
-//
-//
-//
-//	} else {
-//
-//
-//
-//
-//
-//
-//
-//	}
 
 	val listState = rememberLazyListState()
 
@@ -157,7 +141,7 @@ private fun DateFilterTab(
 		Upcoming -> MaterialTheme.colorScheme.secondary
 		Today -> MaterialTheme.colorScheme.tertiary
 		Overdue -> MaterialTheme.colorScheme.error
-		Past, RecentlyCompleted, NoDate -> MaterialTheme.colorScheme.onSurface
+		Past, RecentlyCompleted, NoDate, Doing, Completed -> MaterialTheme.colorScheme.onSurface
 	}
 
 	val contentColor by animateColorAsState(
@@ -178,7 +162,8 @@ private fun DateFilterTab(
 		Upcoming -> Icons.AutoMirrored.Outlined.EventNote
 		Past -> Icons.Outlined.History
 		NoDate -> Icons.Outlined.EventAvailable
-		RecentlyCompleted -> Icons.Outlined.TaskAlt
+		RecentlyCompleted, Completed -> Icons.Outlined.TaskAlt
+		Doing -> Icons.Outlined.RadioButtonUnchecked
 	}
 
 	Column(
@@ -227,7 +212,7 @@ private fun DateFilterTab(
 private fun TaskDateFilterSelectorPreview() {
 	PlantoTheme {
 		TaskDateFilterSelector(
-			selectedStatus = All,
+			selectedStatus = TaskStatusFilter.All,
 			selectedFilter = Today,
 			onFilterSelected = {}
 		)

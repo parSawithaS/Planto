@@ -12,8 +12,9 @@ import com.planto.domain.usecase.ToggleTaskCompletionUseCase
 import com.planto.domain.usecase.ToggleTaskStarUseCase
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.SnackbarType
-import com.planto.ui.model.task.TaskSectionType
+import com.planto.ui.model.task.TaskDateFilter
 import com.planto.ui.model.task.TaskSectionUiModel
+import com.planto.ui.model.task.TaskStatusFilter
 import com.planto.ui.navigation.NavDest.Task
 import com.planto.ui.screens.UiEffect
 import com.planto.ui.screens.UiEffect.Navigate
@@ -43,8 +44,8 @@ class ArchivedTasksViewModel(
 	private val _uiState = MutableStateFlow(ArchivedTasksUiState())
 	private val expandedSections = MutableStateFlow(
 		mapOf(
-			TaskSectionType.Doing to true,
-			TaskSectionType.Completed to true
+			TaskDateFilter.Doing to true,
+			TaskDateFilter.Completed to true
 		)
 	)
 
@@ -53,7 +54,7 @@ class ArchivedTasksViewModel(
 	) { tasks, categories, state, expandedMap ->
 		val archivedTasks = tasks.filter { it.isArchived }
 		val baseConfig = FilterTasksConfig(
-			selectedStatus = TaskSectionType.All,
+			selectedStatus = TaskStatusFilter.All,
 			selectedCategoryId = state.selectedCategoryId,
 			searchText = state.searchText,
 			isArchivedView = true
@@ -61,27 +62,27 @@ class ArchivedTasksViewModel(
 
 		val doingTasks = filterAndSortTasks(
 			archivedTasks,
-			baseConfig.copy(selectedStatus = TaskSectionType.Doing)
+			baseConfig.copy(selectedStatus = TaskStatusFilter.Doing)
 		)
 		val completedTasks =
 			filterAndSortTasks(
 				archivedTasks,
-				baseConfig.copy(selectedStatus = TaskSectionType.Completed)
+				baseConfig.copy(selectedStatus = TaskStatusFilter.Completed)
 			)
 
 		val sections = listOfNotNull(
 			doingTasks.takeIf { it.isNotEmpty() }?.let {
 				TaskSectionUiModel(
 					tasks = it,
-					type = TaskSectionType.Doing,
-					isExpanded = expandedMap[TaskSectionType.Doing] ?: true
+					type = TaskDateFilter.Doing,
+					isExpanded = expandedMap[TaskDateFilter.Doing] ?: true
 				)
 			},
 			completedTasks.takeIf { it.isNotEmpty() }?.let {
 				TaskSectionUiModel(
 					tasks = it,
-					type = TaskSectionType.Completed,
-					isExpanded = expandedMap[TaskSectionType.Completed] ?: true
+					type = TaskDateFilter.Completed,
+					isExpanded = expandedMap[TaskDateFilter.Completed] ?: true
 				)
 			}
 		)

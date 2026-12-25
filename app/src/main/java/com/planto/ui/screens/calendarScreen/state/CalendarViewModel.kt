@@ -13,9 +13,10 @@ import com.planto.domain.usecase.ToggleTaskCompletionUseCase
 import com.planto.domain.usecase.ToggleTaskStarUseCase
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.SnackbarType
-import com.planto.ui.model.task.TaskSectionType
-import com.planto.ui.model.task.TaskSectionType.Completed
-import com.planto.ui.model.task.TaskSectionType.Doing
+import com.planto.ui.model.task.TaskDateFilter.Completed
+import com.planto.ui.model.task.TaskDateFilter.Doing
+import com.planto.ui.model.task.TaskSectionUiModel
+import com.planto.ui.model.task.TaskStatusFilter
 import com.planto.ui.navigation.NavDest.Task
 import com.planto.ui.screens.UiEffect
 import com.planto.ui.screens.UiEffect.Navigate
@@ -46,10 +47,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * UI-only view model. It holds no repositories and performs no business logic —
- * it only mutates the presentation state. Wire real data through [onEvent] later.
- */
 class CalendarViewModel(
 	observeCategories: ObserveCategoriesUseCase,
 	observeTasks: ObserveTasksUseCase,
@@ -76,16 +73,16 @@ class CalendarViewModel(
 
 		val activeFiltered = filterAndSortTasks(
 			tasks,
-			selectedStatus = TaskSectionType.Doing,
-			state.selectedCategoryId,
-			state.selectedDate,
+			selectedStatus = TaskStatusFilter.Doing,
+			selectedCategoryId = state.selectedCategoryId,
+			selectedDate = state.selectedDate,
 			sortOption = doingSort
 		)
 		val activeCompletedFiltered = filterAndSortTasks(
 			tasks,
-			selectedStatus = TaskSectionType.Completed,
-			state.selectedCategoryId,
-			state.selectedDate,
+			selectedStatus = TaskStatusFilter.Completed,
+			selectedCategoryId = state.selectedCategoryId,
+			selectedDate = state.selectedDate,
 			sortOption = completedSort
 		)
 
@@ -93,12 +90,12 @@ class CalendarViewModel(
 		val completedExpanded = state.sections.find { it.type == Completed }?.isExpanded ?: true
 
 		val updatedSections = listOf(
-			com.planto.ui.model.task.TaskSectionUiModel(
+			TaskSectionUiModel(
 				tasks = activeFiltered,
 				type = Doing,
 				isExpanded = doingExpanded
 			),
-			com.planto.ui.model.task.TaskSectionUiModel(
+			TaskSectionUiModel(
 				tasks = activeCompletedFiltered,
 				type = Completed,
 				isExpanded = completedExpanded

@@ -5,6 +5,7 @@ import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.model.task.TaskUrgency
 import com.planto.utils.isNotNull
 import com.planto.utils.simpleDate.PlantoDate
+import com.planto.utils.simpleDate.helpers.isBefore
 import com.planto.utils.simpleDate.helpers.isNow
 import com.planto.utils.simpleDate.helpers.now
 import com.planto.utils.simpleDate.helpers.stripTimeDetails
@@ -13,13 +14,10 @@ import com.planto.utils.simpleDate.isBefore
 import com.planto.utils.simpleDate.isDateNone
 import com.planto.utils.simpleDate.matchesDate
 import com.planto.utils.simpleDate.stripTimeDetails
-import com.planto.utils.warningLog
 
 object TaskRules {
 	private fun urgencyRule(
-		dueDate: PlantoDate?,
-		completedDate: PlantoDate?,
-		isCompleted: Boolean
+		dueDate: PlantoDate?, completedDate: PlantoDate?, isCompleted: Boolean
 	): TaskUrgency {
 		val tempModel = TaskUiModel(
 			id = null,
@@ -80,25 +78,15 @@ object TaskRules {
 	}
 
 	fun isPast(task: TaskUiModel): Boolean {
-		val today = now.stripTimeDetails()
-		return if (task.isCompleted) {
-			when (val completed = task.completedDate) {
-				is PlantoDate.DateRange -> true
-				is PlantoDate.NormalDate -> completed.stripTimeDetails().isBefore(today)
-				null -> true
-			}
-		} else {
-			warningLog("WARNING : Active & Past task is an invalid combination")
-			false //task.dueDate.takeIf { isNotNull() }?.isBefore(now) ?: false
-		}
+		if (!task.isCompleted) return false
+		val date = task.completedDate ?: task.dueDate
+		return !date.isDateNone()
 	}
 
 	fun isUpcoming(task: TaskUiModel): Boolean =
-		!task.isCompleted && !task.dueDate.isDateNone() && (
-				task.dueDate!!.stripTimeDetails().isAfter(now.stripTimeDetails()) ||
-						(task.dueDate is PlantoDate.DateRange && !task.dueDate.endDate.isNow())
-				)
+		!task.isCompleted && !task.dueDate.isDateNone() && (task.dueDate!!.stripTimeDetails()
+			.isAfter(now.stripTimeDetails()) || (task.dueDate is PlantoDate.DateRange && !task.dueDate.endDate.isNow()))
 
 	fun isNoDate(task: TaskUiModel): Boolean =
-		if (task.isCompleted) task.completedDate.isDateNone() else task.dueDate.isDateNone()
+		if (task.isCompleted) task.completedDate.isDateNone() && task.dueDate.isDateNone() else task.dueDate.isDateNone()
 }

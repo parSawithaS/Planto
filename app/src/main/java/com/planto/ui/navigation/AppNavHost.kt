@@ -29,7 +29,7 @@ import com.planto.ui.animation.navigationPopExitTransition
 import com.planto.ui.components.scaffoldItems.AddFab
 import com.planto.ui.components.scaffoldItems.AppBottomBar
 import com.planto.ui.components.scaffoldItems.appSnackbarHost
-import com.planto.ui.model.task.TaskSectionType
+import com.planto.ui.model.task.TaskStatusFilter
 import com.planto.ui.screens.UiEffect
 import com.planto.ui.screens.allTasks.AllTasksRoute
 import com.planto.ui.screens.archivedTasks.ArchivedTasksRoute
@@ -115,7 +115,7 @@ fun AppNavHost() {
 			}
 
 			composable(
-				NavDest.AllTasks(FilterTasksConfig(selectedStatus = TaskSectionType.All))
+				NavDest.AllTasks(FilterTasksConfig(selectedStatus = TaskStatusFilter.All))
 					.toStringRoute()
 			) { backStackEntry ->
 				val filter =
@@ -124,7 +124,7 @@ fun AppNavHost() {
 					)
 						?: backStackEntry.savedStateHandle.get<FilterTasksConfig>(
 							"allTasksFilter"
-						) ?: FilterTasksConfig(selectedStatus = TaskSectionType.All)
+						) ?: FilterTasksConfig(selectedStatus = TaskStatusFilter.All)
 
 				AllTasksRoute(
 					filter = filter,

@@ -12,7 +12,7 @@ import com.planto.ui.model.task.TaskDateFilter.Past
 import com.planto.ui.model.task.TaskDateFilter.RecentlyCompleted
 import com.planto.ui.model.task.TaskDateFilter.Today
 import com.planto.ui.model.task.TaskDateFilter.Upcoming
-import com.planto.ui.model.task.TaskSectionType
+import com.planto.ui.model.task.TaskStatusFilter
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.utils.simpleDate.PlantoDate
 import com.planto.utils.simpleDate.isDateNone
@@ -21,9 +21,11 @@ class FilterTasksOperationImpl : FilterTasksOperation {
 
 	override fun matches(task: TaskUiModel, config: FilterTasksConfig): Boolean {
 		if (task.isArchived != config.isArchivedView) return false
-		if (config.selectedStatus != TaskSectionType.All &&
-			task.isCompleted != (config.selectedStatus == TaskSectionType.Completed)
-		) return false
+		when (config.selectedStatus) {
+			TaskStatusFilter.Doing -> if (task.isCompleted) return false
+			TaskStatusFilter.Completed -> if (!task.isCompleted) return false
+			TaskStatusFilter.All -> {}
+		}
 
 		val matchAllCategories =
 			config.selectedCategoryId == CategoryUiModel.ALL_ID || config.selectedCategoryId == null
@@ -53,6 +55,8 @@ class FilterTasksOperationImpl : FilterTasksOperation {
 			Past -> TaskRules.isPast(task)
 			NoDate -> TaskRules.isNoDate(task)
 			RecentlyCompleted -> task.isCompleted
+			TaskDateFilter.Doing -> !task.isCompleted
+			TaskDateFilter.Completed -> task.isCompleted
 		}
 
 	override fun getTodayTasks(tasks: List<TaskUiModel>): List<TaskUiModel> =

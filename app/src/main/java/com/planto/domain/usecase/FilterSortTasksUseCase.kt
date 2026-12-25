@@ -7,7 +7,7 @@ import com.planto.ui.model.task.SortOption
 import com.planto.ui.model.task.TaskDateFilter
 import com.planto.ui.model.task.TaskDateFilter.AllDates
 import com.planto.ui.model.task.TaskDateFilter.RecentlyCompleted
-import com.planto.ui.model.task.TaskSectionType
+import com.planto.ui.model.task.TaskStatusFilter
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.utils.simpleDate.PlantoDate
 
@@ -28,7 +28,7 @@ class FilterSortTasksUseCase(
 
 	operator fun invoke(
 		tasks: List<TaskUiModel>,
-		selectedStatus: TaskSectionType = TaskSectionType.All,
+		selectedStatus: TaskStatusFilter = TaskStatusFilter.All,
 		selectedCategoryId: Int? = null,
 		selectedDate: PlantoDate? = null,
 		dateFilter: TaskDateFilter = AllDates,

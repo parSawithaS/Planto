@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AllOut
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material3.Icon
@@ -32,14 +31,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
-import com.planto.ui.model.task.TaskSectionType
+import com.planto.ui.model.task.TaskStatusFilter
 import com.planto.ui.theme.PlantoTheme
 import com.planto.utils.isNotNull
 
 @Composable
 fun TaskStatusSelector(
-	selectedStatus: TaskSectionType,
-	onStatusSelected: (TaskSectionType) -> Unit,
+	selectedStatus: TaskStatusFilter,
+	onStatusSelected: (TaskStatusFilter) -> Unit,
 	modifier: Modifier = Modifier,
 	activeCount: Int? = null,
 	completedCount: Int? = null
@@ -55,7 +54,7 @@ fun TaskStatusSelector(
 				.fillMaxWidth()
 				.padding(5.dp)
 		) {
-			val options = listOf(TaskSectionType.All, TaskSectionType.Doing, TaskSectionType.Completed)
+			val options = listOf(TaskStatusFilter.All, TaskStatusFilter.Doing, TaskStatusFilter.Completed)
 			options.forEach { status ->
 				val isSelected = status == selectedStatus
 				val containerColor by animateColorAsState(
@@ -70,19 +69,18 @@ fun TaskStatusSelector(
 				)
 
 				val icon = when (status) {
-					TaskSectionType.Doing -> Icons.Outlined.RadioButtonUnchecked
-					TaskSectionType.Completed -> Icons.Outlined.TaskAlt
-					else -> null
+					TaskStatusFilter.Doing -> Icons.Outlined.RadioButtonUnchecked
+					TaskStatusFilter.Completed -> Icons.Outlined.TaskAlt
+					TaskStatusFilter.All -> null
 				}
 
 				val label = when (status) {
-					TaskSectionType.Doing -> stringResource(R.string.doing) + if (activeCount.isNotNull()) " ($activeCount)" else ""
+					TaskStatusFilter.Doing -> stringResource(R.string.doing) + if (activeCount.isNotNull()) " ($activeCount)" else ""
 
-					TaskSectionType.Completed ->  stringResource(R.string.done) + if (completedCount.isNotNull()) " ($completedCount)" else ""
+					TaskStatusFilter.Completed -> stringResource(R.string.done) + if (completedCount.isNotNull()) " ($completedCount)" else ""
 
-					TaskSectionType.All ->
-						stringResource(R.string.all) + if (activeCount.isNotNull() || completedCount.isNotNull())  " (${(completedCount ?: 0) + (activeCount ?: 0)})" else ""
-					else -> ""
+					TaskStatusFilter.All ->
+						stringResource(R.string.all) + if (activeCount.isNotNull() || completedCount.isNotNull()) " (${(completedCount ?: 0) + (activeCount ?: 0)})" else ""
 				}
 
 				Row(
@@ -122,7 +120,7 @@ fun TaskStatusSelector(
 private fun TaskStatusSelectorPreview() {
 	PlantoTheme {
 		TaskStatusSelector(
-			selectedStatus = TaskSectionType.All,
+			selectedStatus = TaskStatusFilter.All,
 			onStatusSelected = {},
 			activeCount = 3,
 			completedCount = 5
