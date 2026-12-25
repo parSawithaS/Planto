@@ -57,6 +57,8 @@ import com.planto.ui.components.ScreenHorizontalPadding
 import com.planto.ui.components.scaffoldItems.AddFab
 import com.planto.ui.components.task.ConcretedTaskSection
 import com.planto.ui.components.task.EmptyTaskState
+import com.planto.ui.components.task.TaskItemEvent
+import com.planto.ui.components.task.TaskSectionEvent
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskDateFilter
 import com.planto.ui.model.task.TaskDateFilter.NoDate
@@ -84,6 +86,47 @@ fun AllTasksScreen(
 	onEvent: (AllTasksUiEvent) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
+	val onSectionsEvent: (TaskSectionEvent, TaskSectionUiModel) -> Unit = { event, section ->
+		when (event) {
+			is TaskSectionEvent.TaskEvent -> {
+				when (event.event) {
+					TaskItemEvent.OnClick -> {
+						onEvent(AllTasksUiEvent.TaskClicked(event.taskId))
+					}
+
+					TaskItemEvent.OnCompletionToggle -> onEvent(
+						AllTasksUiEvent.TaskCompletionToggled(event.taskId)
+					)
+
+					TaskItemEvent.OnArchiveToggle -> onEvent(
+						AllTasksUiEvent.TaskArchiveClicked(
+							true
+						)
+					)
+
+					TaskItemEvent.OnDelete -> onEvent(
+						AllTasksUiEvent.TaskDeleteClicked(
+							true
+						)
+					)
+
+					TaskItemEvent.OnStarToggle -> onEvent(
+						AllTasksUiEvent.TaskStarToggled(event.taskId)
+					)
+				}
+			}
+
+			is TaskSectionEvent.OnHeaderOptionClicked -> {}
+			is TaskSectionEvent.OnSeeAllClicked -> {}
+			is TaskSectionEvent.OnToggle -> onEvent(
+				AllTasksUiEvent.DateSectionToggled(
+					section.type.dateFilter()
+				)
+			)
+		}
+	}
+
+
 	Box(modifier = modifier.fillMaxSize()) {
 		LazyColumn(
 			modifier = Modifier.fillMaxSize(),
@@ -145,8 +188,7 @@ fun AllTasksScreen(
 
 			val isCategoryFiltered =
 				state.filters.selectedCategoryId != null && state.filters.selectedCategoryId != CategoryUiModel.ALL_ID
-			val isDateFiltered =
-				state.filters.dateFilter != TaskDateFilter.AllDates
+			val isDateFiltered = state.filters.dateFilter != TaskDateFilter.AllDates
 			val isSearchFiltered =
 				state.filters.searchText.isNotBlank() && state.searchVisibilityState
 			val isAnyFilterSet = isCategoryFiltered || isDateFiltered || isSearchFiltered
@@ -196,34 +238,9 @@ fun AllTasksScreen(
 							}
 							val sectionTitle =
 								if (titleRes != null) stringResource(titleRes) else section.title
-							val df = when (section.type) {
-								TaskSectionType.Overdue -> Overdue
-								TaskSectionType.Today -> Today
-								TaskSectionType.Upcoming -> Upcoming
-								TaskSectionType.Past -> Past
-								TaskSectionType.NoDate -> NoDate
-								else -> TaskDateFilter.AllDates
-							}
 							ConcretedTaskSection(
 								section = section.copy(title = sectionTitle),
-								onToggle = { onEvent(AllTasksUiEvent.DateSectionToggled(df)) },
-								onHeaderOptionClicked = {},
-								onCompletionToggle = { id ->
-									onEvent(
-										AllTasksUiEvent.TaskCompletionToggled(
-											id
-										)
-									)
-								},
-								onStarToggle = { id -> onEvent(AllTasksUiEvent.TaskStarToggled(id)) },
-								onOptionClicked = { id ->
-									onEvent(
-										AllTasksUiEvent.TaskOptionClicked(
-											true, id
-										)
-									)
-								},
-								onTaskClick = { id -> onEvent(AllTasksUiEvent.TaskClicked(id)) },
+								onEvent = { onSectionsEvent(it, section) },
 								sectionModifier = Modifier
 									.padding(horizontal = ScreenHorizontalPadding)
 									.animateItem(),
@@ -328,24 +345,7 @@ fun AllTasksScreen(
 						)
 						ConcretedTaskSection(
 							section = filteredSection,
-							onToggle = {},
-							onHeaderOptionClicked = {},
-							onCompletionToggle = { id ->
-								onEvent(
-									AllTasksUiEvent.TaskCompletionToggled(
-										id
-									)
-								)
-							},
-							onStarToggle = { id -> onEvent(AllTasksUiEvent.TaskStarToggled(id)) },
-							onOptionClicked = { id ->
-								onEvent(
-									AllTasksUiEvent.TaskOptionClicked(
-										true, id
-									)
-								)
-							},
-							onTaskClick = { id -> onEvent(AllTasksUiEvent.TaskClicked(id)) },
+							onEvent = { onSectionsEvent(it, filteredSection) },
 							sectionModifier = Modifier
 								.padding(horizontal = ScreenHorizontalPadding)
 								.animateItem(),
@@ -438,21 +438,21 @@ fun AllTasksHeader(
 				{
 					TextField(
 						searchText, { onSearchTextChanged(it) }, leadingIcon = {
-						Icon(Icons.Outlined.Search, null, Modifier.size(20.dp))
-					}, trailingIcon = {
-						Icon(
-							Icons.Outlined.Clear,
-							null,
-							Modifier
-								.size(20.dp)
-								.clickable { onSearchClick(false) })
-					}, modifier = Modifier
+							Icon(Icons.Outlined.Search, null, Modifier.size(20.dp))
+						}, trailingIcon = {
+							Icon(
+								Icons.Outlined.Clear,
+								null,
+								Modifier
+									.size(20.dp)
+									.clickable { onSearchClick(false) })
+						}, modifier = Modifier
 							.focusRequester(searchFocusRequester)
 							.onFocusChanged {
 								searchFocus = it.isFocused
 							}, label = {
-						Text(stringResource(R.string.search_task))
-					})
+							Text(stringResource(R.string.search_task))
+						})
 				},
 			)
 		}

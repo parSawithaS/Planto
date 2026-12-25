@@ -267,19 +267,22 @@ fun HomeScreen(
 			item(key = "today_group") {
 				ConcretedTaskSection(
 					state.todaySection.copy(title = stringResource(R.string.today)),
+					{
+//							onToggleSection,
+//							onHeaderOptionClicked,
+//							onCompletionToggle,
+//							onStarToggle,
+//							onOptionClicked,
+//							onTaskClick,
+//						onSeeAllClicked = onSeeAllSectionClicked
+//
+					},
 					state.taskCountsMap[Today] ?: 0,
-					onToggleSection,
-					onHeaderOptionClicked,
-					onCompletionToggle,
-					onStarToggle,
-					onOptionClicked,
-					onTaskClick,
 					Modifier
 						.padding(horizontal = ScreenHorizontalPadding)
 						.animateItem(),
 					Modifier.animateItem(),
 					showSeeAllOption = true,
-					onSeeAllClicked = onSeeAllSectionClicked
 				)
 			}
 		}
@@ -294,19 +297,23 @@ fun HomeScreen(
 			item(key = "overdue_group") {
 				ConcretedTaskSection(
 					state.overdueSection.copy(title = stringResource(R.string.overdue)),
+					{
+//							onToggleSection,
+//							onHeaderOptionClicked,
+//							onCompletionToggle,
+//							onStarToggle,
+//							onOptionClicked,
+//							onTaskClick,
+//						onSeeAllClicked = onSeeAllSectionClicked
+//
+					},
 					state.taskCountsMap[Overdue] ?: 0,
-					onToggleSection,
-					onHeaderOptionClicked,
-					onCompletionToggle,
-					onStarToggle,
-					onOptionClicked,
-					onTaskClick,
+
 					Modifier
 						.padding(horizontal = ScreenHorizontalPadding)
 						.animateItem(),
 					Modifier.animateItem(),
-					showSeeAllOption = true,
-					onSeeAllClicked = onSeeAllSectionClicked
+					showSeeAllOption = true
 				)
 			}
 		}
@@ -321,19 +328,22 @@ fun HomeScreen(
 			item(key = "upcoming_group") {
 				ConcretedTaskSection(
 					state.upcomingSection.copy(title = stringResource(R.string.upcoming_tasks)),
+					{
+//							onToggleSection,
+//							onHeaderOptionClicked,
+//							onCompletionToggle,
+//							onStarToggle,
+//							onOptionClicked,
+//							onTaskClick,
+//						onSeeAllClicked = onSeeAllSectionClicked
+//
+					},
 					state.taskCountsMap[Upcoming] ?: 0,
-					onToggleSection,
-					onHeaderOptionClicked,
-					onCompletionToggle,
-					onStarToggle,
-					onOptionClicked,
-					onTaskClick,
 					Modifier
 						.padding(horizontal = ScreenHorizontalPadding)
 						.animateItem(),
 					Modifier.animateItem(),
 					showSeeAllOption = true,
-					onSeeAllClicked = onSeeAllSectionClicked
 				)
 			}
 		}
@@ -348,19 +358,22 @@ fun HomeScreen(
 			item(key = "no_date_group") {
 				ConcretedTaskSection(
 					state.noDateSection.copy(title = stringResource(R.string.no_date)),
+					{
+//							onToggleSection,
+//							onHeaderOptionClicked,
+//							onCompletionToggle,
+//							onStarToggle,
+//							onOptionClicked,
+//							onTaskClick,
+//						onSeeAllClicked = onSeeAllSectionClicked
+//
+					},
 					state.taskCountsMap[NoDate] ?: 0,
-					onToggleSection,
-					onHeaderOptionClicked,
-					onCompletionToggle,
-					onStarToggle,
-					onOptionClicked,
-					onTaskClick,
 					Modifier
 						.padding(horizontal = ScreenHorizontalPadding)
 						.animateItem(),
 					Modifier.animateItem(),
 					showSeeAllOption = true,
-					onSeeAllClicked = onSeeAllSectionClicked
 				)
 			}
 		}
@@ -375,19 +388,22 @@ fun HomeScreen(
 			item(key = "recently_completed_header") {
 				ConcretedTaskSection(
 					state.recentlyCompletedSection.copy(title = stringResource(R.string.recently_completed)),
+					{
+//							onToggleSection,
+//							onHeaderOptionClicked,
+//							onCompletionToggle,
+//							onStarToggle,
+//							onOptionClicked,
+//							onTaskClick,
+//						onSeeAllClicked = onSeeAllSectionClicked
+//
+					},
 					state.taskCountsMap[RecentlyCompleted] ?: 0,
-					onToggleSection,
-					onHeaderOptionClicked,
-					onCompletionToggle,
-					onStarToggle,
-					onOptionClicked,
-					onTaskClick,
 					Modifier
 						.padding(horizontal = ScreenHorizontalPadding)
 						.animateItem(),
 					Modifier.animateItem(),
 					showSeeAllOption = true,
-					onSeeAllClicked = onSeeAllSectionClicked
 				)
 			}
 		}

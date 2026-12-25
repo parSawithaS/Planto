@@ -100,25 +100,7 @@ fun CalendarScreen(
 						}
 						ConcretedTaskSection(
 							section = section.copy(title = sectionTitle),
-							onToggle = { onEvent(CalendarUiEvent.SectionToggled(it.type)) },
-							onHeaderOptionClicked = {},
-							onCompletionToggle = { id ->
-								onEvent(
-									CalendarUiEvent.TaskCompletionToggled(
-										id
-									)
-								)
-							},
-							onStarToggle = { id -> onEvent(CalendarUiEvent.TaskStarToggled(id)) },
-							onOptionClicked = { id ->
-								onEvent(
-									CalendarUiEvent.TaskOptionClicked(
-										true,
-										id
-									)
-								)
-							},
-							onTaskClick = { id -> onEvent(CalendarUiEvent.TaskClicked(id)) },
+							onEvent = {},
 							sectionModifier = Modifier.animateItem(),
 							taskModifier = Modifier.animateItem(),
 							showFullDateMeta = section.type.isCompletedSection()

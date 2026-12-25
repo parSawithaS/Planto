@@ -128,20 +128,7 @@ fun ArchivedTasksScreen(
 						}
 						ConcretedTaskSection(
 							section = section.copy(title = title),
-							onToggle = { onEvent(ArchivedTasksUiEvent.SectionToggled(it.type)) },
-							onHeaderOptionClicked = {},
-							onCompletionToggle = { id ->
-								onEvent(ArchivedTasksUiEvent.TaskCompletionToggled(id))
-							},
-							onStarToggle = { id ->
-								onEvent(ArchivedTasksUiEvent.TaskStarToggled(id))
-							},
-							onOptionClicked = { id ->
-								onEvent(ArchivedTasksUiEvent.TaskOptionClicked(true, id))
-							},
-							onTaskClick = { id ->
-								onEvent(ArchivedTasksUiEvent.TaskClicked(id))
-							},
+							onEvent = {},
 							sectionModifier = Modifier.animateItem(),
 							taskModifier = Modifier.animateItem(),
 							showFullDateMeta = true,

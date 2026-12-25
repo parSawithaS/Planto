@@ -198,4 +198,5 @@
     <string name="completed_at_date">انجام‌شده : %1$s</string>
     <string name="completed">انجام شده</string>
     <string name="due">مهلت %1$s</string>
+    <string name="complete">Complete</string>
 </resources>

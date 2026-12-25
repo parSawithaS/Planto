@@ -52,22 +52,23 @@ import com.planto.ui.theme.PlantoTheme
 import com.planto.utils.MAX_TASKS_IN_HOME
 import com.planto.utils.warningLog
 
+sealed interface TaskSectionEvent {
+	data class TaskEvent(val event: TaskItemEvent, val taskId: Int?) : TaskSectionEvent
+	data class OnToggle(val section: TaskSectionUiModel) : TaskSectionEvent
+	data class OnHeaderOptionClicked(val section: TaskSectionUiModel) : TaskSectionEvent
+	data class OnSeeAllClicked(val section: TaskSectionUiModel) : TaskSectionEvent
+}
+
 // WARNING : This composable display tasks in a regular, non-lazy, column, so avoid passing it large lists of data
 @Composable
 fun ConcretedTaskSection(
 	section: TaskSectionUiModel,
+	onEvent: (TaskSectionEvent) -> Unit,
 	displayedCount: Int = section.tasks.size,
-	onToggle: (TaskSectionUiModel) -> Unit,
-	onHeaderOptionClicked: (TaskSectionUiModel) -> Unit,
-	onCompletionToggle: (Int?) -> Unit,
-	onStarToggle: (Int?) -> Unit,
-	onOptionClicked: (Int?) -> Unit,
-	onTaskClick: (Int?) -> Unit,
 	sectionModifier: Modifier = Modifier,
 	taskModifier: Modifier = Modifier,
 	showFullDateMeta: Boolean = false,
 	showSeeAllOption: Boolean = false,
-	onSeeAllClicked: ((TaskSectionUiModel) -> Unit)? = null,
 	selectedCategory: CategoryUiModel? = null
 ) {
 	if (section.tasks.size > 10) warningLog(
@@ -123,17 +124,20 @@ fun ConcretedTaskSection(
 		color = bgColor,
 		shape = RoundedCornerShape(20.dp),
 		border = borderColor,
-		modifier = sectionModifier.clickable { onToggle(section) }
+		modifier = sectionModifier.clickable { onEvent(TaskSectionEvent.OnToggle(section)) }
 	) {
 
-		Column(Modifier.padding(16.dp)) {
+		Column(
+			Modifier.padding(vertical = 16.dp)
+		) {
 			TaskSectionHeader(
 				section = section,
-				onToggle = onToggle,
-				onOptionClicked = onHeaderOptionClicked,
+				onToggle = { onEvent(TaskSectionEvent.OnToggle(section)) },
+				onOptionClicked = { onEvent(TaskSectionEvent.OnHeaderOptionClicked(section)) },
 				contentColor = contentColor,
 				sectionIcon = sectionIcon,
-				selectedCategory = selectedCategory
+				selectedCategory = selectedCategory,
+				modifier = Modifier.padding(horizontal = 16.dp)
 			)
 
 			AnimatedVisibility(
@@ -158,13 +162,14 @@ fun ConcretedTaskSection(
 						section.tasks.forEachIndexed { index, task ->
 							TaskItem(
 								task = task,
-								onCompletionToggle = { onCompletionToggle(task.id) },
-								onStarToggle = { onStarToggle(task.id) },
-								onOptionClicked = { onOptionClicked(task.id) },
-								onClick = { onTaskClick(task.id) },
+								onEvent = { onEvent(TaskSectionEvent.TaskEvent(it, task.id)) },
 								modifier = taskModifier,
-								padding = PaddingValues(top = 16.dp, bottom = 12.dp),
-								separatedItems = false,
+								padding = PaddingValues(
+									top = 16.dp,
+									bottom = 12.dp,
+									start = 16.dp,
+									end = 16.dp
+								),
 								showFullDateMeta = showFullDateMeta,
 							)
 
@@ -178,7 +183,7 @@ fun ConcretedTaskSection(
 							Row(
 								modifier = Modifier
 									.fillMaxWidth()
-									.clickable { onSeeAllClicked?.invoke(section) },
+									.clickable { onEvent(TaskSectionEvent.OnSeeAllClicked(section)) },
 								horizontalArrangement = Arrangement.Center,
 								verticalAlignment = Alignment.CenterVertically
 							) {
@@ -286,7 +291,8 @@ private fun TaskSectionHeader(
 @Composable
 private fun Preview() {
 	PlantoTheme {
-		ConcretedTaskSection(TaskSectionUiModel(AllTasksSampleData.tasks, TaskSectionType.Doing), 3, {}, {}, {}, {},
-			{}, {})
+		ConcretedTaskSection(
+			TaskSectionUiModel(AllTasksSampleData.tasks, TaskSectionType.Doing), {}, 3
+		)
 	}
 }

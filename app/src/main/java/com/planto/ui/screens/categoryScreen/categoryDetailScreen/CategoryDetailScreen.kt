@@ -149,21 +149,23 @@ fun CategoryDetailScreen(
 					) { task ->
 						TaskItem(
 							task = task,
-							onCompletionToggle = {
-								onEvent(CategoryDetailUiEvent.TaskCompletionToggled(task.id))
-							},
-							onStarToggle = {
-								onEvent(CategoryDetailUiEvent.TaskStarToggled(task.id))
-							},
-							onOptionClicked = {
-								onEvent(
-									CategoryDetailUiEvent.TaskOptionClicked(
-										true, task.id
-									)
-								)
-							},
-							onClick = {
-								onEvent(CategoryDetailUiEvent.TaskClicked(task.id))
+							onEvent = {
+//								onCompletionToggle = {
+//									onEvent(CategoryDetailUiEvent.TaskCompletionToggled(task.id))
+//								},
+//								onStarToggle = {
+//									onEvent(CategoryDetailUiEvent.TaskStarToggled(task.id))
+//								},
+//								onOptionClicked = {
+//									onEvent(
+//										CategoryDetailUiEvent.TaskOptionClicked(
+//											true, task.id
+//										)
+//									)
+//								},
+//								onClick = {
+//									onEvent(CategoryDetailUiEvent.TaskClicked(task.id))
+//								},
 							},
 							modifier = Modifier
 								.padding(horizontal = 16.dp, vertical = 4.dp)
