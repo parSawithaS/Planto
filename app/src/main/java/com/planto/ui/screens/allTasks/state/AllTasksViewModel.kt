@@ -23,6 +23,9 @@ import com.planto.ui.model.task.TaskDateFilter.Past
 import com.planto.ui.model.task.TaskDateFilter.Today
 import com.planto.ui.model.task.TaskDateFilter.Upcoming
 import com.planto.ui.model.task.TaskSectionType
+import com.planto.ui.model.task.TaskSectionType.All
+import com.planto.ui.model.task.TaskSectionType.Completed
+import com.planto.ui.model.task.TaskSectionType.Doing
 import com.planto.ui.model.task.TaskSectionUiModel
 import com.planto.ui.navigation.NavDest.Task
 import com.planto.ui.screens.UiEffect
@@ -75,17 +78,15 @@ class AllTasksViewModel(
 		debugLog("config : \n$baseConfig")
 
 		val activeTaskCount = enumerateTasks.countTasks(
-			nonArchivedTasks,
-			baseConfig.copy(
-				completedStatus = false,
+			nonArchivedTasks, baseConfig.copy(
+				selectedStatus = Doing,
 				selectedCategoryId = CategoryUiModel.ALL_ID,
 				dateFilter = AllDates
 			)
 		)
 		val completedTaskCount = enumerateTasks.countTasks(
-			nonArchivedTasks,
-			baseConfig.copy(
-				completedStatus = true,
+			nonArchivedTasks, baseConfig.copy(
+				selectedStatus = Completed,
 				selectedCategoryId = CategoryUiModel.ALL_ID,
 				dateFilter = AllDates
 			)
@@ -94,9 +95,11 @@ class AllTasksViewModel(
 		val filteredTasks = filterAndSortTasks(nonArchivedTasks, baseConfig, state.sortOption)
 
 		val groupedActiveSections = if (effectiveDateFilter == AllDates) {
-			val dateFilters =
-				if (filters.completedStatus) listOf(Today, Past, NoDate)
-				else listOf(Overdue, Today, Upcoming, NoDate)
+			val dateFilters = when (filters.selectedStatus) {
+				Completed -> listOf(Today, Past, NoDate)
+				Doing -> listOf(Overdue, Today, Upcoming, NoDate)
+				else -> listOf(Overdue, Today, Upcoming, Past, NoDate)
+			}
 
 			dateFilters.map { df ->
 				val sectionType = when (df) {
@@ -105,7 +108,11 @@ class AllTasksViewModel(
 					Upcoming -> TaskSectionType.Upcoming
 					Past -> TaskSectionType.Past
 					NoDate -> TaskSectionType.NoDate
-					else -> if (filters.completedStatus) TaskSectionType.Completed else TaskSectionType.Doing
+					else -> when (filters.selectedStatus) {
+						Doing -> Doing
+						Completed -> Completed
+						else -> All
+					}
 				}
 				val sectionTasks = filterAndSortTasks(
 					tasks = nonArchivedTasks,
@@ -114,9 +121,7 @@ class AllTasksViewModel(
 				)
 
 				TaskSectionUiModel(
-					tasks = sectionTasks,
-					type = sectionType,
-					isExpanded = expandedMap[df] ?: true
+					tasks = sectionTasks, type = sectionType, isExpanded = expandedMap[df] ?: true
 				)
 
 			}
@@ -146,12 +151,18 @@ class AllTasksViewModel(
 		isInitialFilterApplied = true
 		val dateFilter = filter.dateFilter
 		val adjustedFilter =
-			if (filter.completedStatus && (dateFilter == Overdue || dateFilter == Upcoming)) {
-				filter.copy(dateFilter = AllDates)
-			} else if (!filter.completedStatus && dateFilter == Past) {
-				filter.copy(dateFilter = AllDates)
-			} else {
-				filter
+			when (filter.selectedStatus) {
+				Completed if (dateFilter == Overdue || dateFilter == Upcoming) -> {
+					filter.copy(dateFilter = AllDates)
+				}
+
+				Doing if dateFilter == Past -> {
+					filter.copy(dateFilter = AllDates)
+				}
+
+				else -> {
+					filter
+				}
 			}
 		_uiState.update {
 			it.copy(
@@ -166,14 +177,14 @@ class AllTasksViewModel(
 				is AllTasksUiEvent.StatusSelected -> _uiState.update { currentState ->
 					val newStatus = event.status
 					val currentFilter = currentState.filters.dateFilter
-					val newDateFilter = when {
-						newStatus && (currentFilter == Overdue || currentFilter == Upcoming) -> AllDates
-						!newStatus && currentFilter == Past -> AllDates
+					val newDateFilter = when (newStatus) {
+						Completed if (currentFilter == Overdue || currentFilter == Upcoming) -> AllDates
+						Doing if currentFilter == Past -> AllDates
 						else -> currentFilter
 					}
 					currentState.copy(
 						filters = currentState.filters.copy(
-							completedStatus = newStatus, dateFilter = newDateFilter
+							selectedStatus = newStatus, dateFilter = newDateFilter
 						)
 					)
 				}
@@ -275,7 +286,7 @@ class AllTasksViewModel(
 					_uiState.update {
 						it.copy(
 							filters = it.filters.copy(
-								completedStatus = false,
+								selectedStatus = All,
 								selectedCategoryId = targetCategoryId,
 								dateFilter = targetDateFilter
 							)

@@ -69,7 +69,7 @@ fun EmptyTaskState(
 			Spacer(modifier = Modifier.height(16.dp))
 
 			Text(
-				text = title ?: stringResource(R.string.no_tasks_title_without_filters),
+				text = title ?: stringResource(R.string.no_tasks_title),
 				style = MaterialTheme.typography.titleMedium,
 				fontWeight = FontWeight.SemiBold,
 				color = MaterialTheme.colorScheme.onSurface,

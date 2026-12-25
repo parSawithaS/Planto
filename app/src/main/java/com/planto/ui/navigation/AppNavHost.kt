@@ -29,15 +29,13 @@ import com.planto.ui.animation.navigationPopExitTransition
 import com.planto.ui.components.scaffoldItems.AddFab
 import com.planto.ui.components.scaffoldItems.AppBottomBar
 import com.planto.ui.components.scaffoldItems.appSnackbarHost
+import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.screens.UiEffect
 import com.planto.ui.screens.allTasks.AllTasksRoute
 import com.planto.ui.screens.archivedTasks.ArchivedTasksRoute
 import com.planto.ui.screens.calendarScreen.CalendarRoute
-import com.planto.ui.screens.categoryScreen.categoryDetailScreen.CategoryDetailRoute
 import com.planto.ui.screens.categoryScreen.CategoryRoute
-import com.planto.ui.screens.homeScreen.HomeRoute
 import com.planto.ui.screens.categoryScreen.categoryDetailScreen.CategoryDetailRoute
-import com.planto.ui.screens.categoryScreen.CategoryRoute
 import com.planto.ui.screens.homeScreen.HomeRoute
 import com.planto.ui.screens.settingsScreen.SettingsScreen
 import com.planto.ui.screens.taskScreen.TaskDetailRoute
@@ -117,7 +115,8 @@ fun AppNavHost() {
 			}
 
 			composable(
-				NavDest.AllTasks(FilterTasksConfig(completedStatus = false)).toStringRoute()
+				NavDest.AllTasks(FilterTasksConfig(selectedStatus = TaskSectionType.All))
+					.toStringRoute()
 			) { backStackEntry ->
 				val filter =
 					navController.previousBackStackEntry?.savedStateHandle?.get<FilterTasksConfig>(
@@ -125,7 +124,7 @@ fun AppNavHost() {
 					)
 						?: backStackEntry.savedStateHandle.get<FilterTasksConfig>(
 							"allTasksFilter"
-						) ?: FilterTasksConfig(completedStatus = false)
+						) ?: FilterTasksConfig(selectedStatus = TaskSectionType.All)
 
 				AllTasksRoute(
 					filter = filter,
@@ -189,8 +188,10 @@ fun AppNavHost() {
 					navArgument("categoryId") {
 						type = NavType.IntType
 						defaultValue = -1
-					})) { backStackEntry ->
-				val categoryIdArg = backStackEntry.arguments?.getInt("categoryId")?.takeIf { it != -1 }
+					})
+			) { backStackEntry ->
+				val categoryIdArg =
+					backStackEntry.arguments?.getInt("categoryId")?.takeIf { it != -1 }
 				CategoryDetailRoute(
 					categoryId = categoryIdArg,
 					onNavigate = { navController.navigate(it) },

@@ -13,6 +13,7 @@ import com.planto.domain.usecase.ToggleTaskCompletionUseCase
 import com.planto.domain.usecase.ToggleTaskStarUseCase
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.SnackbarType
+import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.model.task.TaskSectionType.Completed
 import com.planto.ui.model.task.TaskSectionType.Doing
 import com.planto.ui.navigation.NavDest.Task
@@ -75,14 +76,14 @@ class CalendarViewModel(
 
 		val activeFiltered = filterAndSortTasks(
 			tasks,
-			false,
+			selectedStatus = TaskSectionType.Doing,
 			state.selectedCategoryId,
 			state.selectedDate,
 			sortOption = doingSort
 		)
 		val activeCompletedFiltered = filterAndSortTasks(
 			tasks,
-			true,
+			selectedStatus = TaskSectionType.Completed,
 			state.selectedCategoryId,
 			state.selectedDate,
 			sortOption = completedSort

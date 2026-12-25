@@ -1,6 +1,7 @@
 package com.planto.ui.navigation
 
 import com.planto.domain.config.FilterTasksConfig
+import com.planto.ui.model.task.TaskSectionType
 
 sealed class NavDest {
 	data object Home : NavDest()
@@ -35,7 +36,7 @@ sealed class NavDest {
 		fun fromStringRoute(route: String?): NavDest = when {
 			route.isNullOrEmpty() -> Home
 			route.contains("homeScreen") -> Home
-			route.contains("allTasksScreen") -> AllTasks(FilterTasksConfig(completedStatus = false))
+			route.contains("allTasksScreen") -> AllTasks(FilterTasksConfig(selectedStatus = TaskSectionType.All))
 
 			route.contains("taskScreen") -> {
 				val parts = route.split("/")
@@ -49,6 +50,7 @@ sealed class NavDest {
 				val categoryId = parts.getOrNull(1)?.toIntOrNull()
 				CategoryDetail(categoryId)
 			}
+
 			route.contains("categoryScreen") -> Category
 			route.contains("settingsScreen") -> Settings
 			route.contains("archivedTasksScreen") -> ArchivedTasks

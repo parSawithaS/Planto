@@ -16,6 +16,7 @@ import com.planto.domain.usecase.ToggleTaskStarUseCase
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.SnackbarType
 import com.planto.ui.model.task.TaskDateFilter
+import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.model.task.TaskSectionType.RecentlyCompleted
 import com.planto.ui.model.task.TaskSectionType.Today
 import com.planto.ui.model.task.TaskSectionType.Upcoming
@@ -57,7 +58,7 @@ class HomeViewModel(
 		val nonArchivedTasks = tasks.filter { !it.isArchived }
 		val searchText = if (state.searchVisibilityState) state.searchText else ""
 		val baseFilterConfig = FilterTasksConfig(
-			completedStatus = false,
+			selectedStatus = TaskSectionType.All,
 			searchText = searchText,
 			selectedCategoryId = state.selectedCategoryId,
 			dateFilter = state.selectedDateFilter,
@@ -75,7 +76,7 @@ class HomeViewModel(
 		val recentlyCompleted = filterAndSortTasks(
 			nonArchivedTasks,
 			baseFilterConfig.copy(
-				completedStatus = true,
+				selectedStatus = TaskSectionType.Completed,
 				dateFilter = TaskDateFilter.RecentlyCompleted
 			)
 		)
@@ -91,27 +92,45 @@ class HomeViewModel(
 		// The numbers shown in task summary grid are only for active tasks (except "RecentlyCompleted")
 		val allCount = enumerateTasks.countTasks(
 			nonArchivedTasks,
-			FilterTasksConfig(completedStatus = false, dateFilter = TaskDateFilter.AllDates)
+			FilterTasksConfig(
+				selectedStatus = TaskSectionType.All,
+				dateFilter = TaskDateFilter.AllDates
+			)
 		)
 		val noDateCount = enumerateTasks.countTasks(
 			nonArchivedTasks,
-			FilterTasksConfig(completedStatus = false, dateFilter = TaskDateFilter.NoDate)
+			FilterTasksConfig(
+				selectedStatus = TaskSectionType.All,
+				dateFilter = TaskDateFilter.NoDate
+			)
 		)
 		val todayCount = enumerateTasks.countTasks(
 			nonArchivedTasks,
-			FilterTasksConfig(completedStatus = false, dateFilter = TaskDateFilter.Today)
+			FilterTasksConfig(
+				selectedStatus = TaskSectionType.All,
+				dateFilter = TaskDateFilter.Today
+			)
 		)
 		val upcomingCount = enumerateTasks.countTasks(
 			nonArchivedTasks,
-			FilterTasksConfig(completedStatus = false, dateFilter = TaskDateFilter.Upcoming)
+			FilterTasksConfig(
+				selectedStatus = TaskSectionType.Doing,
+				dateFilter = TaskDateFilter.Upcoming
+			)
 		)
 		val overdueCount = enumerateTasks.countTasks(
 			nonArchivedTasks,
-			FilterTasksConfig(completedStatus = false, dateFilter = TaskDateFilter.Overdue)
+			FilterTasksConfig(
+				selectedStatus = TaskSectionType.Doing,
+				dateFilter = TaskDateFilter.Overdue
+			)
 		)
 		val completedCount = enumerateTasks.countTasks(
 			nonArchivedTasks,
-			FilterTasksConfig(completedStatus = true, dateFilter = TaskDateFilter.RecentlyCompleted)
+			FilterTasksConfig(
+				selectedStatus = TaskSectionType.Completed,
+				dateFilter = TaskDateFilter.RecentlyCompleted
+			)
 		)
 
 		val activeVisibleCount = enumerateTasks.countTasks(nonArchivedTasks, baseFilterConfig)

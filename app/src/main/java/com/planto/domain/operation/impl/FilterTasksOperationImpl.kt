@@ -12,6 +12,7 @@ import com.planto.ui.model.task.TaskDateFilter.Past
 import com.planto.ui.model.task.TaskDateFilter.RecentlyCompleted
 import com.planto.ui.model.task.TaskDateFilter.Today
 import com.planto.ui.model.task.TaskDateFilter.Upcoming
+import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.utils.simpleDate.PlantoDate
 import com.planto.utils.simpleDate.isDateNone
@@ -20,7 +21,9 @@ class FilterTasksOperationImpl : FilterTasksOperation {
 
 	override fun matches(task: TaskUiModel, config: FilterTasksConfig): Boolean {
 		if (task.isArchived != config.isArchivedView) return false
-		if (task.isCompleted != config.completedStatus) return false
+		if (config.selectedStatus != TaskSectionType.All &&
+			task.isCompleted != (config.selectedStatus == TaskSectionType.Completed)
+		) return false
 
 		val matchAllCategories =
 			config.selectedCategoryId == CategoryUiModel.ALL_ID || config.selectedCategoryId == null

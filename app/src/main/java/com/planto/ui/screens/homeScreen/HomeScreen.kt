@@ -55,34 +55,34 @@ fun HomeScreen(
 	val onSeeAllClicked = {
 		onEvent(
 			HomeUiEvent.NavigateToAllTasks(
-				FilterTasksConfig(completedStatus = false, dateFilter = AllDates)
+				FilterTasksConfig(selectedStatus = TaskSectionType.All, dateFilter = AllDates)
 			)
 		)
 	}
 	val onSeeAllSectionClicked = { section: TaskSectionUiModel ->
 		val filter = when (section.type) {
 			TaskSectionType.Completed, TaskSectionType.RecentlyCompleted -> FilterTasksConfig(
-				completedStatus = true, dateFilter = AllDates
+				selectedStatus = TaskSectionType.Completed, dateFilter = AllDates
 			)
 
 			TaskSectionType.Today -> FilterTasksConfig(
-				completedStatus = false, dateFilter = Today
+				selectedStatus = TaskSectionType.Doing, dateFilter = Today
 			)
 
 			TaskSectionType.Upcoming -> FilterTasksConfig(
-				completedStatus = false, dateFilter = Upcoming
+				selectedStatus = TaskSectionType.Doing, dateFilter = Upcoming
 			)
 
 			TaskSectionType.Overdue -> FilterTasksConfig(
-				completedStatus = false, dateFilter = Overdue
+				selectedStatus = TaskSectionType.Doing, dateFilter = Overdue
 			)
 
 			TaskSectionType.NoDate -> FilterTasksConfig(
-				completedStatus = false, dateFilter = NoDate
+				selectedStatus = TaskSectionType.Doing, dateFilter = NoDate
 			)
 
 			else -> FilterTasksConfig(
-				completedStatus = false, dateFilter = AllDates
+				selectedStatus = TaskSectionType.Doing, dateFilter = AllDates
 			)
 		}.copy(selectedCategoryId = state.selectedCategoryId)
 		onEvent(
@@ -130,7 +130,10 @@ fun HomeScreen(
 				allCount, todayCount, upcomingCount, noDateCount, onCardClick = { dateFilter ->
 					onEvent(
 						HomeUiEvent.NavigateToAllTasks(
-							FilterTasksConfig(completedStatus = false, dateFilter = dateFilter)
+							FilterTasksConfig(
+								selectedStatus = TaskSectionType.All,
+								dateFilter = dateFilter
+							)
 						)
 					)
 				}, modifier = Modifier.padding(horizontal = ScreenHorizontalPadding)
@@ -150,7 +153,10 @@ fun HomeScreen(
 					onReviewClick = {
 						onEvent(
 							HomeUiEvent.NavigateToAllTasks(
-								FilterTasksConfig(completedStatus = false, dateFilter = Overdue)
+								FilterTasksConfig(
+									selectedStatus = TaskSectionType.Doing,
+									dateFilter = Overdue
+								)
 							)
 						)
 					},
@@ -196,7 +202,7 @@ fun HomeScreen(
 		item("date_filter") {
 			Spacer(Modifier.height(10.dp))
 			TaskDateFilterSelector(
-				false,
+				TaskSectionType.All,
 				state.selectedDateFilter,
 				HomeTaskFilters,
 				{ onEvent(HomeUiEvent.DateFilterSelected(it)) },
@@ -242,7 +248,7 @@ fun HomeScreen(
 				item { Spacer(Modifier.height(TaskSectionsSpacing)) }
 
 				item(key = "no_tasks") {
-					val title = stringResource(R.string.no_tasks_title_with_filters)
+					val title = stringResource(R.string.no_tasks_title)
 					val subtitle = stringResource(R.string.no_tasks_subtitle_with_filters_add_false)
 
 					EmptyTaskState(

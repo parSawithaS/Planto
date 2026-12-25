@@ -53,15 +53,21 @@ class ArchivedTasksViewModel(
 	) { tasks, categories, state, expandedMap ->
 		val archivedTasks = tasks.filter { it.isArchived }
 		val baseConfig = FilterTasksConfig(
-			completedStatus = false,
+			selectedStatus = TaskSectionType.All,
 			selectedCategoryId = state.selectedCategoryId,
 			searchText = state.searchText,
 			isArchivedView = true
 		)
 
-		val doingTasks = filterAndSortTasks(archivedTasks, baseConfig.copy(completedStatus = false))
+		val doingTasks = filterAndSortTasks(
+			archivedTasks,
+			baseConfig.copy(selectedStatus = TaskSectionType.Doing)
+		)
 		val completedTasks =
-			filterAndSortTasks(archivedTasks, baseConfig.copy(completedStatus = true))
+			filterAndSortTasks(
+				archivedTasks,
+				baseConfig.copy(selectedStatus = TaskSectionType.Completed)
+			)
 
 		val sections = listOfNotNull(
 			doingTasks.takeIf { it.isNotEmpty() }?.let {

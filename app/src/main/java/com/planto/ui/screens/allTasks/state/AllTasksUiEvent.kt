@@ -3,11 +3,12 @@ package com.planto.ui.screens.allTasks.state
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.SortOption
 import com.planto.ui.model.task.TaskDateFilter
+import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.navigation.NavDest
 
 sealed interface AllTasksUiEvent {
-	data class StatusSelected(val status: Boolean) : AllTasksUiEvent
+	data class StatusSelected(val status: TaskSectionType) : AllTasksUiEvent
 	data class DateFilterSelected(val dateFilter: TaskDateFilter) : AllTasksUiEvent
 	data class CategorySelected(val categoryId: Int?) : AllTasksUiEvent
 	data class SortOptionSelected(val sortOption: SortOption) : AllTasksUiEvent

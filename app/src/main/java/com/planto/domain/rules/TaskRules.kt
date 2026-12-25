@@ -85,11 +85,11 @@ object TaskRules {
 			when (val completed = task.completedDate) {
 				is PlantoDate.DateRange -> true
 				is PlantoDate.NormalDate -> completed.stripTimeDetails().isBefore(today)
-				null -> task.dueDate?.isBefore(today) ?: false
+				null -> true
 			}
 		} else {
 			warningLog("WARNING : Active & Past task is an invalid combination")
-			isOverdue(task)
+			false //task.dueDate.takeIf { isNotNull() }?.isBefore(now) ?: false
 		}
 	}
 

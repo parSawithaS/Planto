@@ -67,6 +67,9 @@ import com.planto.ui.model.task.TaskDateFilter.Past
 import com.planto.ui.model.task.TaskDateFilter.Today
 import com.planto.ui.model.task.TaskDateFilter.Upcoming
 import com.planto.ui.model.task.TaskSectionType
+import com.planto.ui.model.task.TaskSectionType.All
+import com.planto.ui.model.task.TaskSectionType.Completed
+import com.planto.ui.model.task.TaskSectionType.Doing
 import com.planto.ui.model.task.TaskSectionUiModel
 import com.planto.ui.screens.allTasks.filter.CategoryFilterRow
 import com.planto.ui.screens.allTasks.filter.TaskDateFilterSelector
@@ -151,7 +154,7 @@ fun AllTasksScreen(
 			// 9.2 A. Status Segmented Control
 			item(key = "status_selector") {
 				TaskStatusSelector(
-					completedStatus = state.filters.completedStatus,
+					selectedStatus = state.filters.selectedStatus,
 					onStatusSelected = { onEvent(AllTasksUiEvent.StatusSelected(it)) },
 					activeCount = state.activeTaskCount,
 					completedCount = state.completedTaskCount,
@@ -164,7 +167,7 @@ fun AllTasksScreen(
 			// 9.2 B. Due Date FilterChips
 			item(key = "date_filters") {
 				TaskDateFilterSelector(
-					completedStatus = state.filters.completedStatus,
+					selectedStatus = state.filters.selectedStatus,
 					selectedFilter = state.filters.dateFilter,
 					onFilterSelected = { onEvent(AllTasksUiEvent.DateFilterSelected(it)) },
 					modifier = Modifier.padding(start = ScreenHorizontalPadding)
@@ -257,7 +260,7 @@ fun AllTasksScreen(
 					item(key = "all_grouped_empty") {
 						if (isAnyFilterSet) {
 							EmptyTaskState(
-								title = stringResource(R.string.no_tasks_title_with_filters),
+								title = stringResource(R.string.no_tasks_title),
 								subtitle = stringResource(R.string.no_tasks_subtitle_with_filters_add_false),
 								onClearFiltersClick = { onEvent(AllTasksUiEvent.ClearFiltersClicked) },
 								onAddTaskClick = null,
@@ -265,7 +268,7 @@ fun AllTasksScreen(
 									.padding(horizontal = ScreenHorizontalPadding)
 									.animateItem()
 							)
-						} else if (state.filters.completedStatus) {
+						} else if (state.filters.selectedStatus == TaskSectionType.Completed) {
 							EmptyTaskState(
 								title = stringResource(R.string.no_completed_tasks_title),
 								subtitle = stringResource(R.string.no_completed_tasks_subtitle),
@@ -275,9 +278,19 @@ fun AllTasksScreen(
 									.padding(horizontal = ScreenHorizontalPadding)
 									.animateItem()
 							)
-						} else {
+						} else if (state.filters.selectedStatus == TaskSectionType.Doing)
 							EmptyTaskState(
-								title = stringResource(R.string.no_tasks_title_without_filters),
+								title = stringResource(R.string.no_active_tasks),
+								subtitle = stringResource(R.string.no_tasks_subtitle_without_filters_add_true),
+								onAddTaskClick = { onEvent(AllTasksUiEvent.AddTaskClicked(true)) },
+								onClearFiltersClick = null,
+								modifier = Modifier
+									.padding(horizontal = ScreenHorizontalPadding)
+									.animateItem()
+							)
+						else {
+							EmptyTaskState(
+								title = stringResource(R.string.no_tasks_title),
 								subtitle = stringResource(R.string.no_tasks_subtitle_without_filters_add_true),
 								onAddTaskClick = { onEvent(AllTasksUiEvent.AddTaskClicked(true)) },
 								onClearFiltersClick = null,
@@ -294,7 +307,7 @@ fun AllTasksScreen(
 					item(key = "filtered_empty") {
 						if (isAnyFilterSet) {
 							EmptyTaskState(
-								title = stringResource(R.string.no_tasks_title_with_filters),
+								title = stringResource(R.string.no_tasks_title),
 								subtitle = stringResource(R.string.no_tasks_subtitle_with_filters_add_false),
 								onClearFiltersClick = { onEvent(AllTasksUiEvent.ClearFiltersClicked) },
 								onAddTaskClick = null,
@@ -302,7 +315,7 @@ fun AllTasksScreen(
 									.padding(horizontal = ScreenHorizontalPadding)
 									.animateItem()
 							)
-						} else if (state.filters.completedStatus) {
+						} else if (state.filters.selectedStatus == TaskSectionType.Completed) {
 							EmptyTaskState(
 								title = stringResource(R.string.no_completed_tasks_title),
 								subtitle = stringResource(R.string.no_completed_tasks_subtitle),
@@ -314,7 +327,7 @@ fun AllTasksScreen(
 							)
 						} else {
 							EmptyTaskState(
-								title = stringResource(R.string.no_tasks_title_without_filters),
+								title = stringResource(R.string.no_tasks_title),
 								subtitle = stringResource(R.string.no_tasks_subtitle_without_filters_add_true),
 								onAddTaskClick = { onEvent(AllTasksUiEvent.AddTaskClicked(true)) },
 								onClearFiltersClick = null,
@@ -333,12 +346,17 @@ fun AllTasksScreen(
 							Upcoming -> TaskSectionType.Upcoming
 							Past -> TaskSectionType.Past
 							NoDate -> TaskSectionType.NoDate
-							else -> if (state.filters.completedStatus) TaskSectionType.Completed else TaskSectionType.Doing
+							else -> when (state.filters.selectedStatus) {
+								Doing -> Doing
+								Completed -> Completed
+								else -> All
+							}
 						}
 						val sectionTitle = if (dateFilter != TaskDateFilter.AllDates) {
 							stringResource(dateFilter.getLabelRes())
-						} else if (state.filters.completedStatus) stringResource(R.string.active)
-						else stringResource(R.string.completed)
+						} else if (state.filters.selectedStatus == Doing) stringResource(R.string.active)
+						else if (state.filters.selectedStatus == Completed) stringResource(R.string.completed)
+						else stringResource(R.string.all)
 
 						val filteredSection = TaskSectionUiModel(
 							tasks = state.filteredTasks, type = sectionType, title = sectionTitle
@@ -535,7 +553,7 @@ fun GroupSectionHeader(
 	}
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun AllTasksScreenPreview() {
 	PlantoTheme {

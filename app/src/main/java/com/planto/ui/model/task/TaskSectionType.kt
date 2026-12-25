@@ -1,11 +1,11 @@
 package com.planto.ui.model.task
 
 enum class TaskSectionType {
-	Doing, Completed, Upcoming, RecentlyCompleted, Overdue, Today, Past, NoDate;
+	All, Doing, Completed, Upcoming, RecentlyCompleted, Overdue, Today, Past, NoDate;
 
 	fun defaultSortOption(): SortOption = when (this) {
 		RecentlyCompleted, Completed -> SortOption.CreateDateNewest
-		Upcoming, Doing, Overdue, Today, Past -> SortOption.UrgencyASC
+		All, Upcoming, Doing, Overdue, Today, Past -> SortOption.UrgencyASC
 		NoDate -> SortOption.CreateDateNewest
 	}
 
@@ -21,4 +21,5 @@ enum class TaskSectionType {
 
 	fun isCompletedSection() =
 		this == Completed || this == RecentlyCompleted
+
 }

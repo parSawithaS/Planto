@@ -58,39 +58,64 @@ import com.planto.ui.model.task.TaskDateFilter.RecentlyCompleted
 import com.planto.ui.model.task.TaskDateFilter.Today
 import com.planto.ui.model.task.TaskDateFilter.Upcoming
 import com.planto.ui.model.task.TaskSectionType
+import com.planto.ui.model.task.TaskSectionType.*
 import com.planto.ui.theme.PlantoTheme
 import com.planto.utils.isNotNull
 
 @Composable
 fun TaskDateFilterSelector(
-	completedStatus: Boolean,
+	selectedStatus: TaskSectionType,
 	selectedFilter: TaskDateFilter,
 	defaultFilters: List<TaskDateFilter>? = null,
 	onFilterSelected: (TaskDateFilter) -> Unit,
 	modifier: Modifier = Modifier,
 	contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
-	val filters = defaultFilters.takeIf { it.isNotNull() } ?: if (completedStatus) {
-		listOf(
+	val filters = defaultFilters.takeIf { it.isNotNull() } ?: when (selectedStatus) {
+		All -> listOf(
 			AllDates,
 			Today,
+			Overdue,
+			Upcoming,
 			Past,
 			NoDate
 		)
-	} else {
-		listOf(
+		Doing -> listOf(
 			AllDates,
 			Today,
 			Overdue,
 			Upcoming,
 			NoDate
 		)
+		Completed -> listOf(
+			AllDates,
+			Today,
+			Past,
+			NoDate
+		)
+		else -> listOf()
 	}
+//	{
+//
+//
+//
+//
+//
+//
+//	} else {
+//
+//
+//
+//
+//
+//
+//
+//	}
 
 	val listState = rememberLazyListState()
 
 	val scrollOffset = scrollOffset()
-	LaunchedEffect(selectedFilter, completedStatus, filters) {
+	LaunchedEffect(selectedFilter, selectedStatus, filters) {
 		val index = filters.indexOfFirst { it == selectedFilter }
 		if (index >= 0) {
 			listState.animateScrollToItem(index, scrollOffset)
@@ -202,7 +227,7 @@ private fun DateFilterTab(
 private fun TaskDateFilterSelectorPreview() {
 	PlantoTheme {
 		TaskDateFilterSelector(
-			completedStatus = false,
+			selectedStatus = All,
 			selectedFilter = Today,
 			onFilterSelected = {}
 		)

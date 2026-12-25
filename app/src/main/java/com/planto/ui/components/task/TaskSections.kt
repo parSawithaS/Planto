@@ -111,13 +111,12 @@ fun ConcretedTaskSection(
 			Icons.Outlined.TaskAlt
 		)
 
-		TaskSectionType.Doing -> Quad(
+		else -> Quad(
 			MaterialTheme.colorScheme.surfaceContainer,
 			BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f)),
 			MaterialTheme.colorScheme.onSurface,
 			Icons.Outlined.Event
 		)
-
 	}
 
 	Surface(
@@ -292,7 +291,7 @@ private fun TaskSectionHeader(
 private fun Preview() {
 	PlantoTheme {
 		ConcretedTaskSection(
-			TaskSectionUiModel(AllTasksSampleData.tasks, TaskSectionType.Doing), {}, 3
+			TaskSectionUiModel(AllTasksSampleData.tasks, TaskSectionType.Upcoming), {}, 3
 		)
 	}
 }
