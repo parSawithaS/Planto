@@ -51,7 +51,7 @@ class FilterSortTasksUseCase(
 	)
 
 	private fun defaultSortFor(dateFilter: TaskDateFilter): SortOption = when (dateFilter) {
-		RecentlyCompleted -> SortOption.CompletedDateNewest
-		else -> SortOption.UrgencyASC
+		RecentlyCompleted, TaskDateFilter.Completed -> SortOption.CompletedDateNewest
+		else -> SortOption.DueDateNewest
 	}
 }

@@ -18,14 +18,14 @@ class SortTasksOperationImpl : SortTasksOperation {
 		when (option) {
 			UrgencyASC -> tasks.sortedBy {
 				if (!it.isCompleted) it.urgency.ordinal
-				else it.completedDate?.startDate?.toMillisecond()?.toInt()
+				else it.completedDate?.endDate?.toMillisecond()?.toInt()
 			}
 
 			UrgencyDESC -> tasks.sortedBy { if (!it.isCompleted) it.urgency.ordinal else Int.MAX_VALUE }
 				.reversed()
 
-			DueDateOldest -> tasks.sortedBy { it.dueDate }.reversed()
-			DueDateNewest -> tasks.sortedBy { it.dueDate }
+			DueDateOldest -> tasks.sortedBy { it.dueDate?.endDate }.reversed()
+			DueDateNewest -> tasks.sortedBy { it.dueDate?.endDate }
 			CreateDateOldest -> tasks.sortedBy { it.createdDate }.reversed()
 			CreateDateNewest -> tasks.sortedBy { it.createdDate }
 			CompletedDateOldest -> tasks.sortedBy { it.completedDate }.reversed()

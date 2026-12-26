@@ -32,7 +32,11 @@ import com.planto.R
 import com.planto.ui.components.scaffoldItems.CustomTopBar
 import com.planto.ui.components.task.ConcretedTaskSection
 import com.planto.ui.components.task.EmptyTaskState
-import com.planto.ui.model.task.TaskSectionType
+import com.planto.ui.components.task.TaskItemEvent
+import com.planto.ui.components.task.TaskSectionEvent
+import com.planto.ui.model.task.TaskDateFilter.Completed
+import com.planto.ui.model.task.TaskDateFilter.Doing
+import com.planto.ui.model.task.TaskSectionUiModel
 import com.planto.ui.screens.allTasks.filter.CategoryFilterRow
 import com.planto.ui.screens.archivedTasks.state.ArchivedTasksUiEvent
 import com.planto.ui.screens.archivedTasks.state.ArchivedTasksUiState
@@ -46,6 +50,40 @@ fun ArchivedTasksScreen(
 ) {
 	val focusManager = LocalFocusManager.current
 	val totalArchivedTasks = state.archivedSections.sumOf { it.tasks.size }
+	val onSectionsEvent: (TaskSectionEvent, TaskSectionUiModel) -> Unit = { event, section ->
+		when (event) {
+			is TaskSectionEvent.TaskEvent -> {
+				when (event.event) {
+					TaskItemEvent.OnClick -> {
+						onEvent(ArchivedTasksUiEvent.TaskClicked(event.taskId))
+					}
+
+					TaskItemEvent.OnCompletionToggle -> onEvent(
+						ArchivedTasksUiEvent.TaskCompletionToggled(event.taskId)
+					)
+
+					TaskItemEvent.OnArchiveToggle -> onEvent(
+						ArchivedTasksUiEvent.TaskUnarchiveClicked(event.taskId)
+					)
+
+					TaskItemEvent.OnDelete -> onEvent(
+						ArchivedTasksUiEvent.TaskDeleteClicked(
+							true, event.taskId
+						)
+					)
+
+					TaskItemEvent.OnStarToggle -> onEvent(
+						ArchivedTasksUiEvent.TaskStarToggled(event.taskId)
+					)
+				}
+			}
+
+			is TaskSectionEvent.OnHeaderOptionClicked -> {}
+			is TaskSectionEvent.OnSeeAllClicked -> {}
+
+			is TaskSectionEvent.OnToggle -> onEvent(ArchivedTasksUiEvent.SectionToggled(section.type))
+		}
+	}
 
 	LazyColumn(
 		modifier = modifier.fillMaxSize(),
@@ -55,8 +93,7 @@ fun ArchivedTasksScreen(
 			CustomTopBar(
 				stringResource(R.string.archived_tasks),
 				homeButton = true,
-				homeAction = { onEvent(ArchivedTasksUiEvent.PopBackStack) }
-			)
+				homeAction = { onEvent(ArchivedTasksUiEvent.PopBackStack) })
 		}
 
 		item {
@@ -108,8 +145,7 @@ fun ArchivedTasksScreen(
 				includeAddCategoryChip = false,
 				selectedCategoryId = state.selectedCategoryId,
 				onCategorySelected = { onEvent(ArchivedTasksUiEvent.CategorySelected(it)) },
-				onAddCategoryClicked = {}
-			)
+				onAddCategoryClicked = {})
 		}
 
 		if (totalArchivedTasks < 1) {
@@ -122,17 +158,18 @@ fun ArchivedTasksScreen(
 				if (section.tasks.isNotEmpty()) {
 					item(key = "archived_section_${section.type}") {
 						val title = when (section.type) {
-							TaskSectionType.Doing -> stringResource(R.string.section_doing)
-							TaskSectionType.Completed -> stringResource(R.string.completed)
+							Doing -> stringResource(R.string.section_doing)
+							Completed -> stringResource(R.string.completed)
 							else -> section.title
 						}
 						ConcretedTaskSection(
 							section = section.copy(title = title),
-							onEvent = {},
-							sectionModifier = Modifier.animateItem(),
-							taskModifier = Modifier.animateItem(),
+							onEvent = { onSectionsEvent(it, section) },
+							selectedCategory = selectedCategory,
 							showFullDateMeta = true,
-							selectedCategory = selectedCategory
+							showSeeAllOption = false,
+							sectionModifier = Modifier.animateItem(),
+							taskModifier = Modifier.animateItem()
 						)
 					}
 					item { Spacer(Modifier.height(8.dp)) }
@@ -147,9 +184,7 @@ fun ArchivedTasksScreen(
 private fun ArchivedTasksScreenPreview() {
 	Scaffold { innerPadding ->
 		ArchivedTasksScreen(
-			state = ArchivedTasksUiState(),
-			onEvent = {},
-			modifier = Modifier.padding(innerPadding)
+			state = ArchivedTasksUiState(), onEvent = {}, modifier = Modifier.padding(innerPadding)
 		)
 	}
 }

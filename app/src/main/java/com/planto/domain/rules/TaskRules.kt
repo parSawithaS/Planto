@@ -5,7 +5,7 @@ import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.model.task.TaskUrgency
 import com.planto.utils.isNotNull
 import com.planto.utils.simpleDate.PlantoDate
-import com.planto.utils.simpleDate.helpers.isBefore
+import com.planto.utils.simpleDate.helpers.isAfter
 import com.planto.utils.simpleDate.helpers.isNow
 import com.planto.utils.simpleDate.helpers.now
 import com.planto.utils.simpleDate.helpers.stripTimeDetails
@@ -83,9 +83,14 @@ object TaskRules {
 		return !date.isDateNone()
 	}
 
-	fun isUpcoming(task: TaskUiModel): Boolean =
-		!task.isCompleted && !task.dueDate.isDateNone() && (task.dueDate!!.stripTimeDetails()
-			.isAfter(now.stripTimeDetails()) || (task.dueDate is PlantoDate.DateRange && !task.dueDate.endDate.isNow()))
+	fun isUpcoming(task: TaskUiModel): Boolean {
+		if (task.isCompleted || task.dueDate.isDateNone()) return false
+
+		if (task.dueDate!!.stripTimeDetails().isAfter(now.stripTimeDetails())) return true
+		if (task.dueDate is PlantoDate.DateRange && task.dueDate.startDate.isAfter(now.stripTimeDetails())) return true
+		if (task.dueDate is PlantoDate.DateRange && task.dueDate.endDate.isAfter(now.stripTimeDetails())) return true
+		return false
+	}
 
 	fun isNoDate(task: TaskUiModel): Boolean =
 		if (task.isCompleted) task.completedDate.isDateNone() && task.dueDate.isDateNone() else task.dueDate.isDateNone()

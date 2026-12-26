@@ -10,9 +10,8 @@ sealed interface ArchivedTasksUiEvent {
 	data class TaskCompletionToggled(val taskId: Int?) : ArchivedTasksUiEvent
 	data class TaskStarToggled(val taskId: Int?) : ArchivedTasksUiEvent
 	data class TaskClicked(val taskId: Int?) : ArchivedTasksUiEvent
-	data class TaskOptionClicked(val visibility: Boolean, val taskId: Int?) : ArchivedTasksUiEvent
-	data class TaskDeleteClicked(val visibility: Boolean) : ArchivedTasksUiEvent
-	data object TaskUnarchiveClicked : ArchivedTasksUiEvent
+	data class TaskDeleteClicked(val visibility: Boolean, val taskId: Int?) : ArchivedTasksUiEvent
+	data class TaskUnarchiveClicked(val taskId: Int?) : ArchivedTasksUiEvent
 	data object DeleteTask : ArchivedTasksUiEvent
 
 	data object PopBackStack : ArchivedTasksUiEvent

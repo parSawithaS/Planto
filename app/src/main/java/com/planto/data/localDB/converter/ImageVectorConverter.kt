@@ -7,11 +7,11 @@ import androidx.room.TypeConverter
 
 class ImageVectorConverter {
 	@TypeConverter
-	fun fromImageVector(vector: ImageVector?): String? =
-		"vector"
+	fun fromImageVector(vector: ImageVector?): String? = vector?.name
 
 	@TypeConverter
-	fun toImageVector(string: String?): ImageVector? = when(string) {
-		else -> Icons.Default.Category
+	fun toImageVector(string: String?): ImageVector? = when (string) {
+		Icons.Default.Category.name -> Icons.Default.Category
+		else -> null
 	}
 }

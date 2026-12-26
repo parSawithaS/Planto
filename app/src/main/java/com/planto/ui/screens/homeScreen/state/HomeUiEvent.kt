@@ -16,10 +16,9 @@ sealed interface HomeUiEvent {
 	data class TaskCompletionToggled(val taskId: Int?) : HomeUiEvent
 	data class TaskStarToggled(val taskId: Int?) : HomeUiEvent
 	data class TaskClicked(val taskId: Int?) : HomeUiEvent
-	data class TaskOptionClicked(val visibility: Boolean, val taskId: Int?) : HomeUiEvent
 	data class AddTaskClicked(val visibility: Boolean) : HomeUiEvent
-	data class TaskDeleteClicked(val visibility: Boolean) : HomeUiEvent
-	data class TaskArchiveClicked(val archived: Boolean) : HomeUiEvent
+	data class TaskDeleteClicked(val id: Int?, val visibility: Boolean) : HomeUiEvent
+	data class TaskArchiveClicked(val id: Int?) : HomeUiEvent
 	data object ClearFiltersClicked : HomeUiEvent
 	data class AddTask(val task: TaskUiModel) : HomeUiEvent
 	data object DeleteTask : HomeUiEvent

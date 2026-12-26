@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -98,6 +99,8 @@ class ArchivedTasksViewModel(
 	private val _uiEffect = MutableSharedFlow<UiEffect>()
 	val uiEffect: SharedFlow<UiEffect> = _uiEffect.asSharedFlow()
 
+	private var _taskIdToDelete: Int? = null
+
 	fun onEvent(event: ArchivedTasksUiEvent) {
 		viewModelScope.launch {
 			when (event) {
@@ -128,42 +131,35 @@ class ArchivedTasksViewModel(
 					event.taskId?.let { _uiEffect.emit(Navigate(Task(it))) }
 				}
 
-				is ArchivedTasksUiEvent.TaskOptionClicked -> _uiState.update {
-					it.copy(
-						taskOptionVisibilityState = event.visibility,
-						selectedTaskId = event.taskId
-					)
-				}
-
 				is ArchivedTasksUiEvent.TaskDeleteClicked -> _uiState.update {
+					_taskIdToDelete = if (event.visibility) event.taskId else null
 					it.copy(taskDeleteVisibilityState = event.visibility)
 				}
 
-				ArchivedTasksUiEvent.TaskUnarchiveClicked -> {
-					val taskId = _uiState.value.selectedTaskId
-					if (taskId != null) {
-						archiveTask(taskId, false)
+				is ArchivedTasksUiEvent.TaskUnarchiveClicked -> {
+					if (event.taskId != null) {
+						archiveTask(event.taskId, false)
 						_uiEffect.emit(
 							ShowSnackbar(
 								snackbarType = SnackbarType.TaskUnarchived,
 								action = {
 									viewModelScope.launch {
-										archiveTask(taskId, true)
+										archiveTask(event.taskId, true)
 									}
 								}
 							)
 						)
 					}
-					dismissTaskOption()
 				}
 
 				ArchivedTasksUiEvent.DeleteTask -> {
-					val taskId = _uiState.value.selectedTaskId
-					if (taskId != null) {
-						deleteTask(taskId)
+
+					if (_taskIdToDelete != null) {
+						deleteTask(_taskIdToDelete!!)
+						_taskIdToDelete = null
 						_uiEffect.emit(ShowSnackbar(SnackbarType.TaskDeleted))
 					}
-					dismissTaskOption()
+					_uiState.update { it.copy(taskDeleteVisibilityState = false) }
 				}
 
 				ArchivedTasksUiEvent.PopBackStack -> _uiEffect.emit(PopBackStack())
@@ -171,11 +167,13 @@ class ArchivedTasksViewModel(
 		}
 	}
 
-	private fun dismissTaskOption() = _uiState.update {
-		it.copy(
-			taskDeleteVisibilityState = false,
-			taskOptionVisibilityState = false,
-			selectedTaskId = null
-		)
+	init {
+		viewModelScope.launch {
+			_uiState.collectLatest {
+				// Make sure _taskIdToDelete clears its value when task delete is not visible
+				if (!it.taskDeleteVisibilityState)
+					if (_taskIdToDelete != null) _taskIdToDelete = null
+			}
+		}
 	}
 }

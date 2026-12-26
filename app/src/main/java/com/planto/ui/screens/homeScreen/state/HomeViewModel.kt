@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -75,6 +76,8 @@ class HomeViewModel(
 	private val _uiEffect = MutableSharedFlow<UiEffect>()
 	val uiEffect: SharedFlow<UiEffect> = _uiEffect.asSharedFlow()
 
+	private var _taskIdToDelete: Int? = null
+
 	fun onEvent(event: HomeUiEvent) {
 		viewModelScope.launch {
 			when (event) {
@@ -103,47 +106,39 @@ class HomeViewModel(
 					event.taskId?.let { _uiEffect.emit(Navigate(Task(it))) }
 				}
 
-				is HomeUiEvent.TaskOptionClicked -> _uiState.update {
-					it.copy(
-						taskOptionVisibilityState = event.visibility, selectedTaskId = event.taskId
-					)
-				}
-
 				is HomeUiEvent.TaskDeleteClicked -> _uiState.update {
+					_taskIdToDelete = if (event.visibility) event.id
+					else null
 					it.copy(taskDeleteVisibilityState = event.visibility)
 				}
 
 				is HomeUiEvent.TaskArchiveClicked -> {
-					val taskId = _uiState.value.selectedTaskId
-					if (taskId != null) {
-						archiveTask(taskId, event.archived)
-						val snackbarType =
-							if (event.archived) SnackbarType.TaskArchived else SnackbarType.TaskUnarchived
-						val reverseArchivedState = !event.archived
+					if (event.id != null) {
+						archiveTask(event.id, true)
 						_uiEffect.emit(
 							ShowSnackbar(
-								snackbarType = snackbarType, action = {
+								snackbarType = SnackbarType.TaskArchived, action = {
 									viewModelScope.launch {
-										archiveTask(taskId, reverseArchivedState)
+										archiveTask(event.id, false)
 									}
 								})
 						)
 					}
-					dismissTaskOption()
 				}
 
 				is HomeUiEvent.AddTask -> {
 					_uiState.update { it.copy(addTaskVisibilityState = false) }
 					saveTask(event.task)
+					_uiEffect.emit(ShowSnackbar(snackbarType = SnackbarType.TaskAdded))
 				}
 
 				HomeUiEvent.DeleteTask -> {
-					val taskId = _uiState.value.selectedTaskId
-					if (taskId != null) {
-						deleteTask(taskId)
+					if (_taskIdToDelete != null) {
+						deleteTask(_taskIdToDelete!!)
+						_taskIdToDelete = null
 						_uiEffect.emit(ShowSnackbar(SnackbarType.TaskDeleted))
 					}
-					dismissTaskOption()
+					_uiState.update { it.copy(taskDeleteVisibilityState = false) }
 				}
 
 				is HomeUiEvent.SearchClicked -> _uiState.update {
@@ -197,15 +192,18 @@ class HomeViewModel(
 		}
 	}
 
-	private fun dismissTaskOption() = _uiState.update {
-		it.copy(
-			taskDeleteVisibilityState = false,
-			taskOptionVisibilityState = false,
-			selectedTaskId = null
-		)
-	}
-
 	private companion object {
 		const val HOME_SECTION_MAX_COUNT = 5
+	}
+
+	init {
+		viewModelScope.launch {
+			_uiState.collectLatest {
+				// Make sure _taskIdToDelete clears its value when task delete is not visible
+				if (!it.taskDeleteVisibilityState)
+					if (_taskIdToDelete != null) _taskIdToDelete = null
+			}
+		}
+
 	}
 }

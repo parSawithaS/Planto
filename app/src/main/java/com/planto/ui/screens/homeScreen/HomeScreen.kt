@@ -27,6 +27,8 @@ import com.planto.ui.components.ScreenHorizontalPadding
 import com.planto.ui.components.TaskSectionsSpacing
 import com.planto.ui.components.task.ConcretedTaskSection
 import com.planto.ui.components.task.EmptyTaskState
+import com.planto.ui.components.task.TaskItemEvent
+import com.planto.ui.components.task.TaskSectionEvent
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskDateFilter
 import com.planto.ui.model.task.TaskDateFilter.AllDates
@@ -56,29 +58,32 @@ fun HomeScreen(
 	val onSeeAllClicked = {
 		onEvent(
 			HomeUiEvent.NavigateToAllTasks(
-				FilterTasksConfig(selectedStatus = TaskStatusFilter.All, dateFilter = AllDates)
+				FilterTasksConfig(
+					selectedStatus = TaskStatusFilter.All,
+					dateFilter = AllDates
+				)
 			)
 		)
 	}
 	val onSeeAllSectionClicked = { section: TaskSectionUiModel ->
 		val filter = when (section.type) {
-			TaskDateFilter.Completed, TaskDateFilter.RecentlyCompleted -> FilterTasksConfig(
+			TaskDateFilter.Completed, RecentlyCompleted -> FilterTasksConfig(
 				selectedStatus = TaskStatusFilter.Completed, dateFilter = AllDates
 			)
 
-			TaskDateFilter.Today -> FilterTasksConfig(
+			Today -> FilterTasksConfig(
 				selectedStatus = TaskStatusFilter.Doing, dateFilter = Today
 			)
 
-			TaskDateFilter.Upcoming -> FilterTasksConfig(
+			Upcoming -> FilterTasksConfig(
 				selectedStatus = TaskStatusFilter.Doing, dateFilter = Upcoming
 			)
 
-			TaskDateFilter.Overdue -> FilterTasksConfig(
+			Overdue -> FilterTasksConfig(
 				selectedStatus = TaskStatusFilter.Doing, dateFilter = Overdue
 			)
 
-			TaskDateFilter.NoDate -> FilterTasksConfig(
+			NoDate -> FilterTasksConfig(
 				selectedStatus = TaskStatusFilter.Doing, dateFilter = NoDate
 			)
 
@@ -90,6 +95,44 @@ fun HomeScreen(
 			HomeUiEvent.NavigateToAllTasks(filter)
 		)
 	}
+	val onSectionsEvent: (TaskSectionEvent, TaskSectionUiModel) -> Unit = { event, section ->
+		when (event) {
+			is TaskSectionEvent.TaskEvent -> {
+				when (event.event) {
+					TaskItemEvent.OnClick -> {
+						onEvent(HomeUiEvent.TaskClicked(event.taskId))
+					}
+
+					TaskItemEvent.OnCompletionToggle -> onEvent(
+						HomeUiEvent.TaskCompletionToggled(event.taskId)
+					)
+
+					TaskItemEvent.OnArchiveToggle -> onEvent(
+						HomeUiEvent.TaskArchiveClicked(
+							event.taskId
+						)
+					)
+
+					TaskItemEvent.OnDelete -> onEvent(
+						HomeUiEvent.TaskDeleteClicked(
+							event.taskId, true
+						)
+					)
+
+					TaskItemEvent.OnStarToggle -> onEvent(
+						HomeUiEvent.TaskStarToggled(event.taskId)
+					)
+				}
+			}
+
+			is TaskSectionEvent.OnHeaderOptionClicked -> {}
+			is TaskSectionEvent.OnSeeAllClicked -> onSeeAllSectionClicked(event.section)
+
+			is TaskSectionEvent.OnToggle -> onEvent(HomeUiEvent.TaskSectionToggled(section))
+		}
+	}
+
+
 
 	LazyColumn(
 		modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(
@@ -267,11 +310,7 @@ fun HomeScreen(
 			item(key = "overdue_group") {
 				ConcretedTaskSection(
 					state.overdueSection.copy(title = stringResource(R.string.overdue)),
-					{ event ->
-						if (event is com.planto.ui.components.task.TaskSectionEvent.OnSeeAllClicked) {
-							onSeeAllSectionClicked(state.overdueSection)
-						}
-					},
+					{ onSectionsEvent(it, state.overdueSection) },
 					state.taskCountsMap[Overdue] ?: 0,
 
 					Modifier
@@ -293,11 +332,7 @@ fun HomeScreen(
 			item(key = "today_group") {
 				ConcretedTaskSection(
 					state.todaySection.copy(title = stringResource(R.string.today)),
-					{ event ->
-						if (event is com.planto.ui.components.task.TaskSectionEvent.OnSeeAllClicked) {
-							onSeeAllSectionClicked(state.todaySection)
-						}
-					},
+					{ onSectionsEvent(it, state.todaySection) },
 					state.taskCountsMap[Today] ?: 0,
 					Modifier
 						.padding(horizontal = ScreenHorizontalPadding)
@@ -318,11 +353,7 @@ fun HomeScreen(
 			item(key = "upcoming_group") {
 				ConcretedTaskSection(
 					state.upcomingSection.copy(title = stringResource(R.string.upcoming_tasks)),
-					{ event ->
-						if (event is com.planto.ui.components.task.TaskSectionEvent.OnSeeAllClicked) {
-							onSeeAllSectionClicked(state.upcomingSection)
-						}
-					},
+					{ onSectionsEvent(it, state.upcomingSection) },
 					state.taskCountsMap[Upcoming] ?: 0,
 					Modifier
 						.padding(horizontal = ScreenHorizontalPadding)
@@ -343,11 +374,7 @@ fun HomeScreen(
 			item(key = "no_date_group") {
 				ConcretedTaskSection(
 					state.noDateSection.copy(title = stringResource(R.string.no_date)),
-					{ event ->
-						if (event is com.planto.ui.components.task.TaskSectionEvent.OnSeeAllClicked) {
-							onSeeAllSectionClicked(state.noDateSection)
-						}
-					},
+					{ onSectionsEvent(it, state.noDateSection) },
 					state.taskCountsMap[NoDate] ?: 0,
 					Modifier
 						.padding(horizontal = ScreenHorizontalPadding)
@@ -368,11 +395,7 @@ fun HomeScreen(
 			item(key = "recently_completed_header") {
 				ConcretedTaskSection(
 					state.recentlyCompletedSection.copy(title = stringResource(R.string.recently_completed)),
-					{ event ->
-						if (event is com.planto.ui.components.task.TaskSectionEvent.OnSeeAllClicked) {
-							onSeeAllSectionClicked(state.recentlyCompletedSection)
-						}
-					},
+					{ onSectionsEvent(it, state.recentlyCompletedSection) },
 					state.taskCountsMap[RecentlyCompleted] ?: 0,
 					Modifier
 						.padding(horizontal = ScreenHorizontalPadding)
@@ -402,7 +425,7 @@ private fun Preview() {
 							TaskUiModel(1, "task 1"),
 							TaskUiModel(2, "task 2"),
 							TaskUiModel(3, "task 3")
-						), TaskDateFilter.Today
+						), Today
 					)
 				), {})
 		}

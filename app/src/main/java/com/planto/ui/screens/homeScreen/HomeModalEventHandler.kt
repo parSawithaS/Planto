@@ -8,9 +8,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.window.Dialog
 import com.planto.ui.bsh.AddTaskBottomSheet
-import com.planto.ui.bsh.TextOptionBottomSheet
 import com.planto.ui.dialog.DeleteDialog
-import com.planto.ui.model.task.TextOptionUiModel
 import com.planto.ui.screens.categoryListScreen.AddCategoryBottomSheet
 import com.planto.ui.screens.homeScreen.state.HomeUiEvent
 import com.planto.ui.screens.homeScreen.state.HomeUiState
@@ -39,24 +37,15 @@ fun HomeModalEventHandler(
 		AddCategoryBottomSheet { onEvent(HomeUiEvent.AddCategory(it)) }
 	}
 
-	if (state.taskOptionVisibilityState) ModalBottomSheet(
-		{ onEvent(HomeUiEvent.TaskOptionClicked(false, null)) },
-		sheetState = rememberModalBottomSheetState(
-			skipPartiallyExpanded = true
+	if (state.taskDeleteVisibilityState) Dialog({
+		onEvent(
+			HomeUiEvent.TaskDeleteClicked(
+				null,
+				false
+			)
 		)
-	) {
-		TextOptionBottomSheet(
-			TextOptionUiModel.getTaskOptionsList()
-		) {
-			when (it.id) {
-				1 -> onEvent(HomeUiEvent.TaskDeleteClicked(true))
-				2 -> onEvent(HomeUiEvent.TaskArchiveClicked(true))
-			}
-		}
-	}
-
-	if (state.taskDeleteVisibilityState) Dialog({ onEvent(HomeUiEvent.TaskDeleteClicked(false)) }) {
-		DeleteDialog({ onEvent(HomeUiEvent.TaskDeleteClicked(false)) }) {
+	}) {
+		DeleteDialog({ onEvent(HomeUiEvent.TaskDeleteClicked(null, false)) }) {
 			onEvent(HomeUiEvent.DeleteTask)
 		}
 	}
