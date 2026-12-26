@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TechStore</title>
+
+    <link rel="stylesheet" href="prototype_style.css">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+
+        <div class="logo">
+            <h1>TechStore</h1>
+        </div>
+
+        <nav class="navigation">
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#products">Products</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+
+        <div class="user-actions">
+            <a href="#login">Login</a>
+            <a href="#register">Register</a>
+        </div>
+
+    </header>
+
+
+    <!-- Main Content -->
+    <main>
+
+        <!-- Hero Section -->
+        <section class="hero" id="home">
+
+            <div class="hero-content">
+                <h2>Discover New Technology</h2>
+
+                <p>
+                    Find the latest electronics
+                    at the best prices.
+                </p>
+
+                <a href="#products" class="button">
+                    Explore Products
+                </a>
+            </div>
+
+        </section>
+
+
+        <!-- Products Section -->
+        <section class="products-section" id="products">
+
+            <h2>Our Products</h2>
+
+            <div class="products">
+
+                <article class="product-card">
+                    <img src="images/laptop.jpg" alt="Laptop">
+
+                    <h3>Gaming Laptop</h3>
+
+                    <p class="price">$1200</p>
+
+                    <a href="#" class="button">
+                        Buy Now
+                    </a>
+                </article>
+
+
+                <article class="product-card">
+                    <img src="images/phone.jpg" alt="Smartphone">
+
+                    <h3>Smartphone</h3>
+
+                    <p class="price">$800</p>
+
+                    <a href="#" class="button">
+                        Buy Now
+                    </a>
+                </article>
+
+
+                <article class="product-card">
+                    <img src="images/headphones.jpg" alt="Headphones">
+
+                    <h3>Headphones</h3>
+
+                    <p class="price">$150</p>
+
+                    <a href="#" class="button">
+                        Buy Now
+                    </a>
+                </article>
+
+
+                <article class="product-card">
+                    <img src="images/watch.jpg" alt="Smartwatch">
+
+                    <h3>Smartwatch</h3>
+
+                    <p class="price">$250</p>
+
+                    <a href="#" class="button">
+                        Buy Now
+                    </a>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- Main Information -->
+        <section class="information" id="about">
+
+            <div class="info-content">
+
+                <h2>Why Choose Us?</h2>
+
+                <p>
+                    We provide high-quality electronic
+                    products with excellent customer service.
+                </p>
+
+                <h3>Our Advantages</h3>
+
+                <ul>
+                    <li>Free Shipping</li>
+                    <li>24/7 Support</li>
+                    <li>Warranty</li>
+                    <li>Affordable Prices</li>
+                </ul>
+
+                <h3>How to Order</h3>
+
+                <ol>
+                    <li>Choose your product.</li>
+                    <li>Add it to your cart.</li>
+                    <li>Enter your information.</li>
+                    <li>Complete your payment.</li>
+                </ol>
+
+            </div>
+
+
+            <!-- Aside -->
+            <aside class="sidebar">
+
+                <h3>Special Offers</h3>
+
+                <p>
+                    Get 20% off your first purchase!
+                </p>
+
+                <a href="#products">View Offers</a>
+
+            </aside>
+
+        </section>
+
+
+        <!-- Comparison Table -->
+        <section class="comparison">
+
+            <h2>Product Comparison</h2>
+
+            <table>
+
+                <caption>
+                    Available Laptop Models
+                </caption>
+
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>RAM</th>
+                        <th>Storage</th>
+                        <th>Price</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>Laptop A</td>
+                        <td>8 GB</td>
+                        <td>256 GB</td>
+                        <td>$800</td>
+                    </tr>
+
+                    <tr>
+                        <td>Laptop B</td>
+                        <td>16 GB</td>
+                        <td>512 GB</td>
+                        <td>$1200</td>
+                    </tr>
+
+                    <tr>
+                        <td>Laptop C</td>
+                        <td>32 GB</td>
+                        <td>1 TB</td>
+                        <td>$1800</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </section>
+
+
+        <!-- Registration Form -->
+        <section class="contact-section" id="contact">
+
+            <h2>Contact Us</h2>
+
+            <form action="#" method="post">
+
+                <fieldset>
+
+                    <legend>Personal Information</legend>
+
+                    <label for="name">Full Name:</label>
+
+                    <input type="text" id="name" name="name" placeholder="Your name" required>
+
+
+                    <label for="email">Email:</label>
+
+                    <input type="email" id="email" name="email" placeholder="Your email" required>
+
+
+                    <label for="password">Password:</label>
+
+                    <input type="password" id="password" name="password" required>
+
+
+                    <label for="phone">Phone:</label>
+
+                    <input type="tel" id="phone" name="phone">
+
+
+                    <label for="age">Age:</label>
+
+                    <input type="number" id="age" name="age">
+
+
+                    <label>Gender:</label>
+
+                    <div class="radio-group">
+
+                        <input type="radio" id="male" name="gender" value="male">
+
+                        <label for="male">Male</label>
+
+                        <input type="radio" id="female" name="gender" value="female">
+
+                        <label for="female">Female</label>
+
+                    </div>
+
+
+                    <label for="category">
+                        Interested Category:
+                    </label>
+
+                    <select id="category" name="category">
+
+                        <option value="laptop">Laptop</option>
+                        <option value="phone">Phone</option>
+                        <option value="accessories">
+                            Accessories
+                        </option>
+
+                    </select>
+
+
+                    <label for="message">Message:</label>
+
+                    <textarea id="message" name="message" rows="5" placeholder="Write your message">
+                    </textarea>
+
+
+                    <div class="checkbox-group">
+
+                        <input type="checkbox" id="terms" name="terms" required>
+
+                        <label for="terms">
+                            I accept the terms and conditions.
+                        </label>
+
+                    </div>
+
+
+                    <input type="submit" value="Submit" class="button">
+
+                    <input type="reset" value="Reset" class="button reset-button">
+
+                </fieldset>
+
+            </form>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+
+        <div>
+            <h3>TechStore</h3>
+
+            <p>
+                Your trusted electronics store.
+            </p>
+        </div>
+
+        <div>
+            <h3>Quick Links</h3>
+
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#products">Products</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+
+        <p>
+            &copy; 2026 TechStore. All rights reserved.
+        </p>
+
+    </footer>
+
+</body>
+
+</html>
