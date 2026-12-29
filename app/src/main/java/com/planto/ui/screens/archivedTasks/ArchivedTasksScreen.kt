@@ -37,7 +37,7 @@ import com.planto.ui.components.task.TaskSectionEvent
 import com.planto.ui.model.task.TaskDateFilter.Completed
 import com.planto.ui.model.task.TaskDateFilter.Doing
 import com.planto.ui.model.task.TaskSectionUiModel
-import com.planto.ui.screens.allTasks.filter.CategoryFilterRow
+import com.planto.ui.components.filter.CategoryFilterRow
 import com.planto.ui.screens.archivedTasks.state.ArchivedTasksUiEvent
 import com.planto.ui.screens.archivedTasks.state.ArchivedTasksUiState
 

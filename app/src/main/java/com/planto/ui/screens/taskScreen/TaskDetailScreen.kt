@@ -96,7 +96,7 @@ fun TaskDetailScreen(
 
 		TaskHeaderCard(
 			task = task,
-			selectedCategory = state.categories.find { it.id == task.categoryId },
+			selectedCategory = state.categories.find { it.id == task.category?.id },
 			undoVersion = state.undoVersion,
 			onToggleComplete = { onEvent(TaskDetailUiEvent.ToggleComplete) },
 			onTitleChange = { onEvent(TaskDetailUiEvent.TitleChanged(it)) },
@@ -115,8 +115,9 @@ fun TaskDetailScreen(
 		)
 
 		TaskScheduleOptionsCard(
+			recurrence = task.recurrence,
 			onAddReminderClick = { onEvent(TaskDetailUiEvent.AddReminderClicked) },
-			onRepeatClick = { onEvent(TaskDetailUiEvent.RepeatClicked) }
+			onRepeatClick = { onEvent(TaskDetailUiEvent.RepeatClicked(true)) }
 		)
 
 		Spacer(modifier = Modifier.height(16.dp))

@@ -17,6 +17,8 @@ import com.planto.ui.screens.allTasks.state.AllTasksUiEvent
 import com.planto.ui.screens.allTasks.state.AllTasksUiState
 import com.planto.ui.screens.categoryListScreen.AddCategoryBottomSheet
 
+import com.planto.ui.dialog.TaskDeleteDialog
+
 @Composable
 fun AllTasksModalEventHandler(
 	state: AllTasksUiState, onEvent: (AllTasksUiEvent) -> Unit
@@ -65,8 +67,12 @@ fun AllTasksModalEventHandler(
 	}
 
 	if (state.taskDeleteVisibilityState) Dialog({ onEvent(AllTasksUiEvent.TaskDeleteClicked(false)) }) {
-		DeleteDialog({ onEvent(AllTasksUiEvent.TaskDeleteClicked(false)) }) {
-			onEvent(AllTasksUiEvent.DeleteTask)
-		}
+		val selectedTask = state.tasks.find { it.id == state.selectedTaskId }
+		val isRepeating = selectedTask?.seriesId != null && !selectedTask.isCompleted
+		TaskDeleteDialog(
+			isRepeating = isRepeating,
+			onCancel = { onEvent(AllTasksUiEvent.TaskDeleteClicked(false)) },
+			onConfirm = { scope -> onEvent(AllTasksUiEvent.ConfirmDeleteWithScope(scope)) }
+		)
 	}
 }

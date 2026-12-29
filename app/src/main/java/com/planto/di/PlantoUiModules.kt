@@ -16,7 +16,7 @@ val PlantoUiModules: () -> Module = {
 		viewModel { HomeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 		viewModel {
 			CalendarViewModel(
-				get(), get(), get(), get(), get(), get(), get(), get(), get()
+				get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()
 			)
 		}
 		viewModel {

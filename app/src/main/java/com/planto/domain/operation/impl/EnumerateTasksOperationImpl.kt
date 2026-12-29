@@ -1,8 +1,8 @@
 package com.planto.domain.operation.impl
 
-import com.planto.domain.config.FilterTasksConfig
 import com.planto.domain.operation.EnumerateTasksOperation
 import com.planto.domain.operation.FilterTasksOperation
+import com.planto.domain.other.FilterTasksConfig
 import com.planto.ui.model.task.TaskUiModel
 
 class EnumerateTasksOperationImpl(

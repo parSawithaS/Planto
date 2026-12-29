@@ -14,10 +14,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -82,7 +84,7 @@ fun CalendarScreen(
 
 		item { Spacer(Modifier.height(SectionSpacing)) }
 
-		if (totalTasks < 1) {
+		if (totalTasks < 1 && state.repetitionPreviews.isEmpty()) {
 			item(key = "no_tasks") {
 				EmptyTaskState(
 					onAddTaskClick = { onEvent(CalendarUiEvent.AddTaskClicked(true)) },
@@ -90,6 +92,19 @@ fun CalendarScreen(
 				)
 			}
 		} else {
+			if (state.repetitionPreviews.isNotEmpty()) {
+				item(key = "repetition_previews") {
+					RepetitionPreviewSection(
+						previews = state.repetitionPreviews,
+						onPreviewClick = { seriesId ->
+							onEvent(CalendarUiEvent.PreviewClicked(seriesId))
+						},
+						modifier = Modifier.animateItem()
+					)
+				}
+				item { Spacer(Modifier.height(12.dp)) }
+			}
+
 			state.sections.forEach { section ->
 				if (section.tasks.isNotEmpty()) {
 					item(key = "section_${section.type}") {
@@ -183,6 +198,86 @@ private fun DayInfoHeader(
 			style = MaterialTheme.typography.bodySmall,
 			color = MaterialTheme.colorScheme.onSurfaceVariant
 		)
+	}
+}
+
+@Composable
+private fun RepetitionPreviewSection(
+	previews: List<TaskUiModel>,
+	onPreviewClick: (Int) -> Unit,
+	modifier: Modifier = Modifier
+) {
+	Card(
+		modifier = modifier.fillMaxWidth(),
+		shape = RoundedCornerShape(16.dp),
+		colors = CardDefaults.cardColors(
+			containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+		)
+	) {
+		Column(
+			modifier = Modifier
+				.fillMaxWidth()
+				.padding(12.dp),
+			verticalArrangement = Arrangement.spacedBy(8.dp)
+		) {
+			Row(
+				verticalAlignment = Alignment.CenterVertically,
+				horizontalArrangement = Arrangement.spacedBy(8.dp)
+			) {
+				Icon(
+					imageVector = Icons.Outlined.Repeat,
+					contentDescription = null,
+					tint = MaterialTheme.colorScheme.primary,
+					modifier = Modifier.size(18.dp)
+				)
+				Text(
+					text = stringResource(R.string.next_occurrences),
+					style = MaterialTheme.typography.titleMedium,
+					fontWeight = FontWeight.SemiBold,
+					color = MaterialTheme.colorScheme.onSurface
+				)
+			}
+
+			previews.forEach { preview ->
+				Surface(
+					onClick = { preview.seriesId?.let { onPreviewClick(it) } },
+					shape = RoundedCornerShape(12.dp),
+					color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
+					modifier = Modifier.fillMaxWidth()
+				) {
+					Row(
+						modifier = Modifier
+							.fillMaxWidth()
+							.padding(12.dp),
+						verticalAlignment = Alignment.CenterVertically,
+						horizontalArrangement = Arrangement.SpaceBetween
+					) {
+						Column(modifier = Modifier.weight(1f)) {
+							Text(
+								text = preview.title,
+								style = MaterialTheme.typography.bodyLarge,
+								color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+								fontWeight = FontWeight.Medium
+							)
+							if (preview.description.isNotEmpty()) {
+								Text(
+									text = preview.description,
+									style = MaterialTheme.typography.bodySmall,
+									color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+									maxLines = 1
+								)
+							}
+						}
+						Icon(
+							imageVector = Icons.Outlined.Repeat,
+							contentDescription = stringResource(R.string.repeat),
+							tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+							modifier = Modifier.size(16.dp)
+						)
+					}
+				}
+			}
+		}
 	}
 }
 

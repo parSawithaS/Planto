@@ -34,5 +34,6 @@ data class HomeUiState(
 	val searchVisibilityState: Boolean = false,
 	val addTaskVisibilityState: Boolean = false,
 	val addCategoryVisibilityState: Boolean = false,
-	val taskDeleteVisibilityState: Boolean = false
+	val taskDeleteVisibilityState: Boolean = false,
+	val selectedTaskIdToDelete: Int? = null
 )

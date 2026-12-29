@@ -2,12 +2,12 @@ package com.planto.ui.screens.categoryScreen.categoryDetailScreen
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.planto.domain.usecase.ArchiveTaskUseCase
-import com.planto.domain.usecase.DeleteTaskUseCase
 import com.planto.domain.usecase.ObserveCategoriesUseCase
-import com.planto.domain.usecase.ObserveTasksUseCase
-import com.planto.domain.usecase.ToggleTaskCompletionUseCase
-import com.planto.domain.usecase.ToggleTaskStarUseCase
+import com.planto.domain.usecase.task.entity.ArchiveTaskUseCase
+import com.planto.domain.usecase.task.entity.DeleteTaskUseCase
+import com.planto.domain.usecase.task.entity.ObserveTasksUseCase
+import com.planto.domain.usecase.task.entity.ToggleTaskCompletionUseCase
+import com.planto.domain.usecase.task.entity.ToggleTaskStarUseCase
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.navigation.NavDest
@@ -88,7 +88,7 @@ class CategoryDetailViewModel(
 
 				if (category != null) {
 					val categoryTasks = tasks.filter {
-						!it.isArchived && it.categoryId == categoryId
+						!it.isArchived && it.category?.id == categoryId
 					}
 
 					CategoryDetailUiState(
@@ -159,6 +159,13 @@ class CategoryDetailViewModel(
 					val taskId = _selectedTaskId.value ?: return@launch
 
 					deleteTask(taskId)
+					dismissTaskOption()
+				}
+
+				is CategoryDetailUiEvent.ConfirmDeleteWithScope -> {
+					val taskId = _selectedTaskId.value ?: return@launch
+
+					deleteTask(taskId, event.scope)
 					dismissTaskOption()
 				}
 

@@ -13,12 +13,20 @@ import com.planto.ui.screens.calendarScreen.state.CalendarUiEvent
 import com.planto.ui.screens.calendarScreen.state.CalendarUiState
 import com.planto.ui.screens.categoryListScreen.AddCategoryBottomSheet
 
+import com.planto.ui.dialog.TaskDeleteDialog
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryModalEventHandler(state: CalendarUiState, onEvent: (CalendarUiEvent) -> Unit) {
-	if (state.taskDeleteVisibilityState) Dialog({ onEvent(CalendarUiEvent.TaskDeleteClicked(false)) }) {
-		DeleteDialog({ onEvent(CalendarUiEvent.TaskDeleteClicked(false)) }) {
-			onEvent(CalendarUiEvent.DeleteTask)
+	if (state.taskDeleteVisibilityState) {
+		val selectedTask = state.tasks.find { it.id == state.selectedTaskId }
+		val isRepeating = selectedTask?.seriesId != null && !selectedTask.isCompleted
+		Dialog({ onEvent(CalendarUiEvent.TaskDeleteClicked(false)) }) {
+			TaskDeleteDialog(
+				isRepeating = isRepeating,
+				onCancel = { onEvent(CalendarUiEvent.TaskDeleteClicked(false)) },
+				onConfirm = { scope -> onEvent(CalendarUiEvent.ConfirmDeleteWithScope(scope)) }
+			)
 		}
 	}
 

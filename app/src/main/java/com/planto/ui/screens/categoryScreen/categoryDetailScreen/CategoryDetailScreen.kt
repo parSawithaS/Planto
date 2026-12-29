@@ -46,11 +46,11 @@ import androidx.compose.ui.unit.dp
 import com.planto.R
 import com.planto.ui.components.scaffoldItems.CustomTopBar
 import com.planto.ui.components.task.TaskItem
+import com.planto.ui.model.CategoryPalette
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskSectionType
-import com.planto.ui.model.task.TaskUiModel
-import com.planto.ui.screens.categoryScreen.CategoryPaletteGenerator
 import com.planto.ui.theme.PlantoTheme
+import com.planto.ui.theme.errorDark
 
 @Composable
 fun CategoryDetailScreen(
@@ -61,7 +61,7 @@ fun CategoryDetailScreen(
 ) {
 	val darkTheme = isSystemInDarkTheme()
 	val categoryIdStr = (state.category?.id ?: state.categoryId ?: 0).toString()
-	val palette = CategoryPaletteGenerator.getPaletteForCategory(categoryIdStr)
+	val palette = state.category?.getColorPalette() ?: CategoryPalette.getPlainPalette()
 
 	val containerColor = palette.container(darkTheme)
 	val accentColor = palette.accent(darkTheme)
@@ -448,13 +448,13 @@ private fun CategoryDetailScreenPreview() {
 				state = CategoryDetailUiState(
 					category = CategoryUiModel(id = 1, name = "Work"),
 					tasks = listOf(
-						TaskUiModel(id = 1, title = "Finish project report", categoryId = 1),
-						TaskUiModel(
-							id = 2,
-							title = "Send email to team",
-							categoryId = 1,
-							isCompleted = true
-						),
+//						TaskUiModel(id = 1, title = "Finish project report", categoryId = 1),
+//						TaskUiModel(
+//							id = 2,
+//							title = "Send email to team",
+//							categoryId = 1,
+//							isCompleted = true
+//						),
 					),
 					isLoading = false,
 				),
@@ -478,13 +478,13 @@ private fun CategoryDetailScreenDarkPreview() {
 				state = CategoryDetailUiState(
 					category = CategoryUiModel(id = 1, name = "Work"),
 					tasks = listOf(
-						TaskUiModel(id = 1, title = "Finish project report", categoryId = 1),
-						TaskUiModel(
-							id = 2,
-							title = "Send email to team",
-							categoryId = 1,
-							isCompleted = true
-						),
+//						TaskUiModel(id = 1, title = "Finish project report", categoryId = 1),
+//						TaskUiModel(
+//							id = 2,
+//							title = "Send email to team",
+//							categoryId = 1,
+//							isCompleted = true
+//						),
 					),
 					isLoading = false,
 				),

@@ -1,5 +1,8 @@
 package com.planto.ui.screens.taskScreen.state
 
+import com.planto.domain.recurrence.Recurrence
+import com.planto.domain.usecase.task.TaskDeleteScope
+import com.planto.domain.usecase.task.TaskEditScope
 import com.planto.ui.model.CategoryUiModel
 import com.planto.utils.simpleDate.PlantoDate
 import com.planto.utils.simpleDate.SimpleDate
@@ -19,6 +22,7 @@ sealed interface TaskDetailUiEvent {
 	data object ToggleArchive : TaskDetailUiEvent
 	data class DeleteClicked(val visible: Boolean) : TaskDetailUiEvent
 	data object ConfirmDelete : TaskDetailUiEvent
+	data class ConfirmDeleteWithScope(val scope: TaskDeleteScope) : TaskDetailUiEvent
 	data class DateClicked(val field: DateFieldType) : TaskDetailUiEvent
 	data class DatePicked(val date: PlantoDate) : TaskDetailUiEvent
 	data class TimePicked(val time: SimpleDate) : TaskDetailUiEvent
@@ -30,5 +34,7 @@ sealed interface TaskDetailUiEvent {
 	data class AddCategory(val category: CategoryUiModel) : TaskDetailUiEvent
 	data object AddSubtaskClicked : TaskDetailUiEvent
 	data object AddReminderClicked : TaskDetailUiEvent
-	data object RepeatClicked : TaskDetailUiEvent
+	data class RepeatClicked(val visible: Boolean) : TaskDetailUiEvent
+	data class RecurrenceChanged(val recurrence: Recurrence?) : TaskDetailUiEvent
+	data class ConfirmEditScope(val scope: TaskEditScope) : TaskDetailUiEvent
 }

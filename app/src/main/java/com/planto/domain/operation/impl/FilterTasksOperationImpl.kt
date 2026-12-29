@@ -1,8 +1,8 @@
 package com.planto.domain.operation.impl
 
-import com.planto.domain.config.FilterTasksConfig
 import com.planto.domain.operation.FilterTasksOperation
-import com.planto.domain.rules.TaskRules
+import com.planto.domain.other.FilterTasksConfig
+import com.planto.domain.other.TaskRules
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskDateFilter
 import com.planto.ui.model.task.TaskDateFilter.AllDates
@@ -29,7 +29,7 @@ class FilterTasksOperationImpl : FilterTasksOperation {
 
 		val matchAllCategories =
 			config.selectedCategoryId == CategoryUiModel.ALL_ID || config.selectedCategoryId == null
-		if (!matchAllCategories && task.categoryId != config.selectedCategoryId) return false
+		if (!matchAllCategories && task.category?.id != config.selectedCategoryId) return false
 
 		if (!TaskRules.searchRule(config.searchText, task)) return false
 
@@ -91,7 +91,7 @@ class FilterTasksOperationImpl : FilterTasksOperation {
 		tasks: List<TaskUiModel>,
 		categoryId: Int?
 	): List<TaskUiModel> = tasks.filter {
-		categoryId == CategoryUiModel.ALL_ID || categoryId == null || it.categoryId == categoryId
+		categoryId == CategoryUiModel.ALL_ID || categoryId == null || it.category?.id == categoryId
 	}
 
 	override fun filterBySearchText(

@@ -1,6 +1,6 @@
 package com.planto.ui.navigation
 
-import com.planto.domain.config.FilterTasksConfig
+import com.planto.domain.other.FilterTasksConfig
 import com.planto.ui.model.task.TaskStatusFilter
 
 sealed class NavDest {

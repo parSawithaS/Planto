@@ -2,15 +2,19 @@ package com.planto.ui.screens.calendarScreen.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.planto.domain.usecase.ArchiveTaskUseCase
-import com.planto.domain.usecase.DeleteTaskUseCase
-import com.planto.domain.usecase.FilterSortTasksUseCase
+import com.planto.data.mapper.RecurrenceMapper
+import com.planto.data.repository.interfaces.ITaskSeriesRepository
+import com.planto.domain.recurrence.TodayProvider
 import com.planto.domain.usecase.ObserveCategoriesUseCase
-import com.planto.domain.usecase.ObserveTasksUseCase
 import com.planto.domain.usecase.SaveCategoryUseCase
-import com.planto.domain.usecase.SaveTaskUseCase
-import com.planto.domain.usecase.ToggleTaskCompletionUseCase
-import com.planto.domain.usecase.ToggleTaskStarUseCase
+import com.planto.domain.usecase.recurrence.GetRepetitionPreviewsUseCase
+import com.planto.domain.usecase.task.entity.ArchiveTaskUseCase
+import com.planto.domain.usecase.task.entity.DeleteTaskUseCase
+import com.planto.domain.usecase.task.entity.ObserveTasksUseCase
+import com.planto.domain.usecase.task.entity.SaveTaskUseCase
+import com.planto.domain.usecase.task.entity.ToggleTaskCompletionUseCase
+import com.planto.domain.usecase.task.entity.ToggleTaskStarUseCase
+import com.planto.domain.usecase.task.nonEntity.FilterSortTasksUseCase
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.SnackbarType
 import com.planto.ui.model.task.TaskDateFilter.Completed
@@ -50,6 +54,9 @@ import kotlinx.coroutines.launch
 class CalendarViewModel(
 	observeCategories: ObserveCategoriesUseCase,
 	observeTasks: ObserveTasksUseCase,
+	private val todayProvider: TodayProvider,
+	private val getRepetitionPreviewsUseCase: GetRepetitionPreviewsUseCase,
+	private val seriesRepo: ITaskSeriesRepository,
 	private val saveTask: SaveTaskUseCase,
 	private val saveCategory: SaveCategoryUseCase,
 	private val filterAndSortTasks: FilterSortTasksUseCase,
@@ -63,8 +70,9 @@ class CalendarViewModel(
 	val uiState: StateFlow<CalendarUiState> = combine(
 		observeTasks(),
 		observeCategories(),
+		todayProvider.today,
 		_uiState
-	) { tasks, categories, state ->
+	) { tasks, categories, todayLocalDate, state ->
 		val doingSort =
 			state.sections.find { it.type == Doing }?.sortOption ?: Doing.defaultSortOption()
 		val completedSort =
@@ -89,6 +97,9 @@ class CalendarViewModel(
 		val doingExpanded = state.sections.find { it.type == Doing }?.isExpanded ?: true
 		val completedExpanded = state.sections.find { it.type == Completed }?.isExpanded ?: true
 
+		val selectedLocalDate = RecurrenceMapper.plantoDateToLocalDate(state.selectedDate)
+		val previews = getRepetitionPreviewsUseCase(selectedLocalDate, todayLocalDate)
+
 		val updatedSections = listOf(
 			TaskSectionUiModel(
 				tasks = activeFiltered,
@@ -106,6 +117,7 @@ class CalendarViewModel(
 			tasks = tasks,
 			categories = categories,
 			sections = updatedSections,
+			repetitionPreviews = previews,
 			totalTaskCount = tasks.count { !it.isArchived },
 			completedTaskCount = tasks.count { it.isCompleted && !it.isArchived }
 		)
@@ -164,6 +176,15 @@ class CalendarViewModel(
 					dismissTaskOption()
 				}
 
+				is CalendarUiEvent.ConfirmDeleteWithScope -> {
+					val taskId = _uiState.value.selectedTaskId
+					if (taskId != null) {
+						deleteTask(taskId, event.scope)
+						_uiEffect.emit(ShowSnackbar(SnackbarType.TaskDeleted))
+					}
+					dismissTaskOption()
+				}
+
 				is DateSelected -> _uiState.update {
 					it.copy(selectedDate = event.date)
 				}
@@ -207,6 +228,15 @@ class CalendarViewModel(
 
 				is CategorySelected -> _uiState.update {
 					it.copy(selectedCategoryId = event.categoryId ?: CategoryUiModel.ALL_ID)
+				}
+
+				is CalendarUiEvent.PreviewClicked -> {
+					val instances = seriesRepo.getInstances(event.seriesId)
+					val target = instances.find { !it.isCompleted && !it.isArchived }
+						?: instances.lastOrNull()
+					if (target?.id != null) {
+						_uiEffect.emit(Navigate(Task(target.id)))
+					}
 				}
 			}
 		}

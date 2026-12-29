@@ -13,6 +13,8 @@ import com.planto.ui.screens.categoryListScreen.AddCategoryBottomSheet
 import com.planto.ui.screens.homeScreen.state.HomeUiEvent
 import com.planto.ui.screens.homeScreen.state.HomeUiState
 
+import com.planto.ui.dialog.TaskDeleteDialog
+
 @Composable
 fun HomeModalEventHandler(
 	state: HomeUiState, onEvent: (HomeUiEvent) -> Unit
@@ -45,8 +47,13 @@ fun HomeModalEventHandler(
 			)
 		)
 	}) {
-		DeleteDialog({ onEvent(HomeUiEvent.TaskDeleteClicked(null, false)) }) {
-			onEvent(HomeUiEvent.DeleteTask)
-		}
+		val allTasks = state.todaySection.tasks + state.overdueSection.tasks + state.upcomingSection.tasks + state.noDateSection.tasks + state.recentlyCompletedSection.tasks
+		val selectedTask = allTasks.find { it.id == state.selectedTaskIdToDelete }
+		val isRepeating = selectedTask?.seriesId != null && !selectedTask.isCompleted
+		TaskDeleteDialog(
+			isRepeating = isRepeating,
+			onCancel = { onEvent(HomeUiEvent.TaskDeleteClicked(null, false)) },
+			onConfirm = { scope -> onEvent(HomeUiEvent.ConfirmDeleteWithScope(scope)) }
+		)
 	}
 }

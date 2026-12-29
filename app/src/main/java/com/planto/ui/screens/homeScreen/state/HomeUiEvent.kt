@@ -1,6 +1,7 @@
 package com.planto.ui.screens.homeScreen.state
 
-import com.planto.domain.config.FilterTasksConfig
+import com.planto.domain.other.FilterTasksConfig
+import com.planto.domain.usecase.task.TaskDeleteScope
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskDateFilter
 import com.planto.ui.model.task.TaskSectionUiModel
@@ -22,6 +23,7 @@ sealed interface HomeUiEvent {
 	data object ClearFiltersClicked : HomeUiEvent
 	data class AddTask(val task: TaskUiModel) : HomeUiEvent
 	data object DeleteTask : HomeUiEvent
+	data class ConfirmDeleteWithScope(val scope: TaskDeleteScope) : HomeUiEvent
 
 	data class TaskSectionToggled(val section: TaskSectionUiModel) : HomeUiEvent
 

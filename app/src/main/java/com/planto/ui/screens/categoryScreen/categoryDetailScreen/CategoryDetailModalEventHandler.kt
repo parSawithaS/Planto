@@ -9,6 +9,8 @@ import com.planto.ui.bsh.TextOptionBottomSheet
 import com.planto.ui.dialog.DeleteDialog
 import com.planto.ui.model.task.TextOptionUiModel
 
+import com.planto.ui.dialog.TaskDeleteDialog
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryDetailModalEventHandler(
@@ -46,12 +48,15 @@ fun CategoryDetailModalEventHandler(
                 onEvent(CategoryDetailUiEvent.TaskDeleteClicked(false))
             }
         ) {
-            DeleteDialog(
+            val selectedTask = state.tasks.find { it.id == state.selectedTaskId }
+            val isRepeating = selectedTask?.seriesId != null && !selectedTask.isCompleted
+            TaskDeleteDialog(
+                isRepeating = isRepeating,
                 onCancel = {
                     onEvent(CategoryDetailUiEvent.TaskDeleteClicked(false))
                 },
-                onConfirm = {
-                    onEvent(CategoryDetailUiEvent.DeleteTask)
+                onConfirm = { scope ->
+                    onEvent(CategoryDetailUiEvent.ConfirmDeleteWithScope(scope))
                 }
             )
         }

@@ -2,15 +2,15 @@ package com.planto.ui.screens.homeScreen.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.planto.domain.usecase.ArchiveTaskUseCase
-import com.planto.domain.usecase.DeleteTaskUseCase
-import com.planto.domain.usecase.GetHomeTaskOverviewUseCase
 import com.planto.domain.usecase.ObserveCategoriesUseCase
-import com.planto.domain.usecase.ObserveTasksUseCase
 import com.planto.domain.usecase.SaveCategoryUseCase
-import com.planto.domain.usecase.SaveTaskUseCase
-import com.planto.domain.usecase.ToggleTaskCompletionUseCase
-import com.planto.domain.usecase.ToggleTaskStarUseCase
+import com.planto.domain.usecase.task.entity.ArchiveTaskUseCase
+import com.planto.domain.usecase.task.entity.DeleteTaskUseCase
+import com.planto.domain.usecase.task.entity.ObserveTasksUseCase
+import com.planto.domain.usecase.task.entity.SaveTaskUseCase
+import com.planto.domain.usecase.task.entity.ToggleTaskCompletionUseCase
+import com.planto.domain.usecase.task.entity.ToggleTaskStarUseCase
+import com.planto.domain.usecase.task.nonEntity.GetHomeTaskOverviewUseCase
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.SnackbarType
 import com.planto.ui.model.task.TaskDateFilter
@@ -107,9 +107,11 @@ class HomeViewModel(
 				}
 
 				is HomeUiEvent.TaskDeleteClicked -> _uiState.update {
-					_taskIdToDelete = if (event.visibility) event.id
-					else null
-					it.copy(taskDeleteVisibilityState = event.visibility)
+					_taskIdToDelete = if (event.visibility) event.id else null
+					it.copy(
+						taskDeleteVisibilityState = event.visibility,
+						selectedTaskIdToDelete = _taskIdToDelete
+					)
 				}
 
 				is HomeUiEvent.TaskArchiveClicked -> {
@@ -135,6 +137,15 @@ class HomeViewModel(
 				HomeUiEvent.DeleteTask -> {
 					if (_taskIdToDelete != null) {
 						deleteTask(_taskIdToDelete!!)
+						_taskIdToDelete = null
+						_uiEffect.emit(ShowSnackbar(SnackbarType.TaskDeleted))
+					}
+					_uiState.update { it.copy(taskDeleteVisibilityState = false) }
+				}
+
+				is HomeUiEvent.ConfirmDeleteWithScope -> {
+					if (_taskIdToDelete != null) {
+						deleteTask(_taskIdToDelete!!, event.scope)
 						_taskIdToDelete = null
 						_uiEffect.emit(ShowSnackbar(SnackbarType.TaskDeleted))
 					}

@@ -3,9 +3,9 @@ package com.planto.ui.screens.categoryScreen.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.planto.domain.usecase.ObserveCategoriesUseCase
-import com.planto.domain.usecase.ObserveTasksUseCase
 import com.planto.domain.usecase.SaveCategoryUseCase
-import com.planto.domain.usecase.SaveTaskUseCase
+import com.planto.domain.usecase.task.entity.ObserveTasksUseCase
+import com.planto.domain.usecase.task.entity.SaveTaskUseCase
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.navigation.NavDest
 import com.planto.ui.screens.UiEffect
@@ -40,7 +40,7 @@ class CategoryViewModel(
 
 		categories.forEach { cat ->
 			val catId = cat.id
-			val catTasks = activeTasks.filter { it.categoryId == catId }
+			val catTasks = activeTasks.filter { it.category?.id == catId }
 			countsMap[catId] = catTasks.size to catTasks.count { it.isCompleted }
 		}
 

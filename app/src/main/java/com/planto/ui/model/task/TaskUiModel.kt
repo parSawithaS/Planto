@@ -1,9 +1,10 @@
 package com.planto.ui.model.task
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.planto.R
+import com.planto.domain.recurrence.Recurrence
+import com.planto.ui.model.CategoryUiModel
 import com.planto.utils.isNotNull
 import com.planto.utils.simpleDate.PlantoDate
 import com.planto.utils.simpleDate.isDateNone
@@ -19,21 +20,23 @@ data class TaskUiModel(
 	val id: Int?,
 	val title: String,
 	val description: String = "",
-	val categoryId: Int? = null,
-	val categoryName: String? = null,
-	@Transient
-	val categoryIcon: ImageVector? = null,
+	val category: CategoryUiModel? = null,
 	val dueDate: PlantoDate? = null,
 	val completedDate: PlantoDate? = null,
 	val createdDate: PlantoDate? = null,
 	val isCompleted: Boolean = false,
 	val isStarred: Boolean = false,
 	val isArchived: Boolean = false,
-	val urgency: TaskUrgency = TaskUrgency.None
+	val urgency: TaskUrgency = TaskUrgency.None,
+	val seriesId: Int? = null,
+	val occurrenceDay: Long? = null,
+	val recurrence: Recurrence? = null
 ) : Serializable {
+	val isRepeating = seriesId != null && recurrence != null
 	val anyValidDate =
 		(!dueDate.isDateNone() && !isCompleted) || (!completedDate.isDateNone() && isCompleted)
-	val anyValidMeta = anyValidDate || (categoryIcon.isNotNull() && !categoryName.isNullOrEmpty())
+	val anyValidMeta =
+		anyValidDate || !category?.name.isNullOrEmpty() || category?.nameRes.isNotNull() || isRepeating
 
 	@Composable
 	fun completedDateLabel(format: DateDisplayFormat, includeTime: Boolean = !isCompleted): String =

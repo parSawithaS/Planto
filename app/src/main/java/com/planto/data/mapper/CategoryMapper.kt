@@ -8,6 +8,7 @@ object CategoryMapper {
 		this.id!!,
 		this.name,
 		this.icon,
+		this.color,
 		this.nameRes
 	)
 
@@ -15,6 +16,7 @@ object CategoryMapper {
 		this.id,
 		this.name,
 		this.icon,
+		this.color,
 		this.nameRes
 	)
 }

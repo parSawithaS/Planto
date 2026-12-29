@@ -71,9 +71,9 @@ import com.planto.ui.model.task.TaskDateFilter.Today
 import com.planto.ui.model.task.TaskDateFilter.Upcoming
 import com.planto.ui.model.task.TaskSectionUiModel
 import com.planto.ui.model.task.TaskStatusFilter
-import com.planto.ui.screens.allTasks.filter.CategoryFilterRow
-import com.planto.ui.screens.allTasks.filter.TaskDateFilterSelector
-import com.planto.ui.screens.allTasks.filter.TaskStatusSelector
+import com.planto.ui.components.filter.CategoryFilterRow
+import com.planto.ui.components.filter.TaskDateFilterSelector
+import com.planto.ui.components.filter.TaskStatusSelector
 import com.planto.ui.screens.allTasks.state.AllTasksUiEvent
 import com.planto.ui.screens.allTasks.state.AllTasksUiState
 import com.planto.ui.theme.PlantoTheme
