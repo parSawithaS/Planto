@@ -2,15 +2,15 @@ package com.planto.ui.screens.taskScreen.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.planto.domain.rules.TaskRules
-import com.planto.domain.usecase.ArchiveTaskUseCase
-import com.planto.domain.usecase.DeleteTaskUseCase
+import com.planto.domain.other.TaskRules
 import com.planto.domain.usecase.ObserveCategoriesUseCase
-import com.planto.domain.usecase.ObserveTasksUseCase
 import com.planto.domain.usecase.SaveCategoryUseCase
-import com.planto.domain.usecase.SaveTaskUseCase
-import com.planto.domain.usecase.ToggleTaskCompletionUseCase
-import com.planto.domain.usecase.ToggleTaskStarUseCase
+import com.planto.domain.usecase.task.entity.ArchiveTaskUseCase
+import com.planto.domain.usecase.task.entity.DeleteTaskUseCase
+import com.planto.domain.usecase.task.entity.ObserveTasksUseCase
+import com.planto.domain.usecase.task.entity.SaveTaskUseCase
+import com.planto.domain.usecase.task.entity.ToggleTaskCompletionUseCase
+import com.planto.domain.usecase.task.entity.ToggleTaskStarUseCase
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.screens.UiEffect
 import com.planto.utils.simpleDate.PlantoDate
@@ -126,8 +126,31 @@ class TaskDetailViewModel(
 
 			TaskDetailUiEvent.SaveClicked -> {
 				val taskToSave = draftTaskFlow.value ?: return
+				val initial = initialTaskFlow.value
+				val isRepeating = taskToSave.seriesId != null || taskToSave.recurrence != null
+				val keyFieldsChanged = initial != null && (
+						taskToSave.title != initial.title ||
+								taskToSave.description != initial.description ||
+								taskToSave.category?.id != initial.category?.id ||
+								taskToSave.dueDate != initial.dueDate ||
+								taskToSave.recurrence != initial.recurrence
+						)
+				if (isRepeating && keyFieldsChanged) {
+					localState.update { it.copy(editScopeDialogVisible = true) }
+				} else {
+					viewModelScope.launch {
+						saveTaskUseCase(taskToSave)
+						initialTaskFlow.value = taskToSave
+						undoStackFlow.value = emptyList()
+					}
+				}
+			}
+
+			is TaskDetailUiEvent.ConfirmEditScope -> {
+				localState.update { it.copy(editScopeDialogVisible = false) }
+				val taskToSave = draftTaskFlow.value ?: return
 				viewModelScope.launch {
-					saveTaskUseCase(taskToSave)
+					saveTaskUseCase(taskToSave, scope = event.scope)
 					initialTaskFlow.value = taskToSave
 					undoStackFlow.value = emptyList()
 				}
@@ -172,6 +195,15 @@ class TaskDetailViewModel(
 				val taskId = uiState.value.task?.id ?: return
 				viewModelScope.launch {
 					deleteTaskUseCase(taskId)
+					localState.update { it.copy(deleteDialogVisible = false) }
+					_uiEffect.emit(UiEffect.PopBackStack())
+				}
+			}
+
+			is TaskDetailUiEvent.ConfirmDeleteWithScope -> {
+				val taskId = uiState.value.task?.id ?: return
+				viewModelScope.launch {
+					deleteTaskUseCase(taskId, scope = event.scope)
 					localState.update { it.copy(deleteDialogVisible = false) }
 					_uiEffect.emit(UiEffect.PopBackStack())
 				}
@@ -233,13 +265,7 @@ class TaskDetailViewModel(
 
 			is TaskDetailUiEvent.CategorySelected -> {
 				val category = uiState.value.categories.find { it.id == event.categoryId }
-				editDraft {
-					it.copy(
-						categoryId = category?.id,
-						categoryName = category?.name,
-						categoryIcon = category?.icon
-					)
-				}
+				editDraft { it.copy(category = category) }
 				localState.update { it.copy(categoryPickerVisible = false) }
 			}
 
@@ -256,7 +282,13 @@ class TaskDetailViewModel(
 
 			TaskDetailUiEvent.AddSubtaskClicked -> Unit
 			TaskDetailUiEvent.AddReminderClicked -> Unit
-			TaskDetailUiEvent.RepeatClicked -> Unit
+			is TaskDetailUiEvent.RepeatClicked -> {
+				localState.update { it.copy(repeatPickerVisible = event.visible) }
+			}
+
+			is TaskDetailUiEvent.RecurrenceChanged -> {
+				editDraft { it.copy(recurrence = event.recurrence) }
+			}
 		}
 	}
 

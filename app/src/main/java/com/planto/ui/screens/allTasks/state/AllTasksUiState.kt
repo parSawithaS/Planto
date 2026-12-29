@@ -1,6 +1,6 @@
 package com.planto.ui.screens.allTasks.state
 
-import com.planto.domain.config.FilterTasksConfig
+import com.planto.domain.other.FilterTasksConfig
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.SortOption
 import com.planto.ui.model.task.TaskSectionUiModel

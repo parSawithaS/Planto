@@ -1,6 +1,6 @@
 package com.planto.domain.operation
 
-import com.planto.domain.config.FilterTasksConfig
+import com.planto.domain.other.FilterTasksConfig
 import com.planto.ui.model.task.TaskDateFilter
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.utils.simpleDate.PlantoDate

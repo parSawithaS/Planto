@@ -16,6 +16,8 @@ data class TaskDetailUiState(
 	val hasChanges: Boolean = false,
 	val deleteDialogVisible: Boolean = false,
 	val saveDiscardDialogVisible: Boolean = false,
+	val repeatPickerVisible: Boolean = false,
+	val editScopeDialogVisible: Boolean = false,
 	val activeDatePickerField: DateFieldType? = null,
 	val activeTimePickerField: DateFieldType? = null,
 	val pendingPickedDate: PlantoDate? = null,

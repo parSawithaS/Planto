@@ -9,5 +9,6 @@ data class ArchivedTasksUiState(
 	val searchText: String = "",
 	val archivedSections: List<TaskSectionUiModel> = emptyList(),
 
-	val taskDeleteVisibilityState: Boolean = false
+	val taskDeleteVisibilityState: Boolean = false,
+	val selectedTaskIdToDelete: Int? = null
 )

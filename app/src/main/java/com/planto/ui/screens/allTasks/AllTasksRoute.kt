@@ -5,7 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.planto.domain.config.FilterTasksConfig
+import com.planto.domain.other.FilterTasksConfig
 import com.planto.ui.model.task.TaskStatusFilter
 import com.planto.ui.navigation.NavDest
 import com.planto.ui.screens.UiEffect

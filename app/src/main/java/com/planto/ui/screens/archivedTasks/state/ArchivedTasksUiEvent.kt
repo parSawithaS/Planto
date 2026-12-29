@@ -1,5 +1,6 @@
 package com.planto.ui.screens.archivedTasks.state
 
+import com.planto.domain.usecase.task.TaskDeleteScope
 import com.planto.ui.model.task.TaskSectionType
 
 sealed interface ArchivedTasksUiEvent {
@@ -13,6 +14,7 @@ sealed interface ArchivedTasksUiEvent {
 	data class TaskDeleteClicked(val visibility: Boolean, val taskId: Int?) : ArchivedTasksUiEvent
 	data class TaskUnarchiveClicked(val taskId: Int?) : ArchivedTasksUiEvent
 	data object DeleteTask : ArchivedTasksUiEvent
+	data class ConfirmDeleteWithScope(val scope: TaskDeleteScope) : ArchivedTasksUiEvent
 
 	data object PopBackStack : ArchivedTasksUiEvent
 }

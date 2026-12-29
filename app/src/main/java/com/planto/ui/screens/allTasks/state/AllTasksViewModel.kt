@@ -2,20 +2,20 @@ package com.planto.ui.screens.allTasks.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.planto.domain.config.FilterTasksConfig
-import com.planto.domain.rules.TaskRules
-import com.planto.domain.usecase.AdjustTaskFilterUseCase
-import com.planto.domain.usecase.ArchiveTaskUseCase
-import com.planto.domain.usecase.DeleteTaskUseCase
-import com.planto.domain.usecase.FilterSortTasksUseCase
-import com.planto.domain.usecase.GetGroupedTaskSectionsUseCase
-import com.planto.domain.usecase.GetTaskCountsUseCase
+import com.planto.domain.other.FilterTasksConfig
+import com.planto.domain.other.TaskRules
 import com.planto.domain.usecase.ObserveCategoriesUseCase
-import com.planto.domain.usecase.ObserveTasksUseCase
 import com.planto.domain.usecase.SaveCategoryUseCase
-import com.planto.domain.usecase.SaveTaskUseCase
-import com.planto.domain.usecase.ToggleTaskCompletionUseCase
-import com.planto.domain.usecase.ToggleTaskStarUseCase
+import com.planto.domain.usecase.task.entity.ArchiveTaskUseCase
+import com.planto.domain.usecase.task.entity.DeleteTaskUseCase
+import com.planto.domain.usecase.task.entity.ObserveTasksUseCase
+import com.planto.domain.usecase.task.entity.SaveTaskUseCase
+import com.planto.domain.usecase.task.entity.ToggleTaskCompletionUseCase
+import com.planto.domain.usecase.task.entity.ToggleTaskStarUseCase
+import com.planto.domain.usecase.task.nonEntity.AdjustTaskFilterUseCase
+import com.planto.domain.usecase.task.nonEntity.FilterSortTasksUseCase
+import com.planto.domain.usecase.task.nonEntity.GetGroupedTaskSectionsUseCase
+import com.planto.domain.usecase.task.nonEntity.GetTaskCountsUseCase
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.SnackbarType
 import com.planto.ui.model.task.TaskDateFilter
@@ -60,7 +60,12 @@ class AllTasksViewModel(
 	private val _uiState = MutableStateFlow(AllTasksUiState())
 	private val expandedDateSections = MutableStateFlow(
 		mapOf(
-			Overdue to true, Today to true, Upcoming to true, NoDate to true, TaskDateFilter.Past to true, AllDates to true
+			Overdue to true,
+			Today to true,
+			Upcoming to true,
+			NoDate to true,
+			TaskDateFilter.Past to true,
+			AllDates to true
 		)
 	)
 
@@ -211,6 +216,7 @@ class AllTasksViewModel(
 
 				is AllTasksUiEvent.AddTask -> {
 					_uiState.update { it.copy(addTaskVisibilityState = false) }
+					_uiEffect.emit(ShowSnackbar(snackbarType = SnackbarType.TaskAdded))
 					saveTask(event.task)
 					val task = event.task
 					val targetDateFilter = when {
@@ -220,7 +226,7 @@ class AllTasksViewModel(
 						TaskRules.isUpcoming(task) -> Upcoming
 						else -> AllDates
 					}
-					val targetCategoryId = task.categoryId ?: CategoryUiModel.ALL_ID
+					val targetCategoryId = task.category?.id ?: CategoryUiModel.ALL_ID
 					_uiState.update {
 						it.copy(
 							filters = it.filters.copy(
@@ -242,6 +248,15 @@ class AllTasksViewModel(
 					val taskId = _uiState.value.selectedTaskId
 					if (taskId != null) {
 						deleteTask(taskId)
+						_uiEffect.emit(ShowSnackbar(SnackbarType.TaskDeleted))
+					}
+					dismissTaskOption()
+				}
+
+				is AllTasksUiEvent.ConfirmDeleteWithScope -> {
+					val taskId = _uiState.value.selectedTaskId
+					if (taskId != null) {
+						deleteTask(taskId, event.scope)
 						_uiEffect.emit(ShowSnackbar(SnackbarType.TaskDeleted))
 					}
 					dismissTaskOption()

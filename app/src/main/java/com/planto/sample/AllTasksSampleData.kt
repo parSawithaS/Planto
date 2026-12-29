@@ -15,7 +15,6 @@ import com.planto.utils.simpleDate.SimpleDate
 import com.planto.utils.simpleDate.helpers.now
 import com.planto.utils.simpleDate.helpers.plus
 import com.planto.utils.simpleDate.helpers.tomorrow
-import com.planto.utils.simpleDate.helpers.yesterday
 
 /**
  * Placeholder content used to render the screen until real data is wired in.
@@ -43,8 +42,7 @@ object AllTasksSampleData {
 			id = 5,
 			title = "Finish the Android app UI",
 			description = "Finish the Android app UI",
-			categoryName = work.name,
-			categoryIcon = work.icon,
+			category = work,
 			dueDate = PlantoDate.NormalDate(tomorrow.plus(SimpleDate(2))),
 			isStarred = false,
 			urgency = TaskUrgency.Normal
@@ -54,17 +52,16 @@ object AllTasksSampleData {
 			id = 2,
 			title = "Study Compose internals",
 			description = "Study Compose internals",
-			categoryName = study.name,
-			categoryIcon = study.icon,
+			category = study,
 			dueDate = PlantoDate.NormalDate(tomorrow),
 			isStarred = true,
 			urgency = TaskUrgency.Normal
-		),	TaskUiModel(
+		),
+		TaskUiModel(
 			id = 6,
 			title = "An important task",
 			description = "A very important task for today",
-			categoryName = personal.name,
-			categoryIcon = personal.icon,
+			category = personal,
 			dueDate = PlantoDate.NormalDate(now),
 			isStarred = false,
 			urgency = TaskUrgency.Urgent
@@ -77,8 +74,7 @@ object AllTasksSampleData {
 			id = 3,
 			title = "Read a book",
 			description = "",
-			categoryName = personal.name,
-			categoryIcon = personal.icon,
+			category = personal,
 			dueDate = PlantoDate.NormalDate(now),
 			isCompleted = true,
 			urgency = TaskUrgency.Urgent
@@ -88,8 +84,7 @@ object AllTasksSampleData {
 			id = 4,
 			title = "Go to the gym",
 			description = "",
-			categoryName = health.name,
-			categoryIcon = health.icon,
+			category = health,
 			isCompleted = true,
 			urgency = TaskUrgency.None
 		),

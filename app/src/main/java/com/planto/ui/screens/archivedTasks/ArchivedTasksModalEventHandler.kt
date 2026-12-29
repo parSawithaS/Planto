@@ -1,11 +1,8 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.planto.ui.screens.archivedTasks
 
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.window.Dialog
-import com.planto.ui.dialog.DeleteDialog
+import com.planto.ui.dialog.TaskDeleteDialog
 import com.planto.ui.screens.archivedTasks.state.ArchivedTasksUiEvent
 import com.planto.ui.screens.archivedTasks.state.ArchivedTasksUiState
 
@@ -14,8 +11,6 @@ fun ArchivedTasksModalEventHandler(
 	state: ArchivedTasksUiState,
 	onEvent: (ArchivedTasksUiEvent) -> Unit
 ) {
-
-
 	if (state.taskDeleteVisibilityState) Dialog({
 		onEvent(
 			ArchivedTasksUiEvent.TaskDeleteClicked(
@@ -24,8 +19,13 @@ fun ArchivedTasksModalEventHandler(
 			)
 		)
 	}) {
-		DeleteDialog({ onEvent(ArchivedTasksUiEvent.TaskDeleteClicked(false, null)) }) {
-			onEvent(ArchivedTasksUiEvent.DeleteTask)
-		}
+		val archivedTasks = state.archivedSections.flatMap { it.tasks }
+		val selectedTask = archivedTasks.find { it.id == state.selectedTaskIdToDelete }
+		val isRepeating = selectedTask?.seriesId != null && !selectedTask.isCompleted
+		TaskDeleteDialog(
+			isRepeating = isRepeating,
+			onCancel = { onEvent(ArchivedTasksUiEvent.TaskDeleteClicked(false, null)) },
+			onConfirm = { scope -> onEvent(ArchivedTasksUiEvent.ConfirmDeleteWithScope(scope)) }
+		)
 	}
 }

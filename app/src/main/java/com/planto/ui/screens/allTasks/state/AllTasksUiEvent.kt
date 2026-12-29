@@ -1,5 +1,6 @@
 package com.planto.ui.screens.allTasks.state
 
+import com.planto.domain.usecase.task.TaskDeleteScope
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.SortOption
 import com.planto.ui.model.task.TaskDateFilter
@@ -25,6 +26,7 @@ sealed interface AllTasksUiEvent {
 	data class TaskArchiveClicked(val archived: Boolean) : AllTasksUiEvent
 	data class AddTask(val task: TaskUiModel) : AllTasksUiEvent
 	data object DeleteTask : AllTasksUiEvent
+	data class ConfirmDeleteWithScope(val scope: TaskDeleteScope) : AllTasksUiEvent
 	data object ClearFiltersClicked : AllTasksUiEvent
 
 	data class SearchClicked(val visibility: Boolean) : AllTasksUiEvent

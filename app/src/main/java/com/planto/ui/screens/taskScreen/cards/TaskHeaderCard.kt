@@ -40,11 +40,13 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
+import com.planto.data.CategoryResources
 import com.planto.ui.animation.rememberAnimatedColor
 import com.planto.ui.animation.rememberCompletedAlpha
 import com.planto.ui.animation.taskBadgeEnterTransition
 import com.planto.ui.animation.taskBadgeExitTransition
 import com.planto.ui.components.task.TaskCheckBox
+import com.planto.ui.model.CategoryPalette
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.model.task.TaskUrgency
@@ -66,6 +68,14 @@ fun TaskHeaderCard(
 		else MaterialTheme.colorScheme.onSurface
 	)
 	val contentAlpha by rememberCompletedAlpha(task.isCompleted)
+	val categoryLabel = selectedCategory?.nameRes?.let { stringResource(it) }
+		?: selectedCategory?.name?.takeIf { it.isNotBlank() }
+		?: task.category?.name?.takeIf { it.isNotBlank() }
+		?: if (task.category?.id == CategoryUiModel.ALL_ID) stringResource(R.string.all)
+		else stringResource(R.string.category)
+	val categoryIcon =
+		selectedCategory?.icon ?: task.category?.icon ?: CategoryResources.getDefaultIcon
+	val categoryPalette =selectedCategory?.getColorPalette()?: CategoryPalette.getPlainPalette()
 
 	Card(
 		modifier = modifier.fillMaxWidth(),
@@ -135,29 +145,24 @@ fun TaskHeaderCard(
 				verticalArrangement = Arrangement.spacedBy(8.dp),
 				itemVerticalAlignment = Alignment.CenterVertically
 			) {
-				val categoryLabel = selectedCategory?.nameRes?.let { stringResource(it) }
-					?: selectedCategory?.name?.takeIf { it.isNotBlank() }
-					?: task.categoryName?.takeIf { it.isNotBlank() }
-					?: if (task.categoryId == CategoryUiModel.ALL_ID) stringResource(R.string.all)
-					else stringResource(R.string.category)
-				val categoryIcon =
-					selectedCategory?.icon ?: task.categoryIcon ?: Icons.Outlined.Category
 
 				AssistChip(
 					onClick = onCategoryClick,
-					label = { Text(categoryLabel) },
+					label = { Text(categoryLabel, color = categoryPalette.accent()) },
 					leadingIcon = {
 						Icon(
 							imageVector = categoryIcon,
 							contentDescription = null,
-							modifier = Modifier.size(AssistChipDefaults.IconSize)
+							modifier = Modifier.size(AssistChipDefaults.IconSize),
+							tint = categoryPalette.accent()
 						)
 					},
 					trailingIcon = {
 						Icon(
 							imageVector = Icons.Outlined.KeyboardArrowDown,
 							contentDescription = null,
-							modifier = Modifier.size(AssistChipDefaults.IconSize)
+							modifier = Modifier.size(AssistChipDefaults.IconSize),
+							tint = categoryPalette.accent()
 						)
 					}
 				)
@@ -300,8 +305,6 @@ private fun TaskHeaderCardPreview() {
 				id = 1,
 				title = "Finish the Android app UI",
 				description = "Update TaskDetailScreen with undo, date pickers, and animations.",
-				categoryName = "Work",
-				categoryIcon = Icons.Outlined.Work,
 				urgency = TaskUrgency.Urgent
 			),
 			selectedCategory = null,

@@ -17,7 +17,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.planto.domain.config.FilterTasksConfig
+import com.planto.domain.other.FilterTasksConfig
 import com.planto.ui.animation.bottomBarEnterTransition
 import com.planto.ui.animation.bottomBarExitTransition
 import com.planto.ui.animation.fabEnterTransition

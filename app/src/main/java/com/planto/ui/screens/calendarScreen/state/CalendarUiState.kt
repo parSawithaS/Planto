@@ -16,6 +16,7 @@ data class CalendarUiState(
 		TaskSectionUiModel(emptyList(), TaskSectionType.Doing),
 		TaskSectionUiModel(emptyList(), TaskSectionType.Completed)
 	),
+	val repetitionPreviews: List<TaskUiModel> = emptyList(),
 	val totalTaskCount: Int = 0,
 	val completedTaskCount: Int = 0,
 

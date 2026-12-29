@@ -22,9 +22,11 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
-import com.planto.domain.config.FilterTasksConfig
+import com.planto.domain.other.FilterTasksConfig
 import com.planto.ui.components.ScreenHorizontalPadding
 import com.planto.ui.components.TaskSectionsSpacing
+import com.planto.ui.components.filter.CategoryFilterRow
+import com.planto.ui.components.filter.TaskDateFilterSelector
 import com.planto.ui.components.task.ConcretedTaskSection
 import com.planto.ui.components.task.EmptyTaskState
 import com.planto.ui.components.task.TaskItemEvent
@@ -40,8 +42,6 @@ import com.planto.ui.model.task.TaskDateFilter.Upcoming
 import com.planto.ui.model.task.TaskSectionUiModel
 import com.planto.ui.model.task.TaskStatusFilter
 import com.planto.ui.model.task.TaskUiModel
-import com.planto.ui.screens.allTasks.filter.CategoryFilterRow
-import com.planto.ui.screens.allTasks.filter.TaskDateFilterSelector
 import com.planto.ui.screens.homeScreen.state.HomeUiEvent
 import com.planto.ui.screens.homeScreen.state.HomeUiState
 import com.planto.ui.theme.PlantoTheme

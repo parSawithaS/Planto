@@ -36,6 +36,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
+import com.planto.domain.recurrence.Recurrence
+import com.planto.ui.model.task.toSummaryString
 import com.planto.ui.theme.PlantoTheme
 
 @Composable
@@ -99,6 +101,7 @@ fun TaskSubtasksCard(
 
 @Composable
 fun TaskScheduleOptionsCard(
+	recurrence: Recurrence?,
 	onAddReminderClick: () -> Unit,
 	onRepeatClick: () -> Unit,
 	modifier: Modifier = Modifier
@@ -134,7 +137,7 @@ fun TaskScheduleOptionsCard(
 			OptionRow(
 				icon = Icons.Outlined.Repeat,
 				title = stringResource(R.string.repeat),
-				subtitle = stringResource(R.string.does_not_repeat),
+				subtitle = recurrence.toSummaryString(),
 				onClick = onRepeatClick
 			)
 		}
@@ -208,7 +211,7 @@ private fun TaskOptionsCardsPreview() {
 	PlantoTheme {
 		Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
 			TaskSubtasksCard(onAddSubtaskClick = {})
-			TaskScheduleOptionsCard(onAddReminderClick = {}, onRepeatClick = {})
+			TaskScheduleOptionsCard(recurrence = null, onAddReminderClick = {}, onRepeatClick = {})
 		}
 	}
 }

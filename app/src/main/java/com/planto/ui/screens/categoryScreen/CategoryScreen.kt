@@ -1,6 +1,5 @@
 package com.planto.ui.screens.categoryScreen
 
-import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -46,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
+import com.planto.ui.model.CategoryPalette
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.screens.categoryScreen.state.CategoryUiEvent
 import com.planto.ui.screens.categoryScreen.state.CategoryUiState
@@ -60,7 +60,7 @@ data class CategoryCardData(
 	val taskCount: Int,
 	val completedCount: Int = 0,
 	val icon: ImageVector,
-	val palette: CategoryCardPalette,
+	val palette: CategoryPalette,
 )
 
 @Composable
@@ -80,7 +80,7 @@ fun CategoryScreen(
 			taskCount = taskCount,
 			completedCount = completedCount,
 			icon = model.icon ?: Icons.Rounded.Category,
-			palette = CategoryPaletteGenerator.getPaletteForCategory(categoryId.toString()),
+			palette = model.getColorPalette() ?: CategoryPalette.getPlainPalette(),
 		)
 	}
 

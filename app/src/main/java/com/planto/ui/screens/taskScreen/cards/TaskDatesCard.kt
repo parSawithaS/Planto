@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.EventAvailable
+import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -40,6 +41,7 @@ import com.planto.ui.animation.taskBadgeExitTransition
 import com.planto.ui.components.CustomIconButton
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.model.task.TaskUrgency
+import com.planto.ui.model.task.toSummaryString
 import com.planto.ui.screens.taskScreen.state.DateFieldType
 import com.planto.ui.theme.PlantoTheme
 import com.planto.utils.simpleDate.PlantoDate
@@ -119,6 +121,7 @@ fun TaskDatesCard(
 				valueColor = dueDateColor,
 				textDecoration = if (task.isCompleted && hasDueDate) TextDecoration.LineThrough else TextDecoration.None,
 				hasValue = hasDueDate,
+				supportingText = if (task.isRepeating) task.recurrence.toSummaryString() else null,
 				onClick = { onDateClick(DateFieldType.DUE) },
 				onClear = { onClearDate(DateFieldType.DUE) }
 			)
@@ -155,6 +158,7 @@ private fun DateInfoRow(
 	hasValue: Boolean,
 	valueColor: Color = MaterialTheme.colorScheme.onSurface,
 	textDecoration: TextDecoration = TextDecoration.None,
+	supportingText: String? = null,
 	onClick: () -> Unit,
 	onClear: () -> Unit
 ) {
@@ -178,11 +182,33 @@ private fun DateInfoRow(
 				modifier = Modifier.size(20.dp)
 			)
 
-			Text(
-				text = label,
-				style = MaterialTheme.typography.bodyLarge,
-				color = MaterialTheme.colorScheme.onSurfaceVariant
-			)
+			Column {
+				Text(
+					text = label,
+					style = MaterialTheme.typography.bodyLarge,
+					color = MaterialTheme.colorScheme.onSurfaceVariant
+				)
+				if (supportingText != null) {
+					Row(
+						verticalAlignment = Alignment.CenterVertically,
+						horizontalArrangement = Arrangement.spacedBy(4.dp)
+					) {
+						Icon(
+							imageVector = Icons.Outlined.Repeat,
+							contentDescription = null,
+							tint = MaterialTheme.colorScheme.primary,
+							modifier = Modifier.size(14.dp)
+						)
+						Text(
+							text = supportingText,
+							style = MaterialTheme.typography.labelMedium,
+							color = MaterialTheme.colorScheme.primary,
+							maxLines = 1,
+							overflow = TextOverflow.Ellipsis
+						)
+					}
+				}
+			}
 		}
 
 		Row(
