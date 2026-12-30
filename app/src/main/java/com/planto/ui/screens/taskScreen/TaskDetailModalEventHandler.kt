@@ -5,13 +5,15 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.window.Dialog
+import com.planto.R
 import com.planto.data.mapper.RecurrenceMapper
 import com.planto.domain.other.TaskRules
 import com.planto.domain.usecase.task.TaskEditScope
 import com.planto.ui.bsh.SelectCategoryBottomSheet
 import com.planto.ui.bsh.TaskRepetitionBsh
+import com.planto.ui.dialog.ConfirmationDialog
+import com.planto.ui.dialog.ConfirmationDialogData
 import com.planto.ui.dialog.DatePickerDialog
-import com.planto.ui.dialog.SaveChangesDialog
 import com.planto.ui.dialog.TaskDeleteDialog
 import com.planto.ui.dialog.TaskEditScopeDialog
 import com.planto.ui.dialog.TimePickerDialog
@@ -72,10 +74,17 @@ fun TaskDetailModalEventHandler(
 	}
 
 	if (state.saveDiscardDialogVisible) {
-		SaveChangesDialog(
-			onDismiss = { onEvent(TaskDetailUiEvent.DismissSaveDiscardDialog) },
-			onDiscard = { onEvent(TaskDetailUiEvent.DiscardAndExit) },
-			onSave = { onEvent(TaskDetailUiEvent.SaveAndExit) }
+		ConfirmationDialog(
+			ConfirmationDialogData(
+				titleRes = R.string.save_changes,
+				subtitleRes = R.string.you_have_unsaved_changes_do_you_want_to_save_them_before_leaving,
+				confirmButtonRes = R.string.save,
+				cancelButtonRes = R.string.discard,
+				onDismiss = { onEvent(TaskDetailUiEvent.DismissSaveDiscardDialog) },
+				onCancel = { onEvent(TaskDetailUiEvent.DiscardAndExit) },
+				onConfirm = { onEvent(TaskDetailUiEvent.SaveAndExit) }
+			)
+
 		)
 	}
 

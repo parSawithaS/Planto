@@ -61,24 +61,21 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.planto.R
-import com.planto.data.CategoryResources
 import com.planto.ui.animation.rememberAnimatedColor
 import com.planto.ui.animation.rememberCompletedAlpha
 import com.planto.ui.model.CategoryPalette
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskUiModel
 import com.planto.ui.model.task.TaskUrgency
-import com.planto.ui.model.task.TaskUrgency.None
-import com.planto.ui.model.task.TaskUrgency.Normal
 import com.planto.ui.model.task.TaskUrgency.Overdue
 import com.planto.ui.model.task.TaskUrgency.Urgent
 import com.planto.ui.model.task.toSummaryString
 import com.planto.ui.theme.PlantoTheme
 import com.planto.ui.theme.starColor
 import com.planto.utils.isNotNull
-import com.planto.utils.isNull
 import com.planto.utils.simpleDate.PlantoDate
 import com.planto.utils.simpleDate.helpers.tomorrow
+import com.planto.utils.simpleDate.helpers.yesterday
 import com.planto.utils.simpleDate.isDateNone
 import com.planto.utils.simpleDate.model.DateDisplayFormat
 import com.planto.utils.simpleDate.toDisplayString
@@ -310,19 +307,36 @@ private fun TaskItemContent(
 			)
 			Spacer(modifier = Modifier.width(8.dp))
 
-			Text(
-				text = task.title,
-				style = MaterialTheme.typography.bodyLarge,
-				color = titleColor,
-				textDecoration = if (task.isCompleted) {
-					TextDecoration.LineThrough
-				} else {
-					TextDecoration.None
-				},
-				maxLines = 1,
-				overflow = TextOverflow.Ellipsis,
-				modifier = Modifier.weight(1f)
-			)
+			Row(Modifier.weight(1f)) {
+				Text(
+					text = task.title,
+					style = MaterialTheme.typography.bodyLarge,
+					color = titleColor,
+					textDecoration = if (task.isCompleted) {
+						TextDecoration.LineThrough
+					} else {
+						TextDecoration.None
+					},
+					maxLines = 1,
+					overflow = TextOverflow.Ellipsis,
+					modifier = Modifier.padding(end = 8.dp).weight(1f, false)
+				)
+
+				if (task.urgency == Overdue && !task.isCompleted)
+					Card(
+						modifier = Modifier, colors = CardDefaults.cardColors(
+							MaterialTheme.colorScheme.errorContainer
+						), shape = RoundedCornerShape(5.dp)
+					) {
+						Text(
+							stringResource(R.string.overdue),
+							color = MaterialTheme.colorScheme.onErrorContainer,
+							style = MaterialTheme.typography.bodySmall,
+							modifier = Modifier.padding(vertical = 3.dp, horizontal = 3.dp)
+						)
+					}
+			}
+
 
 			IconButton(
 				onClick = { onEvent(TaskItemEvent.OnStarToggle) },
@@ -344,9 +358,9 @@ private fun TaskItemContent(
 				color = mutedColor,
 				maxLines = 1,
 				overflow = TextOverflow.Ellipsis,
-				modifier = Modifier.padding(start = 2.dp, end = 8.dp)
+				modifier = Modifier.padding(start = 2.dp, end = 8.dp, top = 2.dp)
 			)
-			Spacer(Modifier.height(4.dp))
+			Spacer(Modifier.height(6.dp))
 
 		}
 		Spacer(Modifier.height(4.dp))
@@ -360,7 +374,8 @@ private fun TaskItemContent(
 				modifier = Modifier.padding(start = 2.dp)
 			) {
 				if (task.category.isNotNull() && (!task.category?.name.isNullOrEmpty() || task.category?.nameRes.isNotNull())) {
-					val palette = task.category!!.getColorPalette() ?: CategoryPalette.getPlainPalette()
+					val palette =
+						task.category!!.getColorPalette() ?: CategoryPalette.getPlainPalette()
 					val label = if (task.category.nameRes.isNotNull()) {
 						stringResource(task.category.nameRes!!)
 					} else {
@@ -374,7 +389,9 @@ private fun TaskItemContent(
 							imageVector = task.category.icon ?: Icons.Default.Circle,
 							contentDescription = null,
 							tint = if (task.isCompleted) mutedColor else palette.accent(),
-							modifier = if (task.category.icon == null) Modifier.size(10.dp) else Modifier.size(18.dp)
+							modifier = if (task.category.icon == null) Modifier.size(10.dp) else Modifier.size(
+								18.dp
+							)
 						)
 						Text(
 							text = label,
@@ -390,15 +407,20 @@ private fun TaskItemContent(
 					val primaryDateLabel = if (!showFullDateMeta) {
 						when {
 							task.isCompleted -> task.completedDateLabel(DateDisplayFormat.NORMAL_RELATIVE)
-							!task.dueDate.isDateNone() -> task.dueDate.toDisplayString(DateDisplayFormat.NORMAL_RELATIVE)
+							!task.dueDate.isDateNone() -> task.dueDate.toDisplayString(
+								DateDisplayFormat.NORMAL_RELATIVE
+							)
+
 							else -> null
 						}
 					} else {
 						when {
 							task.isCompleted && !task.completedDate.isDateNone() ->
 								task.completedDateLabel(DateDisplayFormat.NORMAL_RELATIVE)
+
 							!task.dueDate.isDateNone() ->
 								task.dueDateLabel(DateDisplayFormat.NORMAL_RELATIVE)
+
 							else -> null
 						}
 					}
@@ -424,36 +446,6 @@ private fun TaskItemContent(
 
 			}
 		}
-	}
-}
-
-@Composable
-private fun UrgencyBadge(urgency: TaskUrgency, modifier: Modifier = Modifier) {
-	val urgencyContainerColor = when (urgency) {
-		Overdue -> MaterialTheme.colorScheme.errorContainer
-		Normal -> MaterialTheme.colorScheme.primaryContainer
-		Urgent -> MaterialTheme.colorScheme.tertiaryContainer
-		None -> MaterialTheme.colorScheme.surfaceContainer
-	}
-
-	val urgencyTextColor = when (urgency) {
-		Overdue -> MaterialTheme.colorScheme.onErrorContainer
-		Normal -> MaterialTheme.colorScheme.onPrimaryContainer
-		Urgent -> MaterialTheme.colorScheme.onTertiaryContainer
-		None -> MaterialTheme.colorScheme.onSurface
-	}
-
-	Card(
-		modifier = modifier, colors = CardDefaults.cardColors(
-			urgencyContainerColor
-		), shape = RoundedCornerShape(5.dp)
-	) {
-		Text(
-			stringResource(urgency.toStringResource()),
-			color = urgencyTextColor,
-			style = MaterialTheme.typography.bodySmall,
-			modifier = Modifier.padding(vertical = 3.dp, horizontal = 3.dp)
-		)
 	}
 }
 
@@ -537,16 +529,17 @@ private fun SwipeTaskAction(
 	}
 }
 
-@Preview(name = "Closed State", showBackground = true, uiMode = UI_MODE_NIGHT_YES)
+@Preview(showBackground = true, uiMode = UI_MODE_NIGHT_YES)
 @Composable
-private fun PreviewClosed() {
+private fun Preview() {
 	val task = TaskUiModel(
 		1,
 		"Test",
 		"Teset desfdsfjkshdklf",
 		category = CategoryUiModel(1, "category"),
-		dueDate = PlantoDate.NormalDate(tomorrow),
-	)
+		dueDate = PlantoDate.NormalDate(yesterday),
+		urgency = TaskUrgency.Overdue
+		)
 	PlantoTheme {
 		Column(
 			verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -555,24 +548,6 @@ private fun PreviewClosed() {
 			TaskItem(
 				task = task,
 				onEvent = {}
-			)
-		}
-	}
-}
-
-@Preview(name = "Revealed State", showBackground = true, uiMode = UI_MODE_NIGHT_YES)
-@Composable
-private fun PreviewRevealed() {
-	val task = TaskUiModel(1, "Test")
-	PlantoTheme {
-		Column(
-			verticalArrangement = Arrangement.spacedBy(16.dp),
-			modifier = Modifier.padding(16.dp)
-		) {
-			TaskItem(
-				task = task,
-				onEvent = {},
-				initialRevealed = true
 			)
 		}
 	}

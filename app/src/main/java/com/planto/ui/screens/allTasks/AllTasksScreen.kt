@@ -119,8 +119,12 @@ fun AllTasksScreen(
 				}
 			}
 
-			is TaskSectionEvent.OnHeaderOptionClicked -> {}
-			is TaskSectionEvent.OnSeeAllClicked -> {}
+			is TaskSectionEvent.OnHeaderOptionClicked -> onEvent(
+				AllTasksUiEvent.TaskSectionOptionClicked(event.section)
+			)
+			is TaskSectionEvent.OnSeeAllClicked -> onEvent(
+				AllTasksUiEvent.DateFilterSelected(event.section.type)
+			)
 			is TaskSectionEvent.OnToggle -> onEvent(
 				AllTasksUiEvent.DateSectionToggled(
 					section.type

@@ -1,4 +1,4 @@
-package com.planto.ui.screens.categoryScreen.categoryDetailScreen
+package com.planto.ui.screens.categoryDetailScreen
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -35,7 +35,6 @@ class CategoryDetailViewModel(
 	private val _selectedSection = MutableStateFlow(TaskSectionType.Doing)
 	private val _isLoaded = MutableStateFlow(false)
 
-	private val _taskOptionVisibilityState = MutableStateFlow(false)
 	private val _taskDeleteVisibilityState = MutableStateFlow(false)
 	private val _selectedTaskId = MutableStateFlow<Int?>(null)
 
@@ -115,13 +114,11 @@ class CategoryDetailViewModel(
 
 	val uiState: StateFlow<CategoryDetailUiState> = combine(
 		categoryContent,
-		_taskOptionVisibilityState,
 		_selectedTaskId,
 		_taskDeleteVisibilityState,
-	) { state, taskOptionVisibility, selectedTaskId, taskDeleteVisibility ->
+	) { state, selectedTaskId, taskDeleteVisibility ->
 
 		state.copy(
-			taskOptionVisibilityState = taskOptionVisibility,
 			selectedTaskId = selectedTaskId,
 			taskDeleteVisibilityState = taskDeleteVisibility,
 		)
@@ -145,14 +142,11 @@ class CategoryDetailViewModel(
 					_selectedSection.value = event.section
 				}
 
-				is CategoryDetailUiEvent.TaskOptionClicked -> {
-					_taskOptionVisibilityState.value = event.visibility
-					_selectedTaskId.value =
-						if (event.visibility) event.taskId else null
-				}
-
 				is CategoryDetailUiEvent.TaskDeleteClicked -> {
 					_taskDeleteVisibilityState.value = event.visibility
+					if (event.taskId != null) {
+						_selectedTaskId.value = event.taskId
+					}
 				}
 
 				CategoryDetailUiEvent.DeleteTask -> {
@@ -169,11 +163,12 @@ class CategoryDetailViewModel(
 					dismissTaskOption()
 				}
 
-				CategoryDetailUiEvent.TaskArchiveClicked -> {
-					val taskId = _selectedTaskId.value ?: return@launch
-
-					archiveTask(taskId)
-					dismissTaskOption()
+				is CategoryDetailUiEvent.TaskArchiveClicked -> {
+					val taskId = event.taskId ?: _selectedTaskId.value
+					if (taskId != null) {
+						archiveTask(taskId)
+						dismissTaskOption()
+					}
 				}
 
 				is CategoryDetailUiEvent.TaskCompletionToggled -> {
@@ -204,7 +199,6 @@ class CategoryDetailViewModel(
 	}
 
 	private fun dismissTaskOption() {
-		_taskOptionVisibilityState.value = false
 		_taskDeleteVisibilityState.value = false
 		_selectedTaskId.value = null
 	}

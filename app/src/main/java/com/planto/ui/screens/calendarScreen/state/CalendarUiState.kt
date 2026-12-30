@@ -22,12 +22,12 @@ data class CalendarUiState(
 
 	val selectedDate: PlantoDate = PlantoDate.NormalDate(now),
 	val selectedDestination: NavDest = NavDest.Calendar,
-	val selectedCategoryId: Int? = null,
+	val selectedCategoryId: Int? = CategoryUiModel.ALL_ID,
 
 	val addTaskVisibilityState: Boolean = false,
-	val taskOptionVisibilityState: Boolean = false,
 	val taskDeleteVisibilityState: Boolean = false,
 	val addCategoryVisibilityState: Boolean = false,
 
-	val selectedTaskId: Int? = null
+	val selectedTaskId: Int? = null,
+	val visibleTaskOptionMenu: TaskSectionUiModel? = null
 )

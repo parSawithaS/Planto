@@ -173,6 +173,30 @@ class ArchivedTasksViewModel(
 					_uiState.update { it.copy(taskDeleteVisibilityState = false) }
 				}
 
+				is ArchivedTasksUiEvent.TaskSectionOptionClicked -> _uiState.update {
+					it.copy(visibleTaskOptionMenu = event.section)
+				}
+
+				is ArchivedTasksUiEvent.UnarchiveAllCompletedOfSection -> {
+					event.section?.tasks?.forEach {
+						if (it.isCompleted) archiveTask(it.id, false)
+					}
+				}
+
+				is ArchivedTasksUiEvent.UnarchiveAllOfSection -> {
+					event.section?.tasks?.forEach { archiveTask(it.id, false) }
+				}
+
+				is ArchivedTasksUiEvent.DeleteAllCompletedOfSection -> {
+					event.section?.tasks?.forEach {
+						if (it.isCompleted) deleteTask(it.id)
+					}
+				}
+
+				is ArchivedTasksUiEvent.DeleteAllOfSection -> {
+					event.section?.tasks?.forEach { deleteTask(it.id) }
+				}
+
 				ArchivedTasksUiEvent.PopBackStack -> _uiEffect.emit(PopBackStack())
 			}
 		}

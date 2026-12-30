@@ -3,7 +3,7 @@ package com.planto.di
 import com.planto.ui.screens.allTasks.state.AllTasksViewModel
 import com.planto.ui.screens.archivedTasks.state.ArchivedTasksViewModel
 import com.planto.ui.screens.calendarScreen.state.CalendarViewModel
-import com.planto.ui.screens.categoryScreen.categoryDetailScreen.CategoryDetailViewModel
+import com.planto.ui.screens.categoryDetailScreen.CategoryDetailViewModel
 import com.planto.ui.screens.categoryScreen.state.CategoryViewModel
 import com.planto.ui.screens.homeScreen.state.HomeViewModel
 import com.planto.ui.screens.taskScreen.state.TaskDetailViewModel

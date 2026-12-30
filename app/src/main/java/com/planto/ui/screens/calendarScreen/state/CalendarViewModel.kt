@@ -21,6 +21,7 @@ import com.planto.ui.model.task.TaskDateFilter.Completed
 import com.planto.ui.model.task.TaskDateFilter.Doing
 import com.planto.ui.model.task.TaskSectionUiModel
 import com.planto.ui.model.task.TaskStatusFilter
+import com.planto.ui.navigation.NavDest.AllTasks
 import com.planto.ui.navigation.NavDest.Task
 import com.planto.ui.screens.UiEffect
 import com.planto.ui.screens.UiEffect.Navigate
@@ -38,7 +39,6 @@ import com.planto.ui.screens.calendarScreen.state.CalendarUiEvent.TaskArchiveCli
 import com.planto.ui.screens.calendarScreen.state.CalendarUiEvent.TaskClicked
 import com.planto.ui.screens.calendarScreen.state.CalendarUiEvent.TaskCompletionToggled
 import com.planto.ui.screens.calendarScreen.state.CalendarUiEvent.TaskDeleteClicked
-import com.planto.ui.screens.calendarScreen.state.CalendarUiEvent.TaskOptionClicked
 import com.planto.ui.screens.calendarScreen.state.CalendarUiEvent.TaskStarToggled
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -152,13 +152,9 @@ class CalendarViewModel(
 				}
 
 				is TaskDeleteClicked -> _uiState.update {
-					it.copy(taskDeleteVisibilityState = event.visibility)
-				}
-
-				is TaskOptionClicked -> _uiState.update {
 					it.copy(
-						taskOptionVisibilityState = event.visibility,
-						selectedTaskId = event.taskId
+						taskDeleteVisibilityState = event.visibility,
+						selectedTaskId = event.taskId ?: it.selectedTaskId
 					)
 				}
 
@@ -197,7 +193,7 @@ class CalendarViewModel(
 				}
 
 				is TaskArchiveClicked -> {
-					val taskId = _uiState.value.selectedTaskId
+					val taskId = event.taskId ?: _uiState.value.selectedTaskId
 					if (taskId != null) {
 						val archived = archiveTask(taskId)
 						val snackbarType =
@@ -238,6 +234,34 @@ class CalendarViewModel(
 						_uiEffect.emit(Navigate(Task(target.id)))
 					}
 				}
+
+				is CalendarUiEvent.TaskSectionOptionClicked -> _uiState.update {
+					it.copy(visibleTaskOptionMenu = event.section)
+				}
+
+				is CalendarUiEvent.ArchiveAllCompletedOfSection -> {
+					event.section?.tasks?.forEach {
+						if (it.isCompleted) archiveTask(it.id)
+					}
+				}
+
+				is CalendarUiEvent.ArchiveAllOfSection -> {
+					event.section?.tasks?.forEach { archiveTask(it.id) }
+				}
+
+				is CalendarUiEvent.DeleteAllCompletedOfSection -> {
+					event.section?.tasks?.forEach {
+						if (it.isCompleted) deleteTask(it.id)
+					}
+				}
+
+				is CalendarUiEvent.DeleteAllOfSection -> {
+					event.section?.tasks?.forEach { deleteTask(it.id) }
+				}
+
+				is CalendarUiEvent.NavigateToAllTasks -> {
+					_uiEffect.emit(Navigate(AllTasks(event.filters)))
+				}
 			}
 		}
 	}
@@ -245,7 +269,6 @@ class CalendarViewModel(
 	private fun dismissTaskOption() = _uiState.update {
 		it.copy(
 			taskDeleteVisibilityState = false,
-			taskOptionVisibilityState = false,
 			selectedTaskId = null
 		)
 	}

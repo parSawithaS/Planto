@@ -1,4 +1,4 @@
-package com.planto.ui.screens.categoryScreen.categoryDetailScreen
+package com.planto.ui.screens.categoryDetailScreen
 
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskSectionType
@@ -11,7 +11,6 @@ data class CategoryDetailUiState(
 	val isLoading: Boolean = true,
 	val isNotFound: Boolean = false,
 	val categoryId: Int? = null,
-	val taskOptionVisibilityState: Boolean = false,
 	val taskDeleteVisibilityState: Boolean = false,
 	val selectedTaskId: Int? = null,
 ) {

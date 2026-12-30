@@ -78,7 +78,9 @@ fun ArchivedTasksScreen(
 				}
 			}
 
-			is TaskSectionEvent.OnHeaderOptionClicked -> {}
+			is TaskSectionEvent.OnHeaderOptionClicked -> onEvent(
+				ArchivedTasksUiEvent.TaskSectionOptionClicked(event.section)
+			)
 			is TaskSectionEvent.OnSeeAllClicked -> {}
 
 			is TaskSectionEvent.OnToggle -> onEvent(ArchivedTasksUiEvent.SectionToggled(section.type))

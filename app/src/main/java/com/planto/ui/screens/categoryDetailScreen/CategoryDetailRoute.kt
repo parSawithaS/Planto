@@ -1,4 +1,4 @@
-package com.planto.ui.screens.categoryScreen.categoryDetailScreen
+package com.planto.ui.screens.categoryDetailScreen
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

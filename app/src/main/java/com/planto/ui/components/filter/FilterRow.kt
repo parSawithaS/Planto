@@ -45,7 +45,6 @@ fun FilterRow(
 	LaunchedEffect(selectedFilterId, filters) {
 		val index = filters.indexOfFirst { it.id == selectedFilterId }
 		if (index >= 0) {
-			debugLog("first visible index = ${listState.firstVisibleItemIndex}")
 			listState.animateScrollToItem(index, scrollOffset)
 		}
 	}

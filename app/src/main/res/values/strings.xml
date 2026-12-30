@@ -260,4 +260,19 @@
     <string name="add_time">Add time</string>
     <string name="clear_time">Clear time</string>
     <string name="repeat_set_rule">Set repeat rule</string>
+    <string name="delete_completed_tasks">Delete completed tasks</string>
+    <string name="archive_all_tasks">Archive all tasks</string>
+    <string name="unarchive_all_tasks">Unarchive all tasks</string>
+    <string name="archive_completed_tasks">Archive completed tasks</string>
+    <string name="delete_all_tasks">Delete all tasks</string>
+    <string name="delete_all_tasks_confirm_title">Delete ALL tasks?</string>
+    <string name="unarchive_completed_tasks">Unarchive completed tasks</string>
+    <string name="confirm">Confirm</string>
+    <string name="this_action_deletes_all_completed_tasks_of_this_section_and_cannot_be_undo">This action deletes all completed tasks of this section and cannot be undo!</string>
+    <string name="delete_all_completed_tasks">Delete all completed tasks?</string>
+    <string name="archive_completed_tasks_subtitle">This action archives all completed tasks of this section.</string>
+    <string name="delete_all">Delete all</string>
+    <string name="archive_all">Archive all</string>
+    <string name="this_action_deletes_all_tasks_of_this_section_and_cannot_be_undo">This action deletes ALL tasks of this section and cannot be undo!</string>
+    <string name="archive_all_tasks_subtitle">This action archives ALL tasks of this section.</string>
 </resources>

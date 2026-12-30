@@ -37,7 +37,7 @@ fun CalendarRoute(
 		}
 	}
 
-	CategoryModalEventHandler(uiState, event)
+	CalendarModalEventHandler(uiState, event)
 	CalendarScreen(
 		state = uiState,
 		onEvent = event,

@@ -125,7 +125,9 @@ fun HomeScreen(
 				}
 			}
 
-			is TaskSectionEvent.OnHeaderOptionClicked -> {}
+			is TaskSectionEvent.OnHeaderOptionClicked -> onEvent(
+				HomeUiEvent.TaskSectionOptionClicked(event.section)
+			)
 			is TaskSectionEvent.OnSeeAllClicked -> onSeeAllSectionClicked(event.section)
 
 			is TaskSectionEvent.OnToggle -> onEvent(HomeUiEvent.TaskSectionToggled(section))
@@ -312,7 +314,6 @@ fun HomeScreen(
 					state.overdueSection.copy(title = stringResource(R.string.overdue)),
 					{ onSectionsEvent(it, state.overdueSection) },
 					state.taskCountsMap[Overdue] ?: 0,
-
 					Modifier
 						.padding(horizontal = ScreenHorizontalPadding)
 						.animateItem(),

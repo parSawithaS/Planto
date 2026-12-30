@@ -26,14 +26,6 @@ class DeleteSeriesFromUseCase(
 			}
 
 			val remaining = seriesRepo.getInstances(seriesId)
-			toDelete.forEach {
-				debugLog("deleted : $it")
-			}
-			debugLog("\n")
-			debugLog("\n")
-			remaining.forEach {
-				debugLog("remaining : $it")
-			}
 			if (remaining.isEmpty()) {
 				seriesRepo.deleteSeries(seriesId)
 			} else {

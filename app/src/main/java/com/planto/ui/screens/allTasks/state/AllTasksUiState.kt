@@ -12,7 +12,7 @@ data class AllTasksUiState(
 	val categories: List<CategoryUiModel> = emptyList(),
 
 	val filters: FilterTasksConfig = FilterTasksConfig(selectedStatus = TaskStatusFilter.All),
-	val sortOption: SortOption = SortOption.UrgencyASC,
+	val sortOption: SortOption = SortOption.Default,
 
 	val groupedActiveSections: List<TaskSectionUiModel> = emptyList(),
 	val filteredTasks: List<TaskUiModel> = emptyList(),
@@ -25,8 +25,8 @@ data class AllTasksUiState(
 	val addCategoryVisibilityState: Boolean = false,
 	val searchVisibilityState: Boolean = false,
 	val sortOptionVisibilityState: Boolean = false,
-	val taskOptionVisibilityState: Boolean = false,
 	val taskDeleteVisibilityState: Boolean = false,
 
-	val selectedTaskId: Int? = null
+	val selectedTaskId: Int? = null,
+	val visibleTaskOptionMenu: TaskSectionUiModel? = null
 )

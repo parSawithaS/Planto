@@ -210,7 +210,7 @@ fun CategoryGridItem(
 				horizontalArrangement = Arrangement.spacedBy(8.dp),
 			) {
 				Surface(
-					modifier = Modifier.size(34.dp),
+					modifier = Modifier.size(28.dp),
 					shape = CircleShape,
 					color = badgeColor,
 					shadowElevation = if (darkTheme) 0.dp else 1.dp,
@@ -219,7 +219,7 @@ fun CategoryGridItem(
 						Icon(
 							imageVector = category.icon,
 							contentDescription = null,
-							modifier = Modifier.size(18.dp),
+							modifier = Modifier.size(16.dp),
 							tint = accentColor,
 						)
 					}
@@ -227,8 +227,7 @@ fun CategoryGridItem(
 				Text(
 					text = category.title,
 					modifier = Modifier.weight(1f),
-					style = MaterialTheme.typography.titleSmall,
-					fontWeight = FontWeight.SemiBold,
+					style = MaterialTheme.typography.bodyLarge,
 					color = titleColor,
 					maxLines = 1,
 					overflow = TextOverflow.Ellipsis,

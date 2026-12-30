@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.EventNote
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
@@ -305,6 +306,15 @@ private fun TaskSectionHeader(
 
 		Spacer(Modifier.weight(1f))
 
+		Icon(
+			Icons.Default.MoreVert,
+			null,
+			tint = contentColor,
+			modifier = Modifier
+				.size(22.dp)
+				.clickable { onOptionClicked(section) }
+		)
+		Spacer(Modifier.width(4.dp))
 		Icon(
 			imageVector = Icons.Outlined.KeyboardArrowDown,
 			contentDescription = stringResource(

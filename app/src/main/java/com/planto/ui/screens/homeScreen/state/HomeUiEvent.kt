@@ -26,6 +26,12 @@ sealed interface HomeUiEvent {
 	data class ConfirmDeleteWithScope(val scope: TaskDeleteScope) : HomeUiEvent
 
 	data class TaskSectionToggled(val section: TaskSectionUiModel) : HomeUiEvent
+	data class TaskSectionOptionClicked(val section: TaskSectionUiModel?) : HomeUiEvent
+
+	data class DeleteAllCompletedOfSection(val section: TaskSectionUiModel?) : HomeUiEvent
+	data class DeleteAllOfSection(val section: TaskSectionUiModel?) : HomeUiEvent
+	data class ArchiveAllCompletedOfSection(val section: TaskSectionUiModel?) : HomeUiEvent
+	data class ArchiveAllOfSection(val section: TaskSectionUiModel?) : HomeUiEvent
 
 	data class SearchClicked(val visibility: Boolean) : HomeUiEvent
 	data class SearchTextChanged(val text: String) : HomeUiEvent

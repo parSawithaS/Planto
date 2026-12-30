@@ -10,5 +10,6 @@ data class ArchivedTasksUiState(
 	val archivedSections: List<TaskSectionUiModel> = emptyList(),
 
 	val taskDeleteVisibilityState: Boolean = false,
-	val selectedTaskIdToDelete: Int? = null
+	val selectedTaskIdToDelete: Int? = null,
+	val visibleTaskOptionMenu: TaskSectionUiModel? = null
 )

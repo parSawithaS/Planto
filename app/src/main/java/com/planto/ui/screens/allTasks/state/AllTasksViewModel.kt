@@ -30,7 +30,6 @@ import com.planto.ui.screens.UiEffect
 import com.planto.ui.screens.UiEffect.Navigate
 import com.planto.ui.screens.UiEffect.PopBackStack
 import com.planto.ui.screens.UiEffect.ShowSnackbar
-import com.planto.utils.debugLog
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -78,7 +77,6 @@ class AllTasksViewModel(
 			searchText = if (state.searchVisibilityState) filters.searchText else "",
 			isArchivedView = false
 		)
-		debugLog("config : \n$baseConfig")
 
 		val taskCounts = getTaskCounts(nonArchivedTasks, baseConfig)
 		val filteredTasks = filterAndSortTasks(nonArchivedTasks, baseConfig, state.sortOption)
@@ -185,12 +183,6 @@ class AllTasksViewModel(
 					event.taskId?.let { _uiEffect.emit(Navigate(Task(it))) }
 				}
 
-				is AllTasksUiEvent.TaskOptionClicked -> _uiState.update {
-					it.copy(
-						taskOptionVisibilityState = event.visibility, selectedTaskId = event.taskId
-					)
-				}
-
 				is AllTasksUiEvent.TaskDeleteClicked -> _uiState.update {
 					it.copy(taskDeleteVisibilityState = event.visibility)
 				}
@@ -277,6 +269,30 @@ class AllTasksViewModel(
 					it.copy(sortOptionVisibilityState = event.visibility)
 				}
 
+				is AllTasksUiEvent.TaskSectionOptionClicked -> _uiState.update {
+					it.copy(visibleTaskOptionMenu = event.section)
+				}
+
+				is AllTasksUiEvent.ArchiveAllCompletedOfSection -> {
+					event.section?.tasks?.forEach {
+						if (it.isCompleted) archiveTask(it.id, true)
+					}
+				}
+
+				is AllTasksUiEvent.ArchiveAllOfSection -> {
+					event.section?.tasks?.forEach { archiveTask(it.id, true) }
+				}
+
+				is AllTasksUiEvent.DeleteAllCompletedOfSection -> {
+					event.section?.tasks?.forEach {
+						if (it.isCompleted) deleteTask(it.id)
+					}
+				}
+
+				is AllTasksUiEvent.DeleteAllOfSection -> {
+					event.section?.tasks?.forEach { deleteTask(it.id) }
+				}
+
 				is AllTasksUiEvent.NavigationRequest -> {
 					event.destination?.let { _uiEffect.emit(Navigate(it)) }
 				}
@@ -289,7 +305,6 @@ class AllTasksViewModel(
 	private fun dismissTaskOption() = _uiState.update {
 		it.copy(
 			taskDeleteVisibilityState = false,
-			taskOptionVisibilityState = false,
 			selectedTaskId = null
 		)
 	}

@@ -1,4 +1,4 @@
-package com.planto.ui.screens.categoryScreen.categoryDetailScreen
+package com.planto.ui.screens.categoryDetailScreen
 
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import androidx.compose.foundation.background
@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.planto.R
 import com.planto.ui.components.scaffoldItems.CustomTopBar
 import com.planto.ui.components.task.TaskItem
+import com.planto.ui.components.task.TaskItemEvent
 import com.planto.ui.model.CategoryPalette
 import com.planto.ui.model.CategoryUiModel
 import com.planto.ui.model.task.TaskSectionType
@@ -149,23 +150,14 @@ fun CategoryDetailScreen(
 					) { task ->
 						TaskItem(
 							task = task,
-							onEvent = {
-//								onCompletionToggle = {
-//									onEvent(CategoryDetailUiEvent.TaskCompletionToggled(task.id))
-//								},
-//								onStarToggle = {
-//									onEvent(CategoryDetailUiEvent.TaskStarToggled(task.id))
-//								},
-//								onOptionClicked = {
-//									onEvent(
-//										CategoryDetailUiEvent.TaskOptionClicked(
-//											true, task.id
-//										)
-//									)
-//								},
-//								onClick = {
-//									onEvent(CategoryDetailUiEvent.TaskClicked(task.id))
-//								},
+							onEvent = { taskItemEvent ->
+								when (taskItemEvent) {
+									TaskItemEvent.OnClick -> onEvent(CategoryDetailUiEvent.TaskClicked(task.id))
+									TaskItemEvent.OnCompletionToggle -> onEvent(CategoryDetailUiEvent.TaskCompletionToggled(task.id))
+									TaskItemEvent.OnArchiveToggle -> onEvent(CategoryDetailUiEvent.TaskArchiveClicked(task.id))
+									TaskItemEvent.OnDelete -> onEvent(CategoryDetailUiEvent.TaskDeleteClicked(true, task.id))
+									TaskItemEvent.OnStarToggle -> onEvent(CategoryDetailUiEvent.TaskStarToggled(task.id))
+								}
 							},
 							modifier = Modifier
 								.padding(horizontal = 16.dp, vertical = 4.dp)

@@ -20,6 +20,7 @@ import com.planto.ui.navigation.NavDest.Task
 import com.planto.ui.screens.UiEffect
 import com.planto.ui.screens.UiEffect.Navigate
 import com.planto.ui.screens.UiEffect.ShowSnackbar
+import com.planto.utils.isNull
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -199,9 +200,36 @@ class HomeViewModel(
 				is HomeUiEvent.CategorySelected -> _uiState.update {
 					it.copy(selectedCategoryId = event.categoryId)
 				}
+
+				is HomeUiEvent.TaskSectionOptionClicked -> _uiState.update {
+					it.copy(visibleTaskOptionMenu = event.section)
+				}
+
+				is HomeUiEvent.ArchiveAllCompletedOfSection -> {
+					if (event.section?.tasks.isNull()) return@launch
+					event.section!!.tasks.forEach {
+						if (it.isCompleted) archiveTask(it.id, true)
+					}
+				}
+				is HomeUiEvent.ArchiveAllOfSection -> {
+					if (event.section?.tasks.isNull()) return@launch
+					event.section!!.tasks.forEach { archiveTask(it.id, true) }
+				}
+				is HomeUiEvent.DeleteAllCompletedOfSection -> {
+					if (event.section?.tasks.isNull()) return@launch
+					event.section!!.tasks.forEach {
+						if (it.isCompleted) deleteTask(it.id)
+					}
+				}
+				is HomeUiEvent.DeleteAllOfSection -> {
+					if (event.section?.tasks.isNull()) return@launch
+					event.section!!.tasks.forEach { deleteTask(it.id) }
+				}
 			}
 		}
 	}
+
+
 
 	private companion object {
 		const val HOME_SECTION_MAX_COUNT = 5

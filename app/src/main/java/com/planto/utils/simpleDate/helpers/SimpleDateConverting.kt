@@ -77,13 +77,13 @@ fun SimpleDate.toDisplayString(
 
 		NORMAL, NORMAL_RELATIVE -> {
 			val dayName = if (format == NORMAL_RELATIVE) when (date) {
-				today -> "${stringResource(R.string.today)}$timeStr"
-				today.minusDays(1) -> "${stringResource(R.string.yesterday)}$timeStr"
-				today.plusDays(1) -> "${stringResource(R.string.tomorrow)}$timeStr"
+				today -> stringResource(R.string.today)
+				today.minusDays(1) -> stringResource(R.string.yesterday)
+				today.plusDays(1) -> stringResource(R.string.tomorrow)
 				else -> day.toDays().toDayName()
 			} else day.toDays().toDayName()
 
-			"$dayName, ${if (abs(year - now.year) > 0) "$year " else ""}$dayMonth${if (includeTime && hasTime()) " • ${getTime()}" else ""}"
+			"$dayName${if (includeTime && hasTime()) " at ${getTime()}" else ""}, ${if (abs(year - now.year) > 0) "$year " else ""}$dayMonth"
 		}
 
 		ABSOLUTE -> {

@@ -1,5 +1,6 @@
 package com.planto.ui.dialog
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
@@ -10,6 +11,7 @@ import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -89,13 +91,19 @@ fun TaskEditScopeDialog(
 	)
 }
 
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Preview(showBackground = true)
 @Composable
 private fun TaskEditScopeDialogPreview() {
 	PlantoTheme {
-		TaskEditScopeDialog(
-			onCancel = {},
-			onConfirm = {}
-		)
+		Scaffold(
+
+		) {
+			TaskEditScopeDialog(
+				onCancel = {},
+				onConfirm = {}
+			)
+		}
+
 	}
 }

@@ -35,7 +35,7 @@ import com.planto.ui.screens.allTasks.AllTasksRoute
 import com.planto.ui.screens.archivedTasks.ArchivedTasksRoute
 import com.planto.ui.screens.calendarScreen.CalendarRoute
 import com.planto.ui.screens.categoryScreen.CategoryRoute
-import com.planto.ui.screens.categoryScreen.categoryDetailScreen.CategoryDetailRoute
+import com.planto.ui.screens.categoryDetailScreen.CategoryDetailRoute
 import com.planto.ui.screens.homeScreen.HomeRoute
 import com.planto.ui.screens.settingsScreen.SettingsScreen
 import com.planto.ui.screens.taskScreen.TaskDetailRoute

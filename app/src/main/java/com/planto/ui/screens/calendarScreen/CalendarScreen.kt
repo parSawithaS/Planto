@@ -29,9 +29,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.planto.R
+import com.planto.domain.other.FilterTasksConfig
 import com.planto.ui.components.SectionSpacing
 import com.planto.ui.components.task.ConcretedTaskSection
 import com.planto.ui.components.task.EmptyTaskState
+import com.planto.ui.components.task.TaskItemEvent
+import com.planto.ui.components.task.TaskSectionEvent
 import com.planto.ui.model.task.TaskSectionType
 import com.planto.ui.model.task.TaskSectionUiModel
 import com.planto.ui.model.task.TaskUiModel
@@ -115,7 +118,27 @@ fun CalendarScreen(
 						}
 						ConcretedTaskSection(
 							section = section.copy(title = sectionTitle),
-							onEvent = {},
+							onEvent = { sectionEvent ->
+								when (sectionEvent) {
+									is TaskSectionEvent.TaskEvent -> {
+										when (sectionEvent.event) {
+											TaskItemEvent.OnClick -> onEvent(CalendarUiEvent.TaskClicked(sectionEvent.taskId))
+											TaskItemEvent.OnCompletionToggle -> onEvent(CalendarUiEvent.TaskCompletionToggled(sectionEvent.taskId))
+											TaskItemEvent.OnArchiveToggle -> onEvent(CalendarUiEvent.TaskArchiveClicked(sectionEvent.taskId))
+											TaskItemEvent.OnDelete -> onEvent(CalendarUiEvent.TaskDeleteClicked(true, sectionEvent.taskId))
+											TaskItemEvent.OnStarToggle -> onEvent(CalendarUiEvent.TaskStarToggled(sectionEvent.taskId))
+										}
+									}
+									is TaskSectionEvent.OnToggle -> onEvent(CalendarUiEvent.SectionToggled(section.type))
+									is TaskSectionEvent.OnHeaderOptionClicked -> onEvent(CalendarUiEvent.TaskSectionOptionClicked(sectionEvent.section))
+									is TaskSectionEvent.OnSeeAllClicked -> onEvent(
+										CalendarUiEvent.NavigateToAllTasks(
+											FilterTasksConfig.fromTaskSection(sectionEvent.section)
+												.copy(selectedCategoryId = state.selectedCategoryId)
+										)
+									)
+								}
+							},
 							sectionModifier = Modifier.animateItem(),
 							taskModifier = Modifier.animateItem(),
 							showFullDateMeta = section.type.isCompletedSection()
